@@ -121,6 +121,11 @@
       "schedule": ["* * * * 1"]
     },
     {
+      "description": "SearXNG tags carry a date and commit hash; match the date prefix and ignore the commit hash.",
+      "matchPackageNames": ["searxng/searxng", "docker.io/searxng/searxng"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-[0-9a-f]+$"
+    },
+    {
       "description": "A new Python minor or major is a migration of the runtime. The Dependency Dashboard lists it until a person or an agent approves it when the stack supports it.",
       "matchPackageNames": ["python"],
       "matchUpdateTypes": ["minor", "major"],

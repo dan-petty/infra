@@ -1,0 +1,46 @@
+# The settings of SearXNG. The image reads this file as /etc/searxng/settings.yml. It holds no
+# secret: the server secret reaches the pod as SEARXNG_SECRET, which SearXNG reads before the file,
+# and `general.open_metrics` holds the placeholder `${SEARXNG_METRICS_PASSWORD}` that the
+# `render-settings` init container replaces with the metrics password at pod start, or with `''`
+# when the metrics Secret is missing. The file keeps only the engines that need no key.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: searxng-settings
+  labels:
+    app.kubernetes.io/name: searxng
+data:
+  settings.yml: |
+    use_default_settings:
+      engines:
+        # Every name is the `name` of an engine in the default settings.yml of the pinned image.
+        keep_only:
+          - duckduckgo
+          - wikipedia
+          - github
+          - arxiv
+          - mdn
+          - docker hub
+    general:
+      # The OpenMetrics endpoint `/metrics` needs this password. The `render-settings` init
+      # container writes the password of key `password` of Secret `searxng-metrics-auth` here at
+      # pod start, so this file holds the placeholder and no secret. When the Secret is missing, it
+      # writes `''`, and SearXNG answers `/metrics` with HTTP 404.
+      open_metrics: ${SEARXNG_METRICS_PASSWORD}
+    server:
+      # The limiter needs Valkey and refuses a plain machine client. NetworkPolicies are the access
+      # control.
+      limiter: false
+      public_instance: false
+      image_proxy: false
+    search:
+      # Machine clients read the reply as JSON.
+      formats:
+        - html
+        - json
+      autocomplete: ""
+      default_lang: en
+    outgoing:
+      request_timeout: 5.0
+      # The suffix names the project and holds no e-mail address.
+      useragent_suffix: https://github.com/dan-petty/infra
