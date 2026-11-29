@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/dan-petty/infra/compare/v0.28.0...v0.29.0) (2026-11-29)
+
+
+### Features
+
+* **k8s:** parameterize searxng and crawl4ai bases ([#267](https://github.com/dan-petty/infra/issues/267)) ([36237c1](https://github.com/dan-petty/infra/commit/36237c1c5638d2d386e55c0d5656ec182a27266d))
+
 ## [0.28.0](https://github.com/dan-petty/infra/compare/v0.27.1...v0.28.0) (2026-11-29)
 
 
