@@ -1,0 +1,170 @@
+# SearXNG searches the web and returns JSON. Upstream ships no Helm chart and no Kubernetes
+# manifest, only a compose file, so this file follows that file: the image runs as user 977, reads
+# /etc/searxng/settings.yml, and writes under /var/cache/searxng.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: searxng
+  labels:
+    app.kubernetes.io/name: searxng
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: searxng
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: searxng
+    spec:
+      # The pod calls no Kubernetes API, so it mounts no token.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        # The ID of user `searxng` in the image. A name cannot be checked against runAsNonRoot.
+        runAsUser: 977
+        runAsGroup: 977
+        fsGroup: 977
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # `general.open_metrics` reads no environment variable, so the settings file is written at
+        # pod start from the ConfigMap and the metrics password. The init container runs the image
+        # of the `searxng` container, which holds `sh` and `sed`. The metrics are optional: with no
+        # password, the script writes `''`: SearXNG then turns `/metrics` off, and search works.
+        - name: render-settings
+          # The tag and the digest are in images: of kustomization.yaml.
+          image: docker.io/searxng/searxng
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+          # `&`, `\` and `|` are special in a sed replacement, so the password is escaped first.
+          args:
+            - |
+              set -eu
+              if [ -z "${SEARXNG_METRICS_PASSWORD:-}" ]; then
+                echo "render-settings: Secret searxng-metrics-auth has no password, OpenMetrics /metrics is off" >&2
+                escaped="''"
+              else
+                escaped=$(printf '%s' "$SEARXNG_METRICS_PASSWORD" | sed 's/[\\&|]/\\&/g')
+              fi
+              sed "s|\${SEARXNG_METRICS_PASSWORD}|$escaped|g" \
+                /etc/searxng-template/settings.yml > /etc/searxng-rendered/settings.yml
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            - name: SEARXNG_METRICS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: searxng-metrics-auth
+                  key: password
+                  optional: true
+          volumeMounts:
+            - name: settings
+              mountPath: /etc/searxng-template
+              readOnly: true
+            - name: settings-rendered
+              mountPath: /etc/searxng-rendered
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+              ephemeral-storage: 64Mi
+      containers:
+        - name: searxng
+          # The tag and the digest are in images: of kustomization.yaml.
+          image: docker.io/searxng/searxng
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          env:
+            # SearXNG reads this variable before the secret_key of settings.yml, so the file holds
+            # no secret. It refuses to start with the key `ultrasecretkey`.
+            - name: SEARXNG_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: searxng
+                  key: SEARXNG_SECRET
+            # An IPv4 bind. The default `::` takes IPv4 only when the node allows it.
+            - name: GRANIAN_HOST
+              value: 0.0.0.0
+            # Granian replaces a worker whose memory passes this value (MiB).
+            - name: GRANIAN_WORKERS_MAX_RSS
+              value: "512"
+          volumeMounts:
+            # One file, so that /etc/searxng stays the directory of the image, which user 977 owns.
+            # A mount of the whole directory is owned by root, and the entrypoint warns of it.
+            - name: settings-rendered
+              mountPath: /etc/searxng/settings.yml
+              subPath: settings.yml
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: cache
+              mountPath: /var/cache/searxng
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          # A search takes the 4 worker threads for up to the engine timeout, so the probe waits
+          # long and fails three times before it restarts the pod.
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+              ephemeral-storage: 256Mi
+      volumes:
+        - name: settings
+          configMap:
+            name: searxng-settings
+        - name: settings-rendered
+          emptyDir:
+            sizeLimit: 8Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: cache
+          emptyDir:
+            sizeLimit: 128Mi

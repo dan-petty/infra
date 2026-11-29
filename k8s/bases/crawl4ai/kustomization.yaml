@@ -1,0 +1,14 @@
+# The base crawl4ai: renders a web page in Chromium and returns its text. The consumer sets the
+# namespace and creates the Secret crawl4ai with key CRAWL4AI_API_TOKEN.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+# The image of Crawl4AI, with a tag and a digest. newTag holds both, because the kustomize manager
+# of Renovate updates both only in that form. A consumer can replace the image with images: of its
+# own overlay.
+images:
+  - name: docker.io/unclecode/crawl4ai
+    newTag: 0.9.6@sha256:4603d7c4d69769673dfa1214fa9abbcac2a874d4d9af07d784782af528b65c68

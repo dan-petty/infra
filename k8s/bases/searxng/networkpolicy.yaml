@@ -1,0 +1,72 @@
+# The perimeter of the SearXNG pod. It has no limiter and no login, so these policies are the
+# access control: only pods in the namespace with `searxng-client: "true"` and the OpenMetrics
+# scrape of the monitoring namespace reach the pod, and the pod reaches DNS and public HTTPS pages
+# only. Consumers add cross-namespace ingress policies for external client namespaces.
+#
+# Each NetworkPolicy has one policy type (Ingress or Egress) for kube-router compatibility.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: searxng-perimeter-ingress
+  labels:
+    app.kubernetes.io/name: searxng
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: searxng
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              searxng-client: "true"
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: searxng-perimeter-egress
+  labels:
+    app.kubernetes.io/name: searxng
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: searxng
+  policyTypes:
+    - Egress
+  egress:
+    # 1. CoreDNS lookups
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 2. The engines: public HTTPS only (no private, shared, link-local, metadata, or IETF ranges).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 192.0.0.0/24
+              - 198.18.0.0/15
+      ports:
+        - protocol: TCP
+          port: 443

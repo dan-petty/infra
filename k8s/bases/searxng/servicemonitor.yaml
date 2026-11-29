@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: searxng
+  labels:
+    app.kubernetes.io/name: searxng
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: searxng
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      basicAuth:
+        username:
+          name: searxng-metrics-auth
+          key: username
+        password:
+          name: searxng-metrics-auth
+          key: password
