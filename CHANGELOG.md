@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/dan-petty/infra/compare/v0.27.1...v0.28.0) (2026-11-29)
+
+
+### Features
+
+* **k8s:** add searxng and crawl4ai shared bases ([#263](https://github.com/dan-petty/infra/issues/263)) ([d77c71f](https://github.com/dan-petty/infra/commit/d77c71f60b946e946933dbaeee080b39607c0df2)), closes [#262](https://github.com/dan-petty/infra/issues/262)
+
 ## [0.27.1](https://github.com/dan-petty/infra/compare/v0.27.0...v0.27.1) (2026-11-28)
 
 
