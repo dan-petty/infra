@@ -1,17 +1,24 @@
 # The base searxng: a metasearch engine returning JSON (#3924). The consumer sets the namespace,
-# creates the Secret searxng with key SEARXNG_SECRET, and optionally creates Secret
-# searxng-metrics-auth with keys username and password for the OpenMetrics endpoint /metrics.
+# creates the Secret searxng with key SEARXNG_SECRET, and can replace settings.yml with a
+# configMapGenerator of behavior merge. The component searxng-monitoring adds Prometheus scraping.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  - configmap.yaml
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml
-  - servicemonitor.yaml
 # The image of SearXNG, with a tag and a digest. newTag holds both, because the kustomize manager
 # of Renovate updates both only in that form. A consumer can replace the image with images: of its
 # own overlay.
 images:
   - name: docker.io/searxng/searxng
     newTag: 2026.11.26-b5605b8f2@sha256:462d8dbeadd7c7c304be08d47084f5caba70f47a9145a01fd25990a7944e61b7
+# The name of the ConfigMap gets the hash of its content, so a change of settings.yml starts a new
+# pod with the new settings.
+configMapGenerator:
+  - name: searxng-settings
+    files:
+      - settings.yml
+    options:
+      labels:
+        app.kubernetes.io/name: searxng

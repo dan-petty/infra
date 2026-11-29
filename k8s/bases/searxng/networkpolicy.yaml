@@ -1,7 +1,7 @@
 # The perimeter of the SearXNG pod. It has no limiter and no login, so these policies are the
-# access control: only pods in the namespace with `searxng-client: "true"` and the OpenMetrics
-# scrape of the monitoring namespace reach the pod, and the pod reaches DNS and public HTTPS pages
-# only. Consumers add cross-namespace ingress policies for external client namespaces.
+# access control: only pods in the namespace with `searxng-client: "true"` reach the pod, and the
+# pod reaches DNS and public HTTPS pages only. Add the component searxng-monitoring for Prometheus
+# scraping, and add cross-namespace Ingress NetworkPolicies for external client namespaces.
 #
 # Each NetworkPolicy has one policy type (Ingress or Egress) for kube-router compatibility.
 apiVersion: networking.k8s.io/v1
@@ -21,13 +21,6 @@ spec:
         - podSelector:
             matchLabels:
               searxng-client: "true"
-      ports:
-        - protocol: TCP
-          port: 8080
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: monitoring
       ports:
         - protocol: TCP
           port: 8080

@@ -173,6 +173,7 @@ jobs:
         k8s/tests/cloudflared
         k8s/tests/argocd-networkpolicy
         k8s/tests/searxng
+        k8s/tests/searxng-monitoring
         k8s/tests/crawl4ai
       helm-charts: |
         charts/example
