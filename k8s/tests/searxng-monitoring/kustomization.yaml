@@ -1,0 +1,13 @@
+# The test overlay of the component searxng-monitoring and settings merge override.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: example
+resources:
+  - ../../bases/searxng
+components:
+  - ../../components/searxng-monitoring
+configMapGenerator:
+  - name: searxng-settings
+    behavior: merge
+    files:
+      - settings.yml

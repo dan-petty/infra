@@ -1,0 +1,33 @@
+use_default_settings:
+  engines:
+    # Every name is the `name` of an engine in the default settings.yml of the pinned image.
+    keep_only:
+      - duckduckgo
+      - wikipedia
+      - github
+      - arxiv
+      - mdn
+      - docker hub
+general:
+  # The OpenMetrics endpoint `/metrics` needs this password. The `render-settings` init container
+  # writes the password of key `password` of Secret `searxng-metrics-auth` here at pod start, so
+  # this file holds the placeholder and no secret. When the Secret is missing, it writes `''`, and
+  # SearXNG answers `/metrics` with HTTP 404.
+  open_metrics: ${SEARXNG_METRICS_PASSWORD}
+server:
+  # The limiter needs Valkey and refuses a plain machine client. NetworkPolicies are the access
+  # control.
+  limiter: false
+  public_instance: false
+  image_proxy: false
+search:
+  # Machine clients read the reply as JSON.
+  formats:
+    - html
+    - json
+  autocomplete: ""
+  default_lang: en
+outgoing:
+  request_timeout: 5.0
+  # Generic placeholder URL: override in consumer overlays via configMapGenerator behavior merge.
+  useragent_suffix: https://example.com
