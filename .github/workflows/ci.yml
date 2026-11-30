@@ -5,7 +5,8 @@ name: CI
 # its filter matches. A manual run (workflow_dispatch, Actions tab or `gh workflow run ci.yml`) runs
 # every job. The private-data guard runs on each event, because a change to any file can add
 # private data. Each job installs its tools from mise.toml and mise.lock, and the Python tools from
-# uv.lock, as a local run does (README.md, "Checks").
+# uv.lock, as a local run does (README.md, "Checks"). The job gate reports the result of every
+# check job as the one check CI gate.
 on:
   pull_request:
   push:
@@ -93,7 +94,6 @@ jobs:
               - *tools
               - .github/workflows/**
               - .github/actionlint.yaml
-              - tests/test-ci-check-names.sh
             shell:
               - *tools
               - "**/*.sh"
@@ -146,8 +146,8 @@ jobs:
   # into kubeconform, kube-linter with its shared config, trivy config, helm lint, helm unittest and
   # promtool (README.md, "Checks"). It installs the tools of the mise.lock of its own commit. Renovate
   # moves the pin (README.md, "Pin a release"). GitHub names the check of this job "K8s run / Validate"
-  # when it runs, and "K8s run" when it is skipped, so a ruleset requires the job k8s below, not this
-  # one.
+  # when it runs, and "K8s run" when it is skipped, so the job k8s below reports the result of the
+  # call under one name.
   k8s-validate:
     name: K8s run
     needs: changes
@@ -201,9 +201,8 @@ jobs:
       kube-linter-ignorefile: helm/.kubelinterignore.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
 
-  # The one check of the Kubernetes validation that a ruleset can require. It always reports, and it
-  # fails when the validation or the job changes failed or was cancelled
-  # (tests/test-ci-check-names.sh).
+  # The one check name of the Kubernetes validation. It always reports, and it fails when the
+  # validation or the job changes failed or was cancelled.
   k8s:
     name: K8s
     needs: [changes, k8s-validate]
@@ -215,17 +214,10 @@ jobs:
     steps:
       - name: Report the result of the Kubernetes validation
         timeout-minutes: 2
-        env:
-          CHANGES_RESULT: ${{ needs.changes.result }}
-          CALL_RESULT: ${{ needs.k8s-validate.result }}
-        run: |
-          echo "changes: $CHANGES_RESULT, validation: $CALL_RESULT"
-          for result in "$CHANGES_RESULT" "$CALL_RESULT"; do
-            case "$result" in
-              success | skipped) ;;
-              *) exit 1 ;;
-            esac
-          done
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: changes, k8s-validate
+          jobs: ${{ toJSON(needs) }}
 
   k8s-templates:
     name: K8s templates
@@ -447,18 +439,14 @@ jobs:
           install: false
           cache: false
 
-      - name: Install actionlint, shellcheck and yq
+      - name: Install actionlint and shellcheck
         timeout-minutes: 3
-        run: mise install --locked actionlint shellcheck yq
+        run: mise install --locked actionlint shellcheck
 
       # actionlint also runs shellcheck on the script of each run step.
       - name: Run actionlint
         timeout-minutes: 2
         run: mise exec -- actionlint
-
-      - name: Test the check names of ci.yml
-        timeout-minutes: 2
-        run: mise exec -- tests/test-ci-check-names.sh
 
   shell:
     name: shellcheck
@@ -525,3 +513,34 @@ jobs:
         env:
           RENOVATE_GITHUB_COM_TOKEN: ${{ github.token }}
         run: mise exec -- tests/test-renovate-presets.sh
+
+  # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
+  # reports, and it fails when a needed job failed or was cancelled. Add each new check job to
+  # needs, and to allowed-skips when the job has a condition. The job private-data has no
+  # condition, so it must succeed.
+  gate:
+    name: CI gate
+    needs:
+      - changes
+      - private-data
+      - k8s-validate
+      - k8s-templates
+      - tofu
+      - ansible
+      - yaml
+      - actions
+      - shell
+      - renovate
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      - name: Report the result of each check job
+        timeout-minutes: 2
+        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+        with:
+          allowed-skips: >-
+            changes, k8s-validate, k8s-templates, tofu, ansible, yaml, actions, shell, renovate
+          jobs: ${{ toJSON(needs) }}

@@ -68,12 +68,19 @@ rulesets:
           require_last_push_approval: false
           required_approving_review_count: 0
           required_review_thread_resolution: false
-      # The command adds each check that reported on the template pull request
-      # (devops-cli#6773, decision D3).
+      # The job gate of .github/workflows/ci.yml reports the result of each check job as CI gate,
+      # so a new check job needs no change of the ruleset. The integration 15368 is GitHub Actions.
+      # The command also adds each check that passed on the template pull request
+      # (devops-cli#6773, decision D3). It keeps a required check of the live ruleset that still
+      # passes, so a person removes an old check from the live ruleset.
       - type: required_status_checks
         parameters:
           do_not_enforce_on_create: true
-          required_status_checks: []
+          required_status_checks:
+            - context: CI gate
+              integration_id: 15368
+            - context: PR title / Semantic PR title
+              integration_id: 15368
           strict_required_status_checks_policy: false
       - type: code_scanning
         parameters:
