@@ -61,6 +61,7 @@ jobs:
         with:
           filters: |
             tools: &tools
+              - .github/workflows/ci.yml
               - mise.toml
               - mise.lock
             python: &python
@@ -104,7 +105,7 @@ jobs:
               - tests/test-renovate-presets.sh
 
   private-data:
-    name: Scratch proof, do not merge
+    name: Private-data guard
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
