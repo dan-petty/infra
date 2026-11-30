@@ -1,0 +1,3 @@
+# Scratch file of a live proof of the check CI gate. A revert commit removes it.
+proof: first
+proof: second
