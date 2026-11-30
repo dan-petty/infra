@@ -164,11 +164,20 @@ To change a version, edit `mise.toml` and run `mise lock --platform linux-x64,li
 ## Checks
 
 `.github/workflows/ci.yml` runs on each pull request, each push to `main` and each manual run
-(`workflow_dispatch`). A job runs only when a change touches the files of its tool. A manual run
-runs every job. The check `K8s` always reports, with the result of the validation job `K8s run`,
-so a ruleset can require it. To run a job locally, run its command from the repository root. The K8s
-job runs the script `scripts/k8s-validate.sh` of dan-petty/github-workflows at the tag of the pin
-of `ci.yml`, so a local run takes it from a clone of that tag next to infra:
+(`workflow_dispatch`). The Private-data guard runs on each of these events. Each other check job
+runs only when a change touches the files of its tool. A manual run runs every check job.
+
+The check `CI gate` needs each check job and the job `Changes`. It always reports. It fails when
+one of these jobs failed or was cancelled, or when the Private-data guard did not succeed. Each
+other job can be skipped. [re-actors/alls-green](https://github.com/re-actors/alls-green) makes
+this decision. In `github/repository.yaml`, the ruleset `main` requires the status checks
+`CI gate` and `PR title / Semantic PR title`. Thus add each new check job to `needs` of the job
+`gate`, and to its `allowed-skips` when the job has a condition. The check `K8s` also always
+reports, with the result of the validation job `K8s run`.
+
+To run a job locally, run its command from the repository root. The K8s job runs the script
+`scripts/k8s-validate.sh` of dan-petty/github-workflows at the tag of the pin of `ci.yml`, so a
+local run takes it from a clone of that tag next to infra:
 `git clone --depth 1 --branch vX.Y.Z https://github.com/dan-petty/github-workflows.git ../github-workflows`.
 
 | Job | Command |
@@ -179,7 +188,7 @@ of `ci.yml`, so a local run takes it from a clone of that tag next to infra:
 | OpenTofu | `mise exec -- tofu fmt -check -recursive tf/`, `mise exec -- tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `mise exec -- trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate`, and `mise exec -- tests/test-trivyignore.sh` |
 | Ansible | `../.venv/bin/ansible-lint` and `../.venv/bin/ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | YAML | `.venv/bin/yamllint --strict .` and `.venv/bin/zizmor --offline .github/workflows/` |
-| actionlint | `mise exec -- actionlint` and `mise exec -- tests/test-ci-check-names.sh` |
+| actionlint | `mise exec -- actionlint` |
 | shellcheck | `git ls-files -z '*.sh' \| xargs -0 mise exec -- shellcheck` |
 | Renovate presets | `mise exec -- tests/test-renovate-presets.sh`, with a GitHub token in `RENOVATE_GITHUB_COM_TOKEN` for the lookup ([renovate/README.md](renovate/README.md#test)) |
 
