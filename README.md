@@ -88,10 +88,13 @@ release-please reads the type of each commit on `main` since the last release. T
 gives the next version. The merge settings of the repository decide if the pull request title or the
 commit subjects of the branch land on `main`. Thus write the pull request title and each commit
 subject as a Conventional Commit. `.github/workflows/pr-title-caller.yml` calls the reusable workflow
-`pr-title.yml` of dan-petty/github-workflows, which checks the title of each pull request and the
-subject of the commit of a pull request with one commit. It accepts the scopes of every repository
-and the name after `scope/` of each `scope/*` label of `.github/labels.yml`. The next version
-comes from the types:
+`pr-title.yml` of dan-petty/github-workflows, which checks the title of each pull request into
+`main`. It checks no commit subject: `github/repository.yaml` gives the squash commit the pull
+request title (`squash_merge_commit_title` `PR_TITLE`). The scope is optional. A scope that a title
+gives must be in the input `scopes` of the caller, which holds the name after `scope/` of each
+`scope/*` label of `.github/labels.yml`, and `ci`, `deps`, `docs`, `main` and `spec` of every
+repository. The workflow reads no file, so a pull request that adds a scope label adds the scope to
+the caller too. The next version comes from the types:
 
 | Commit | Next version |
 | --- | --- |

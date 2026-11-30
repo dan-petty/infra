@@ -1,6 +1,7 @@
 # Labels the roadmap jobs read and apply in this repository (devops-cli ADR 0001).
 # Intake reads the type/ labels from this file; sync them with: devops gh labels sync
-# Add this repository's own scope/ labels below.
+# Add this repository's own scope/ labels below. The PR title check accepts the scopes that
+# .github/workflows/pr-title-caller.yml lists, so add the name of a new scope/ label there too.
 
 # ── Type labels: intake assigns one of these (type/epic aside) ────────────────
 - name: "type/feature"
