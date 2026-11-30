@@ -17,6 +17,8 @@ Kind: other.
 
 - [x] 2.1 In README.md, "Releases", describe the input `scopes` of the caller and the squash title, and remove the check of the commit subject
   - Verification: `git grep -n 'commit of a pull request with one commit' -- README.md` prints nothing
+- [x] 2.2 In the head comment of `.github/labels.yml`, say to add the name of a new `scope/*` label to the input `scopes` of the caller
+  - Verification: `git grep -n 'pr-title-caller.yml' -- .github/labels.yml` prints one line, and `.venv/bin/yamllint --strict .github/labels.yml` exits 0
 
 ## Live checks
 

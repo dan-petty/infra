@@ -7,7 +7,7 @@
 - `pr-title-caller.yml` pins `pr-title.yml` at commit `7af43311163a85115014ed2cefa152470f5b1cce` (`v0.4.0`) and passes the input `scopes`, one scope on each line: `ansible`, `argocd`, `ci`, `deps`, `docs`, `helm`, `infra`, `k8s`, `main`, `security`, `spec`, `templates`, `terraform`, `tf` and `tools`.
 - The job grants `pull-requests: read` only. The permission `contents: read` leaves, because the called job checks out no file.
 - The title check accepts the same scopes as with `v0.3.2`. With `v0.4.0` it no longer checks the commit subject of a pull request with one commit. The squash commit of infra gets the pull request title.
-- The comment of the caller and README.md, "Releases", describe the list of the caller.
+- The comment of the caller and README.md, "Releases", describe the list of the caller. The head comment of `.github/labels.yml`, where a person adds a scope label, says to add the scope to the caller too.
 - The pins in `ci.yml` and `release-caller.yml` do not change. Renovate moves them.
 - No test reads the workflow. `actionlint`, `zizmor` and a live run are the proof.
 - The change fits one pull request.
