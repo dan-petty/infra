@@ -6,3 +6,9 @@ resources:
   - deployment.yaml
   - pdb.yaml
   - networkpolicy.yaml
+# The image of cloudflared, with a tag and a digest. newTag holds both, because the kustomize
+# manager of Renovate updates both only in that form. A consumer can replace the image with images:
+# of its own overlay.
+images:
+  - name: docker.io/cloudflare/cloudflared
+    newTag: 2026.11.2@sha256:55c7e3e8d89d5e8d20b75a82f3602cbf98e06db406e73e282073cfdc5a9a3af6
