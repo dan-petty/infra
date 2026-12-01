@@ -157,7 +157,7 @@ jobs:
       contents: read
     # The pin of the commit and its tag comment must stay on one line, where Renovate reads them.
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@7af43311163a85115014ed2cefa152470f5b1cce # v0.4.0
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@1a71dc580274d51a94460f67d76e61a1c817f11f # v0.4.1
     with:
       kustomize-roots: |
         k8s/tests/example
