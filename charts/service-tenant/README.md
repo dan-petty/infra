@@ -154,8 +154,8 @@ entry and the platform values are in one environment repository, where only a pe
 ## Tests
 
 The unit tests are in `tests/`. The values of the test renders are in `ci/test-values.yaml` and,
-with the secret store, in `ci/store-values.yaml`. The K8s job of CI runs them (README.md of the
-repository, "Checks").
+with the secret store, in `ci/store-values.yaml`. The job `k8s-validate` of CI runs them (README.md
+of the repository, "Checks").
 
 ## Consumers
 

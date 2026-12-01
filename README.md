@@ -137,13 +137,13 @@ gives the inputs, the outputs and the permissions of each workflow.
 
 | Caller | Workflow | Check |
 | --- | --- | --- |
-| The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and `helm/.kubelinterignore.yaml` ([helm/README.md](helm/README.md)) | `K8s run / Validate`, reported by the check `K8s` ("Checks") |
+| The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and `helm/.kubelinterignore.yaml` ([helm/README.md](helm/README.md)) | `K8s run / Validate` |
+| The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file and [zizmor](https://docs.zizmor.sh/) on `.github/` | `Workflows / Lint` |
 | `pr-title-caller.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
 | `release-caller.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
 
-The job YAML of `ci.yml` runs [zizmor](https://docs.zizmor.sh/) over the workflows: each action
-and each reusable workflow has a pin to a commit SHA, no job gets more permissions than it needs
-and no call passes `secrets: inherit`.
+The zizmor step of `lint.yml` checks the workflows: each action and each reusable workflow has a pin
+to a commit SHA, no job gets more permissions than it needs and no call passes `secrets: inherit`.
 
 ## Tools
 
@@ -164,21 +164,25 @@ uv sync --frozen
 To change a version, edit `mise.toml` and run `mise lock --platform linux-x64,linux-arm64`, or edit
 `pyproject.toml` and run `uv lock`. Renovate proposes each update.
 
+A called workflow of dan-petty/github-workflows installs the tools of the `mise.lock` of its own
+commit, not those of this repository ("Call the reusable workflows"). So a local run of actionlint,
+shellcheck or zizmor can use another version than the check `Workflows / Lint`.
+
 ## Checks
 
 `.github/workflows/ci.yml` runs on each pull request, each push to `main` and each manual run
-(`workflow_dispatch`). The Private-data guard runs on each of these events. Each other check job
-runs only when a change touches the files of its tool. A manual run runs every check job.
+(`workflow_dispatch`). The Private-data guard and the job `Workflows` run on each of these events.
+Each other check job runs only when a change touches the files of its tool. A manual run runs every
+check job.
 
 The check `CI gate` needs each check job and the job `Changes`. It always reports. It fails when
-one of these jobs failed or was cancelled, or when the Private-data guard did not succeed. Each
-other job can be skipped. [re-actors/alls-green](https://github.com/re-actors/alls-green) makes
-this decision. In `github/repository.yaml`, the ruleset `main` requires the status checks
+one of these jobs failed or was cancelled, or when the Private-data guard or `Workflows` did not
+succeed. Each other job can be skipped. [re-actors/alls-green](https://github.com/re-actors/alls-green)
+makes this decision. In `github/repository.yaml`, the ruleset `main` requires the status checks
 `CI gate` and `PR title / Semantic PR title`. Thus add each new check job to `needs` of the job
-`gate`, and to its `allowed-skips` when the job has a condition. The check `K8s` also always
-reports, with the result of the validation job `K8s run`.
+`gate`, and to its `allowed-skips` when the job has a condition.
 
-To run a job locally, run its command from the repository root. The K8s job runs the script
+To run a job locally, run its command from the repository root. The job `K8s run` runs the script
 `scripts/k8s-validate.sh` of dan-petty/github-workflows at the tag of the pin of `ci.yml`, so a
 local run takes it from a clone of that tag next to infra:
 `git clone --depth 1 --branch vX.Y.Z https://github.com/dan-petty/github-workflows.git ../github-workflows`.
@@ -186,13 +190,12 @@ local run takes it from a clone of that tag next to infra:
 | Job | Command |
 | --- | --- |
 | Private-data guard | `mise exec -- tests/test-private-data-scan.sh` and `mise exec -- scripts/private-data-scan.sh dir .` |
-| K8s | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml KUBE_LINTER_IGNORE_FILE=helm/.kubelinterignore.yaml mise exec -- ../github-workflows/scripts/k8s-validate.sh all` |
+| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml KUBE_LINTER_IGNORE_FILE=helm/.kubelinterignore.yaml mise exec -- ../github-workflows/scripts/k8s-validate.sh all` |
 | K8s templates | `mise exec -- tests/test-service-repos.sh` |
 | OpenTofu | `mise exec -- tofu fmt -check -recursive tf/`, `mise exec -- tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `mise exec -- trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate`, and `mise exec -- tests/test-trivyignore.sh` |
 | Ansible | `../.venv/bin/ansible-lint` and `../.venv/bin/ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
-| YAML | `.venv/bin/yamllint --strict .` and `.venv/bin/zizmor --offline .github/workflows/` |
-| actionlint | `mise exec -- actionlint` |
-| shellcheck | `git ls-files -z '*.sh' \| xargs -0 mise exec -- shellcheck` |
+| YAML | `.venv/bin/yamllint --strict .` |
+| Workflows / Lint | `mise exec -- actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r mise exec -- shellcheck` and `.venv/bin/zizmor --offline .github/` |
 | Renovate presets | `mise exec -- tests/test-renovate-presets.sh`, with a GitHub token in `RENOVATE_GITHUB_COM_TOKEN` for the lookup ([renovate/README.md](renovate/README.md#test)) |
 
 ## Private-data guard

@@ -1,6 +1,7 @@
 # The written judgments of the trivy config scan of the K8s renders of infra (README.md, "Checks"):
-# the K8s job of ci.yml gives this file to the trivy step of k8s-validate.yml. Only a finding of an
-# upstream chart of helm/ can get a judgment here. infra fixes each finding of its own templates.
+# the job k8s-validate of ci.yml gives this file to the trivy step of k8s-validate.yml. Only a
+# finding of an upstream chart of helm/ can get a judgment here. infra fixes each finding of its own
+# templates.
 #
 # The render step writes each object to its own file <n>-helm-<release>/<kind>-<name>.yaml
 # (k8s-validate.yml of dan-petty/github-workflows), so each entry names one finding ID on one object

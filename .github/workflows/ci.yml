@@ -1,12 +1,14 @@
 name: CI
 
 # The checks of infra, on each pull request, each push to main and each manual run. The job changes
-# finds the tools whose files a change touches (dorny/paths-filter), and a check job runs only when
-# its filter matches. A manual run (workflow_dispatch, Actions tab or `gh workflow run ci.yml`) runs
-# every job. The private-data guard runs on each event, because a change to any file can add
-# private data. Each job installs its tools from mise.toml and mise.lock, and the Python tools from
-# uv.lock, as a local run does (README.md, "Checks"). The job gate reports the result of every
-# check job as the one check CI gate.
+# finds the tools whose files a change touches (dorny/paths-filter), and a check job that has a
+# filter runs only when its filter matches. A manual run (workflow_dispatch, Actions tab or
+# `gh workflow run ci.yml`) runs every job. The private-data guard runs on each event, because a
+# change to any file can add private data. The job workflows, the shared lint of the workflows and
+# the shell scripts, also runs on each event. Each check job of this file that runs steps installs
+# its tools from mise.toml and mise.lock, and the Python tools from uv.lock, as a local run does
+# (README.md, "Checks"). A called workflow installs the tools of its own commit. The job gate
+# reports the result of every check job as the one check CI gate.
 on:
   pull_request:
   push:
@@ -42,8 +44,6 @@ jobs:
       tofu: ${{ steps.filter.outputs.tofu }}
       ansible: ${{ steps.filter.outputs.ansible }}
       yaml: ${{ steps.filter.outputs.yaml }}
-      actions: ${{ steps.filter.outputs.actions }}
-      shell: ${{ steps.filter.outputs.shell }}
       renovate: ${{ steps.filter.outputs.renovate }}
 
     steps:
@@ -90,13 +90,6 @@ jobs:
               - .yamllint.yaml
               - "**/*.yaml"
               - "**/*.yml"
-            actions:
-              - *tools
-              - .github/workflows/**
-              - .github/actionlint.yaml
-            shell:
-              - *tools
-              - "**/*.sh"
             renovate:
               - *tools
               - .github/renovate.json
@@ -146,8 +139,8 @@ jobs:
   # into kubeconform, kube-linter with its shared config, trivy config, helm lint, helm unittest and
   # promtool (README.md, "Checks"). It installs the tools of the mise.lock of its own commit. Renovate
   # moves the pin (README.md, "Pin a release"). GitHub names the check of this job "K8s run / Validate"
-  # when it runs, and "K8s run" when it is skipped, so the job k8s below reports the result of the
-  # call under one name.
+  # when it runs, and "K8s run" when it is skipped. The job gate reads the result of the call, so a
+  # ruleset requires neither name.
   k8s-validate:
     name: K8s run
     needs: changes
@@ -200,24 +193,6 @@ jobs:
         k8s/components/example/rules/example.rules.yaml
       kube-linter-ignorefile: helm/.kubelinterignore.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
-
-  # The one check name of the Kubernetes validation. It always reports, and it fails when the
-  # validation or the job changes failed or was cancelled.
-  k8s:
-    name: K8s
-    needs: [changes, k8s-validate]
-    if: always()
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions: {}
-
-    steps:
-      - name: Report the result of the Kubernetes validation
-        timeout-minutes: 2
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-        with:
-          allowed-skips: changes, k8s-validate
-          jobs: ${{ toJSON(needs) }}
 
   k8s-templates:
     name: K8s templates
@@ -409,75 +384,15 @@ jobs:
         timeout-minutes: 2
         run: yamllint --strict .
 
-      # zizmor checks the workflows: each action pinned to a commit SHA, no job with more
-      # permissions than it needs and no `secrets: inherit`. The audits run offline, so the result
-      # does not change with the GitHub API.
-      - name: Run zizmor
-        timeout-minutes: 2
-        run: zizmor --offline .github/workflows/
-
-  actions:
-    name: actionlint
-    needs: changes
-    if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.actions == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
+  # The reusable workflow lint.yml of dan-petty/github-workflows runs actionlint, shellcheck and
+  # zizmor at the versions of the mise.lock of its own commit (README.md, "Checks"). The call has
+  # no condition, so its check has the name "Workflows / Lint" on each run. A called workflow cannot
+  # raise the permissions of its caller, so this job grants contents: read. Renovate moves the pin.
+  workflows:
+    name: Workflows
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          version: "2026.11.16"
-          install: false
-          cache: false
-
-      - name: Install actionlint and shellcheck
-        timeout-minutes: 3
-        run: mise install --locked actionlint shellcheck
-
-      # actionlint also runs shellcheck on the script of each run step.
-      - name: Run actionlint
-        timeout-minutes: 2
-        run: mise exec -- actionlint
-
-  shell:
-    name: shellcheck
-    needs: changes
-    if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.shell == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          version: "2026.11.16"
-          install: false
-          cache: false
-
-      - name: Install shellcheck
-        timeout-minutes: 3
-        run: mise install --locked shellcheck
-
-      - name: Run shellcheck
-        timeout-minutes: 2
-        run: git ls-files -z '*.sh' | xargs -0 mise exec -- shellcheck
+    uses: dan-petty/github-workflows/.github/workflows/lint.yml@1a71dc580274d51a94460f67d76e61a1c817f11f # v0.4.1
 
   renovate:
     name: Renovate presets
@@ -516,8 +431,8 @@ jobs:
 
   # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
   # reports, and it fails when a needed job failed or was cancelled. Add each new check job to
-  # needs, and to allowed-skips when the job has a condition. The job private-data has no
-  # condition, so it must succeed.
+  # needs, and to allowed-skips when the job has a condition. The jobs private-data and workflows
+  # have no condition, so they must succeed.
   gate:
     name: CI gate
     needs:
@@ -528,8 +443,7 @@ jobs:
       - tofu
       - ansible
       - yaml
-      - actions
-      - shell
+      - workflows
       - renovate
     if: always()
     runs-on: ubuntu-26.04
@@ -541,6 +455,5 @@ jobs:
         timeout-minutes: 2
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: >-
-            changes, k8s-validate, k8s-templates, tofu, ansible, yaml, actions, shell, renovate
+          allowed-skips: changes, k8s-validate, k8s-templates, tofu, ansible, yaml, renovate
           jobs: ${{ toJSON(needs) }}
