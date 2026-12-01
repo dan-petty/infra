@@ -22,7 +22,7 @@ In #295, the jobs `actionlint` and `shellcheck` of `ci.yml` and the zizmor step 
 ## Feasibility
 Confirmed on 2026-12-01:
 - `gh api repos/dan-petty/infra/rules/branches/main` names one ruleset, 27802057. Its required checks are `Analyze (actions)`, `CI gate`, `CodeQL` and `PR title / Semantic PR title`.
-- The newest release of dan-petty/github-workflows is `v0.4.1`, whose tag names commit `1a71dc580274d51a94460f67d76e61a1c817f11f`.
+- The tag `v0.4.1` of dan-petty/github-workflows names commit `1a71dc580274d51a94460f67d76e61a1c817f11f`, which the job `k8s-validate` pins. The newer release `v0.5.0` changes no `lint.yml`, `mise.toml` or `mise.lock` (compare `v0.4.1...v0.5.0`).
 - `lint.yml` of that commit has `on: workflow_call` and one job `Lint` with `contents: read`. The job runs `actionlint`, `shellcheck` on each tracked `*.sh` file and `zizmor --offline .github/`, on `ubuntu-26.04` when the caller gives no runner.
 - The section `lint.yml` of its README says that the calling job must grant `contents: read`, and gives the check name `Workflows / Lint`.
 - `mise.toml` of that commit and of infra pin actionlint 1.7.12 and shellcheck 0.11.0. zizmor 1.33.1 is in `mise.toml` of that commit and in `uv.lock` of infra.

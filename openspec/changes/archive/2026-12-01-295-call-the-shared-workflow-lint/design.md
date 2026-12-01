@@ -1,7 +1,7 @@
 # Design
 
 ## Decisions
-- **The pin names the release `v0.4.1`.** It is the newest release, and the job `k8s-validate` pins the same commit. Renovate moves both pins.
+- **The pin names the release `v0.4.1`.** The issue names it, and the job `k8s-validate` pins the same commit. The newer release `v0.5.0` changes no file of the lint. Renovate moves both pins.
 - **The job `workflows` has no condition, and `allowed-skips` does not name it.** The check then has the name `Workflows / Lint` on each run, as the README of the library says. A skip of the lint fails `CI gate`.
 - **The job `workflows` grants `contents: read`.** `ci.yml` has `permissions: {}`, and a called workflow cannot raise the permissions of its caller. `actionlint` does not report a missing grant.
 - **The job `k8s` leaves with no other job in its place.** `gate` needs `changes` and `k8s-validate`, the two jobs that `k8s` reported.
