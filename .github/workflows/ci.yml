@@ -76,6 +76,7 @@ jobs:
               - *tools
               - helm/.kubelinterignore.yaml
               - tests/test-service-repos.sh
+              - tests/test-browser-base.sh
               - version.txt
               - k8s/**
               - charts/**
@@ -172,6 +173,7 @@ jobs:
         k8s/tests/searxng
         k8s/tests/searxng-monitoring
         k8s/tests/crawl4ai
+        k8s/tests/browser
       helm-charts: |
         charts/example
         charts/service-tenant
@@ -230,6 +232,11 @@ jobs:
       - name: Test the base service-repos
         timeout-minutes: 3
         run: mise exec -- tests/test-service-repos.sh
+
+      # The image tag and the npm lock of the base browser name one release of Playwright.
+      - name: Test the base browser
+        timeout-minutes: 3
+        run: mise exec -- tests/test-browser-base.sh
 
   tofu:
     name: OpenTofu
