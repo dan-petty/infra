@@ -1,5 +1,5 @@
 # The base browser: a Playwright server that gives each client its own browser over a WebSocket. The
-# consumer sets the namespace and creates the Secret browser with key ws-path.
+# consumer sets the namespace.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

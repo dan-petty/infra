@@ -17,7 +17,7 @@ The README of each base names its consumers.
 | [`cloudflared`](cloudflared/README.md) | The Cloudflare tunnel connector: a Deployment, a PodDisruptionBudget and two NetworkPolicies. | dan-petty/homelab (dan-petty/homelab#89). |
 | [`searxng`](searxng/README.md) | SearXNG metasearch engine returning JSON, with a ServiceMonitor and single-type NetworkPolicies. | dan-petty/homelab (namespace `research`). |
 | [`crawl4ai`](crawl4ai/README.md) | Crawl4AI Chromium page-text service with SSRF-hardened NetworkPolicies and bearer-token authentication. | dan-petty/homelab (namespace `research`). |
-| [`browser`](browser/README.md) | A Playwright server that gives each client its own browser, with a secret path and single-type NetworkPolicies. | dan-petty/homelab (planned). |
+| [`browser`](browser/README.md) | A Playwright server that gives each client its own browser, behind single-type NetworkPolicies. | dan-petty/homelab (planned). |
 
 A consumer pins a base at a release tag of infra:
 
