@@ -6,23 +6,8 @@ The checks of `ci.yml` that a ruleset can require keep one name, whether their w
 
 ## Requirements
 
-### Requirement: The check K8s reports the Kubernetes validation
-The job `k8s` of `.github/workflows/ci.yml` SHALL need the jobs `changes` and `k8s-validate`, run with `if: always()` and report the check `K8s`. It SHALL fail when `changes` or `k8s-validate` ends with a result other than success or skipped.
-
-#### Scenario: The validation runs
-- **WHEN** a pull request changes the Kubernetes files and the validation succeeds
-- **THEN** the check `K8s` reports success
-
-#### Scenario: The validation is skipped
-- **WHEN** a pull request changes no Kubernetes file
-- **THEN** the check `K8s` reports success
-
-#### Scenario: The validation fails or is cancelled
-- **WHEN** the validation or the job `changes` fails or is cancelled
-- **THEN** the check `K8s` fails
-
 ### Requirement: One gate check reports the result of every check job
-The job `gate` of `.github/workflows/ci.yml` SHALL report the check `CI gate`, run with `if: always()` and need the job `changes` and each job that runs a check. It SHALL fail when a needed job fails or is cancelled, or when the job `private-data` does not succeed. It SHALL pass when each needed job succeeds or, for a job other than `private-data`, is skipped. `github/repository.yaml` SHALL require the checks `CI gate` and `PR title / Semantic PR title` of GitHub Actions in the ruleset `main`.
+The job `gate` of `.github/workflows/ci.yml` SHALL report `CI gate`, run with `if: always()` and need `changes` and each job that runs or calls a check. It SHALL fail when a needed job fails or is cancelled, or `private-data` or `workflows` does not succeed. It SHALL pass when each needed job succeeds or is skipped, and these two succeed. `github/repository.yaml` SHALL require `CI gate` and `PR title / Semantic PR title` of GitHub Actions in the ruleset `main`.
 
 #### Scenario: A change of documents only
 - **WHEN** a pull request changes only `README.md`
@@ -39,3 +24,14 @@ The job `gate` of `.github/workflows/ci.yml` SHALL report the check `CI gate`, r
 #### Scenario: A needed job that does not exist
 - **WHEN** `mise exec -- actionlint` reads an entry of `needs` of `gate` that names no job
 - **THEN** it exits non-zero
+
+### Requirement: The shared lint checks the workflows and the shell scripts
+The job `workflows` of `.github/workflows/ci.yml` SHALL call `lint.yml` of dan-petty/github-workflows at the commit of a release tag, with no condition, and grant it `contents: read`. The call SHALL report the check `Workflows / Lint`.
+
+#### Scenario: A change of documents only
+- **WHEN** a pull request changes only `README.md`
+- **THEN** the live run shows the check `Workflows / Lint` as success
+
+#### Scenario: A shell script with a finding
+- **WHEN** a commit of a pull request holds a `*.sh` file that `shellcheck` refuses
+- **THEN** the live run shows the check `Workflows / Lint` and the check `CI gate` as failure

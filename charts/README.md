@@ -9,9 +9,9 @@ Each chart has:
   run once for each file.
 - `tests/*_test.yaml`: the unit tests of [helm-unittest](https://github.com/helm-unittest/helm-unittest).
 
-The K8s job of CI lints, renders and tests each chart, and checks the rendered manifests (README.md,
-"Checks"). To add a chart to CI, add its folder to the input `helm-charts` of the job `k8s` in
-`.github/workflows/ci.yml`.
+The job `k8s-validate` of CI lints, renders and tests each chart, and checks the rendered manifests
+(README.md, "Checks"). To add a chart to CI, add its folder to the input `helm-charts` of the job
+`k8s-validate` in `.github/workflows/ci.yml`.
 
 The README of each chart names its consumers.
 
