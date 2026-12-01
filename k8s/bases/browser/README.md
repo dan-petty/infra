@@ -3,7 +3,7 @@
 The base `browser` runs one [Playwright](https://github.com/microsoft/playwright) server
 (Apache-2.0) in the official image `mcr.microsoft.com/playwright`. A client connects over a
 WebSocket and gets its own browser. The base has one ingress rule, an egress rule to public web
-pages only, and a secret path.
+pages only.
 
 ## Tool comparison
 
@@ -32,15 +32,14 @@ resources:
 | Input | Needed | Content |
 | --- | --- | --- |
 | Namespace | Yes | Set `namespace:` in the consumer overlay. |
-| Secret `browser`, key `ws-path` | Yes | A long random value of letters and digits, such as 64 hexadecimal characters. Without it, the container stops with a message that names the key. |
 | Client ingress policies | For cross-namespace callers | `browser-perimeter-ingress` admits same-namespace pods with `browser-client: "true"` on TCP 3000. Add an Ingress NetworkPolicy for external client namespaces. |
 | Resources / affinity | Optional | Defaults exclude control-plane nodes and allocate 1 Gi request / 4 Gi limit memory (2 CPU limit, 2 Gi ephemeral storage). Patch Deployment `browser`. |
 
 ## Connect a client
 
-The endpoint is `ws://browser.<namespace>.svc.cluster.local:3000/<path>?browser=chromium`, where
-`<path>` is the value of the Secret. A client uses `chromium.connect(<endpoint>)`. From a
-workstation, `kubectl -n <namespace> port-forward deploy/browser 13000:3000` gives the same server.
+The endpoint is `ws://browser.<namespace>.svc.cluster.local:3000/`. A client uses
+`chromium.connect(<endpoint>)`. From a workstation,
+`kubectl -n <namespace> port-forward deploy/browser 13000:3000` gives the same server.
 
 - The client must have the major and minor release of the server. The server refuses another one with
   HTTP 428.
@@ -50,9 +49,13 @@ workstation, `kubectl -n <namespace> port-forward deploy/browser 13000:3000` giv
 ## Security
 
 - The browser runs with `--no-sandbox`. The pod controls and the NetworkPolicies contain it.
-- The server has no login. The ingress rule and the secret path control who gets a browser.
-- The server prints its URL, with the path, to stdout at the start. The command discards stdout. Do
-  not set `DEBUG`: the debug lines also hold the path.
+- The server has no login. The ingress rule alone controls who gets a browser. A node process and
+  a user with port-forward rights can also connect. Do not add a path as a control: the server
+  gives its path to each caller at `GET /json`.
+- A web page in the browser cannot connect to the server on loopback, because the Local Network
+  Access check of Chromium blocks it. A client must test this after each update of the release.
+- A web page can send the browser to the server on loopback and show its answer. A client must
+  refuse the text of a page whose final URL is not a public web page.
 - A client chooses the pages. Treat the text of each page as untrusted data.
 
 ## Updates

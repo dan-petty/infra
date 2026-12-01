@@ -1,8 +1,8 @@
 # The perimeter of the browser pod. The browser runs with --no-sandbox and loads pages that a client
 # or a model chose. So these policies are the main control: the pod reaches DNS and public web pages,
 # and no private range, no cluster Service and no cloud metadata address. The server has no login of
-# its own: the ingress rule and the secret path control who gets a browser. Consumers add
-# cross-namespace ingress policies for external client namespaces.
+# its own: the ingress rule alone controls who gets a browser. Consumers add cross-namespace ingress
+# policies for external client namespaces.
 #
 # Each NetworkPolicy has one policy type (Ingress or Egress) for kube-router compatibility.
 apiVersion: networking.k8s.io/v1

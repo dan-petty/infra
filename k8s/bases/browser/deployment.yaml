@@ -90,27 +90,21 @@ spec:
         - name: browser
           image: mcr.microsoft.com/playwright
           imagePullPolicy: IfNotPresent
-          # The server serves only on a path that the Secret gives, so an empty value stops the
-          # start. The server prints its WebSocket URL, which holds the path, to stdout at the
-          # start, and it writes its errors to stderr. So stdout is discarded. Do not set DEBUG:
-          # the debug lines of the server also hold the path.
+          # The server has no login: the ingress rule of networkpolicy.yaml controls who gets a
+          # browser. A path of --path is no secret, because the server gives it at GET /json.
           command:
-            - sh
-            - -c
-            - |
-              set -eu
-              : "${BROWSER_WS_PATH:?set key ws-path of Secret browser}"
-              exec node /app/node_modules/playwright/cli.js run-server --host 0.0.0.0 --port 3000 \
-                --path "/${BROWSER_WS_PATH}" --max-clients 4 --artifacts-dir /tmp/artifacts >/dev/null
+            - node
+            - /app/node_modules/playwright/cli.js
+            - run-server
+            - --host
+            - 0.0.0.0
+            - --port
+            - "3000"
+            - --max-clients
+            - "4"
+            - --artifacts-dir
+            - /tmp/artifacts
           env:
-            # Optional, so a missing Secret gives the message of the command and not
-            # CreateContainerConfigError.
-            - name: BROWSER_WS_PATH
-              valueFrom:
-                secretKeyRef:
-                  name: browser
-                  key: ws-path
-                  optional: true
             - name: HOME
               value: /tmp/home
           ports:
@@ -130,7 +124,7 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
-          # GET / answers 200 with the text Running, also when --path is set.
+          # GET / answers 200 with the text Running.
           readinessProbe:
             httpGet:
               path: /
