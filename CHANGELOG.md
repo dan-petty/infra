@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/dan-petty/infra/compare/v0.29.1...v0.30.0) (2026-12-01)
+
+
+### Features
+
+* **k8s:** add the Playwright browser server base ([#302](https://github.com/dan-petty/infra/issues/302)) ([2c91aec](https://github.com/dan-petty/infra/commit/2c91aec24d3ed1997a433c30abf67d2009243698)), closes [#301](https://github.com/dan-petty/infra/issues/301)
+
 ## [0.29.1](https://github.com/dan-petty/infra/compare/v0.29.0...v0.29.1) (2026-12-01)
 
 
