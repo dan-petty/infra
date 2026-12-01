@@ -42,7 +42,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cloudflared
-          image: docker.io/cloudflare/cloudflared:2026.11.2
+          image: docker.io/cloudflare/cloudflared
           imagePullPolicy: IfNotPresent
           args:
             - tunnel
