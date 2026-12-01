@@ -8,8 +8,6 @@
   "schedule": ["* * * * 1"],
   "prHourlyLimit": 2,
   "prConcurrentLimit": 8,
-  "rebaseWhen": "conflicted",
-  "updateNotScheduled": false,
   "separateMinorPatch": true,
   "rangeStrategy": "bump",
   "labels": ["type/chore", "scope/deps"],
