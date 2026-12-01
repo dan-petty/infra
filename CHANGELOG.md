@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.2](https://github.com/dan-petty/infra/compare/v0.30.1...v0.30.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** open an update as soon as it is released ([#322](https://github.com/dan-petty/infra/issues/322)) ([903ccc2](https://github.com/dan-petty/infra/commit/903ccc2c9976ab76953001e5737f7c0cffb9b7bb))
+* **deps:** rebase a stale update with the Renovate defaults ([#318](https://github.com/dan-petty/infra/issues/318)) ([64c3e0f](https://github.com/dan-petty/infra/commit/64c3e0f7a3f8bc1cb2cb94ad0f52314a4cb2ee0a)), closes [#306](https://github.com/dan-petty/infra/issues/306)
+
 ## [0.30.1](https://github.com/dan-petty/infra/compare/v0.30.0...v0.30.1) (2026-12-01)
 
 
