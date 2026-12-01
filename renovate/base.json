@@ -1,13 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "The shared Renovate preset of the repositories of dan-petty: the schedule, the groups, the labels, the reviewers, the commit messages, the vulnerability alerts and the automerge of each update after all checks pass. A repository extends it with github>dan-petty/infra//renovate/base. A repository with Kubernetes manifests under k8s/ also extends github>dan-petty/infra//renovate/k8s.",
+  "description": "The shared Renovate preset of the repositories of dan-petty: the groups, the labels, the reviewers, the commit messages, the vulnerability alerts and the automerge of each update after all checks pass. A repository extends it with github>dan-petty/infra//renovate/base. A repository with Kubernetes manifests under k8s/ also extends github>dan-petty/infra//renovate/k8s.",
   "extends": [
     "config:recommended"
   ],
   "timezone": "UTC",
-  "schedule": ["* * * * 1"],
-  "prHourlyLimit": 2,
-  "prConcurrentLimit": 8,
   "separateMinorPatch": true,
   "rangeStrategy": "bump",
   "labels": ["type/chore", "scope/deps"],
@@ -42,7 +39,6 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["* * * * 1"],
     "commitMessageAction": "lock file maintenance",
     "automerge": true,
     "reviewers": ["dan-petty"]
@@ -64,7 +60,7 @@
   },
   "packageRules": [
     {
-      "description": "Non-major updates come in one pull request for each ecosystem, on the schedule.",
+      "description": "Non-major updates come in one pull request for each ecosystem.",
       "matchDatasources": ["pypi"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "python dependencies"
@@ -101,11 +97,6 @@
       "groupName": "opentofu providers"
     },
     {
-      "description": "A patch release holds bug and security fixes, so it comes at once, in its own patch-<group> branch.",
-      "matchUpdateTypes": ["patch"],
-      "schedule": ["at any time"]
-    },
-    {
       "description": "Owner, 2026-11-20 (#6547), 2026-11-23 (#50) and 2026-11-23 (#52): each update merges itself after all of its checks pass. Renovate merges the pull request on a later run, and only when each check of the pull request passed, so the rule needs no ruleset. GitHub auto-merge is off here: it waits only for the checks that a ruleset requires, and some repositories require none. A group branch merges only when each update in it can merge, so digest is in the rule: the groups github actions and container images hold digest updates.",
       "matchPackageNames": ["*"],
       "automerge": true,
@@ -114,7 +105,7 @@
       "reviewers": ["dan-petty"]
     },
     {
-      "description": "These images publish several tags a day, so even a patch waits for the schedule.",
+      "description": "These images publish several tags a day, so each update of them, a patch too, waits for Monday.",
       "matchPackageNames": ["ghcr.io/renovatebot/renovate", "renovatebot/renovate", "searxng/searxng", "docker.io/searxng/searxng"],
       "schedule": ["* * * * 1"]
     },

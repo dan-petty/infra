@@ -6,7 +6,7 @@ extends a preset in its `renovate.json`. infra itself extends them with the `loc
 
 | Preset | Content | Extend it with |
 | --- | --- | --- |
-| `base.json` | The schedule, the groups, the labels, the reviewers, the commit messages, the vulnerability alerts and the automerge of each update after all checks pass. It keeps the Renovate defaults of `rebaseWhen` and `updateNotScheduled`, so Renovate rebases an open pull request that is behind `main`, also outside the schedule, and the checks run again. An open pull request thus merges on any day, and only when it is not behind `main`. The copier update of the repository template of dan-petty/github-workflows has one branch, with the newest release, and owns the pins of the callers that the template renders ("Copier update"). Renovate leaves each caller of a workflow of infra and each copier render of infra alone ("Move to dan-petty/github-workflows"). | `github>dan-petty/infra//renovate/base` |
+| `base.json` | The groups, the labels, the reviewers, the commit messages, the vulnerability alerts and the automerge of each update after all checks pass. It keeps the Renovate defaults of `schedule`, `prHourlyLimit`, `prConcurrentLimit`, `rebaseWhen` and `updateNotScheduled` ("Schedule and limits"), so Renovate rebases an open pull request that is behind `main`, also outside the schedule, and the checks run again. An open pull request thus merges on any day, and only when it is not behind `main`. The copier update of the repository template of dan-petty/github-workflows has one branch, with the newest release, and owns the pins of the callers that the template renders ("Copier update"). Renovate leaves each caller of a workflow of infra and each copier render of infra alone ("Move to dan-petty/github-workflows"). | `github>dan-petty/infra//renovate/base` |
 | `k8s.json` | The managers of the Kubernetes manifests under `k8s/`: the kubernetes manager on each manifest, the argocd manager on each Application under `k8s/argocd/`, the helm-values manager on each values file and a custom manager for the `spec.imageName` image of a CloudNativePG Cluster. An Argo CD git source that tracks `main` gets no update. A package rule gives the Ansible collection of infra the lookup name `dan-petty/infra`. All pins of infra move in one pull request. | `github>dan-petty/infra//renovate/k8s` |
 
 ```json
@@ -29,6 +29,23 @@ reference: `ghcr.io/example/app/service` is `app/service`. A digest update of su
 out the tag. The body of the pull request holds the full name. Each form of the name of infra gets
 the topic `dan-petty/infra`, each form of the name of dan-petty/github-workflows gets the topic
 `dan-petty/github-workflows`, and its copier update gets `dan-petty/github-workflows template`.
+
+## Schedule and limits
+
+`base.json` sets no `schedule`, no `prHourlyLimit` and no `prConcurrentLimit`, so the Renovate
+defaults apply (Renovate 45.6.4):
+
+- `schedule` is `at any time`: Renovate opens a pull request as soon as it finds the release, on
+  any day, a major update included.
+- `prHourlyLimit` is 2: Renovate opens at most 2 pull requests in one hour in a repository.
+- `prConcurrentLimit` is 10: a repository has at most 10 open Renovate pull requests.
+- `lockFileMaintenance` is on and keeps its default `schedule`, `before 4am on monday` (the
+  `timezone` of `base.json` is UTC).
+
+The Renovate images and the SearXNG images publish several tags a day, so a rule of `base.json`
+keeps them on the weekly schedule `* * * * 1` (each Monday, UTC). A repository that updates the
+`renovate` npm package gives it the same rule in its own `renovate.json`. The rule of the
+vulnerability alerts keeps its limit of 4 concurrent pull requests.
 
 ## Copier update
 
