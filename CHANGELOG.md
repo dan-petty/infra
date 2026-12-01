@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.1](https://github.com/dan-petty/infra/compare/v0.29.0...v0.29.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **tf:** renew the GCP-0057 judgment to 2026-12-04 ([#293](https://github.com/dan-petty/infra/issues/293)) ([12bc758](https://github.com/dan-petty/infra/commit/12bc758ec08ad667f42dac41bce2f6585a2e8028))
+
 ## [0.29.0](https://github.com/dan-petty/infra/compare/v0.28.0...v0.29.0) (2026-11-29)
 
 
