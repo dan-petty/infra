@@ -213,6 +213,7 @@ serverFiles:
       - /etc/config/alerts
       - /etc/prometheus/rules/services/base/*.yml
       - /etc/prometheus/rules/services/dynamic/*.yml
+      - /etc/prometheus/rules/services/dynamic/*.yaml
   rules-placeholder.yml:
     groups: []
   alerting_rules.yml:
