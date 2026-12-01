@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.30.1](https://github.com/dan-petty/infra/compare/v0.30.0...v0.30.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **helm:** reload Prometheus when a rule file changes ([#312](https://github.com/dan-petty/infra/issues/312)) ([548fd6b](https://github.com/dan-petty/infra/commit/548fd6be9a034098740a5133e1bcccccf14a0a77))
+* **k8s:** remove the secret path of the browser base ([#313](https://github.com/dan-petty/infra/issues/313)) ([7df541b](https://github.com/dan-petty/infra/commit/7df541b992d948b92961d9df68574801ab6721a4))
+
 ## [0.30.0](https://github.com/dan-petty/infra/compare/v0.29.1...v0.30.0) (2026-12-01)
 
 
