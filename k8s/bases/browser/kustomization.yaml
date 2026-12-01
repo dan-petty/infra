@@ -1,0 +1,24 @@
+# The base browser: a Playwright server that gives each client its own browser over a WebSocket. The
+# consumer sets the namespace and creates the Secret browser with key ws-path.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+# The npm lock of the server. The init container installs from it. The name of the ConfigMap holds
+# a hash of the files, so a new lock gives a new pod.
+configMapGenerator:
+  - name: browser-server-lock
+    files:
+      - package.json
+      - package-lock.json
+    options:
+      labels:
+        app.kubernetes.io/name: browser
+# The image of Playwright, with a tag and a digest. newTag holds both, because the kustomize manager
+# of Renovate updates both only in that form. The release of the tag and the release of the lock are
+# the same (tests/test-browser-base.sh).
+images:
+  - name: mcr.microsoft.com/playwright
+    newTag: v1.65.0-noble@sha256:9beb546099e11f52d62e505537914870e01a67e0e6b00ae41da4775324e73dbe

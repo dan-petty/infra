@@ -1,0 +1,160 @@
+# One Playwright server (run-server) for each client of the cluster. The official image holds Node
+# and the browsers, but not the Playwright package, so an init container installs the package from the
+# npm lock. The server gives each connection its own browser. The pod reaches only DNS and public web
+# pages (networkpolicy.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: browser
+  labels:
+    app.kubernetes.io/name: browser
+  annotations:
+    ignore-check.kube-linter.io/no-rolling-update-strategy: >-
+      Recreate: a second pod during a rollout would double the memory of the browsers.
+    ignore-check.kube-linter.io/no-liveness-probe: >-
+      A restart by a liveness probe ends each open browser session.
+spec:
+  # One pod, and Recreate: a second pod during a rollout would double the memory of the browsers.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: browser
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: browser
+    spec:
+      # The image is 1 GB, and the root disk of the control-plane node has the least free space.
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      # The pod calls no Kubernetes API, so it mounts no token.
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # The pause container is PID 1 and reaps the orphan processes of the browsers.
+      shareProcessNamespace: true
+      securityContext:
+        runAsNonRoot: true
+        # The ID of user `pwuser` in the image. The image config sets no user.
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: install
+          # The tag and the digest are in images: of kustomization.yaml.
+          image: mcr.microsoft.com/playwright
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              cp /lock/package.json /lock/package-lock.json /app/
+              cd /app
+              npm ci --ignore-scripts --no-audit --no-fund --cache /tmp/npm
+          env:
+            - name: HOME
+              value: /tmp/home
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: lock
+              mountPath: /lock
+              readOnly: true
+            - name: app
+              mountPath: /app
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+              ephemeral-storage: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+              ephemeral-storage: 512Mi
+      containers:
+        - name: browser
+          image: mcr.microsoft.com/playwright
+          imagePullPolicy: IfNotPresent
+          # The server serves only on a path that the Secret gives, so an empty value stops the
+          # start. The server prints its WebSocket URL, which holds the path, to stdout at the
+          # start, and it writes its errors to stderr. So stdout is discarded. Do not set DEBUG:
+          # the debug lines of the server also hold the path.
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              : "${BROWSER_WS_PATH:?set key ws-path of Secret browser}"
+              exec node /app/node_modules/playwright/cli.js run-server --host 0.0.0.0 --port 3000 \
+                --path "/${BROWSER_WS_PATH}" --max-clients 4 --artifacts-dir /tmp/artifacts >/dev/null
+          env:
+            # Optional, so a missing Secret gives the message of the command and not
+            # CreateContainerConfigError.
+            - name: BROWSER_WS_PATH
+              valueFrom:
+                secretKeyRef:
+                  name: browser
+                  key: ws-path
+                  optional: true
+            - name: HOME
+              value: /tmp/home
+          ports:
+            - name: ws
+              containerPort: 3000
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            # Read-only, so a client cannot replace the code of the server.
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          # GET / answers 200 with the text Running, also when --path is set.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: ws
+            periodSeconds: 10
+            timeoutSeconds: 5
+          # One memory limit for all open browsers: an OOM kill ends each session.
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+              ephemeral-storage: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+              ephemeral-storage: 2Gi
+      volumes:
+        - name: lock
+          configMap:
+            name: browser-server-lock
+        - name: app
+          emptyDir:
+            sizeLimit: 128Mi
+        # Playwright starts Chromium with --disable-dev-shm-usage, so its shared memory goes here.
+        - name: tmp
+          emptyDir:
+            sizeLimit: 2Gi
