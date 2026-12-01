@@ -33,7 +33,7 @@ the topic `dan-petty/infra`, each form of the name of dan-petty/github-workflows
 ## Schedule and limits
 
 `base.json` sets no `schedule`, no `prHourlyLimit` and no `prConcurrentLimit`, so the Renovate
-defaults apply (Renovate 45.6.4):
+defaults of Renovate 45 apply:
 
 - `schedule` is `at any time`: Renovate opens a pull request as soon as it finds the release, on
   any day, a major update included.
@@ -43,7 +43,10 @@ defaults apply (Renovate 45.6.4):
   `timezone` of `base.json` is UTC).
 
 The Renovate images and the SearXNG images publish several tags a day, so a rule of `base.json`
-keeps them on the weekly schedule `* * * * 1` (each Monday, UTC). A repository that updates the
+keeps them on the weekly schedule `* * * * 1` (each Monday, UTC). A branch that groups several
+updates, such as the group container images, takes the schedule of its first update (Renovate
+`generateBranchConfig`), so the weekly rule holds for these images only in a branch that starts
+with one of them. A repository that updates the
 `renovate` npm package gives it the same rule in its own `renovate.json`. The rule of the
 vulnerability alerts keeps its limit of 4 concurrent pull requests.
 

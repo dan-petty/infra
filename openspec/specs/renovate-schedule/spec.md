@@ -22,7 +22,7 @@ How the shared Renovate preset `renovate/base.json` sets the times and the limit
 - **THEN** a Renovate run opens its pull request on that day, subject to the limits of the Renovate defaults
 
 ### Requirement: An image that publishes several tags a day stays weekly
-`renovate/base.json` SHALL keep a package rule with the schedule `* * * * 1` for the Renovate images and the SearXNG images, so that each update of them, a patch too, opens on Monday.
+`renovate/base.json` SHALL keep a package rule with the schedule `* * * * 1` for the Renovate images and the SearXNG images, so that an update of them, a patch too, opens on Monday in a branch that starts with one of them (a group branch takes the schedule of its first update).
 
 #### Scenario: The weekly rule names the images
 - **WHEN** the command `jq -e '[.packageRules[] | select(.schedule == ["* * * * 1"]) | .matchPackageNames[]] | index("ghcr.io/renovatebot/renovate") != null and index("searxng/searxng") != null' renovate/base.json` runs

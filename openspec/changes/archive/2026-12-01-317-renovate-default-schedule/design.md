@@ -11,6 +11,12 @@
 - Keep the weekly rule of the images that publish several tags a day. The `patch` rule with
   `at any time` came before it in the file, so the weekly rule won for a patch of these images
   already, and the removal of the `patch` rule changes nothing for them.
+- A group branch takes the schedule of its first update (`generateBranchConfig`, Renovate 45.6.4:
+  `config = { ...config, ...config.upgrades[0] }`, then `isScheduledNow(config, 'schedule')` in the
+  branch worker). So the weekly rule of the images holds in a branch that starts with one of them,
+  and the images of the group container images may open with the other images on any day. Before the
+  change the global Monday schedule hid this. The change keeps the rule as the issue says, and builds
+  no group split for it.
 - Prove the change with `jq -e` on `base.json`, the strict validator and `tests/test-renovate-presets.sh`.
 
 ## Rejected alternatives

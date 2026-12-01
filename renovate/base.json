@@ -105,7 +105,7 @@
       "reviewers": ["dan-petty"]
     },
     {
-      "description": "These images publish several tags a day, so each update of them, a patch too, waits for Monday.",
+      "description": "These images publish several tags a day, so each update of them, a patch too, waits for Monday. A group branch takes the schedule of its first update, so the rule holds only when that update is one of these images.",
       "matchPackageNames": ["ghcr.io/renovatebot/renovate", "renovatebot/renovate", "searxng/searxng", "docker.io/searxng/searxng"],
       "schedule": ["* * * * 1"]
     },
