@@ -71,9 +71,9 @@ server:
           value: ALL
         - name: UNIQUE_FILENAMES
           value: "true"
-        - name: RELOAD_URL
+        - name: REQ_URL
           value: http://localhost:9090/-/reload
-        - name: RELOAD_METHOD
+        - name: REQ_METHOD
           value: POST
       resources:
         requests:
