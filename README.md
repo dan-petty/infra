@@ -139,7 +139,7 @@ gives the inputs, the outputs and the permissions of each workflow.
 | --- | --- | --- |
 | The job `changes` of `ci.yml` | `changes.yml`: the path filter of the check jobs | `Changes / Changes` |
 | The job `private-data` of `ci.yml` | `private-data.yml`: gitleaks with the shared rules | `Private-data guard / Scan` |
-| The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and `helm/.kubelinterignore.yaml` ([helm/README.md](helm/README.md)), and the tests of the service-repos base and the base browser | `K8s run / Validate` and `K8s run / Repository checks` |
+| The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and the excluded kube-linter checks of the jobs `k8s-validate-mattermost-operator` and `k8s-validate-pyroscope` ([helm/README.md](helm/README.md)), and the tests of the service-repos base and the base browser | `K8s run / Validate`, `K8s run mattermost-operator / Validate`, `K8s run pyroscope / Validate` and `K8s run / Repository checks` |
 | The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/` | `OpenTofu / OpenTofu` |
 | The job `ansible` of `ci.yml` | `ansible.yml`: ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
 | The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
@@ -178,7 +178,7 @@ local run takes it from a clone of that tag next to infra:
 | Job | Command |
 | --- | --- |
 | Private-data guard | `scripts/private-data-scan.sh dir .` |
-| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml KUBE_LINTER_IGNORE_FILE=helm/.kubelinterignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh` and `tests/test-browser-base.sh` |
+| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh` and `tests/test-browser-base.sh` |
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |

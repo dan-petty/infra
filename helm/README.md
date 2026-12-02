@@ -93,20 +93,21 @@ entry admits only its finding on its object.
 
 ## kube-linter judgments
 
-`.kubelinterignore.yaml` holds the written judgments of the kube-linter scan of the K8s renders. Each
-entry names one check on the file of one object of one release, with a reason and an expiry
-date. The job `k8s-validate` of CI gives the file to the input `kube-linter-ignorefile` of
-`k8s-validate.yml`.
-The test of `k8s-validate.sh` in dan-petty/github-workflows checks that each entry admits only its
-finding on its object.
+kube-linter has no ignore file. The shared workflow `k8s-validate.yml` runs it with the shared
+`.kube-linter.yaml` and turns off a check only through its input `kube-linter-exclude`, which gives
+each name to `kube-linter --exclude`. The job `k8s-validate` of CI turns off no check. The test
+charts of the two upstream charts below run in their own jobs, so a turned-off check covers only
+that chart. The reason of each exclusion is in a comment of `ci.yml` next to the exclusion. An
+exclusion has no expiry date: a person removes it when the upstream chart gets the fields, and the
+strict call then checks the chart again.
 
-| Check | Object | Expiry |
+| Job | Excluded check | Reason |
 | --- | --- | --- |
-| `no-liveness-probe` | Deployment `mattermost-operator`: upstream deployment template omits liveness probe. | 2026-12-23 |
-| `no-readiness-probe` | Deployment `mattermost-operator`: upstream deployment template omits readiness probe. | 2026-12-23 |
-| `no-rolling-update-strategy` | Deployment `mattermost-operator`: upstream deployment template omits update strategy. | 2026-12-23 |
-| `non-existent-service-account` | Deployment `mattermost-operator`: upstream serviceaccount template omits namespace. | 2026-12-23 |
-| `unset-cpu-requirements` | Deployment `mattermost-operator`: upstream deployment template hardcodes no resources. | 2026-12-23 |
-| `unset-memory-requirements` | Deployment `mattermost-operator`: upstream deployment template hardcodes no resources. | 2026-12-23 |
-| `no-liveness-probe` | StatefulSet `pyroscope`: upstream statefulset template omits liveness probe. | 2026-12-23 |
-| `no-rolling-update-strategy` | StatefulSet `pyroscope`: upstream statefulset template omits update strategy. | 2026-12-23 |
+| `k8s-validate-mattermost-operator` | `no-liveness-probe` | Upstream deployment template omits liveness probe. |
+| `k8s-validate-mattermost-operator` | `no-readiness-probe` | Upstream deployment template omits readiness probe. |
+| `k8s-validate-mattermost-operator` | `no-rolling-update-strategy` | Upstream deployment template omits update strategy. |
+| `k8s-validate-mattermost-operator` | `non-existent-service-account` | Upstream serviceaccount template omits namespace. |
+| `k8s-validate-mattermost-operator` | `unset-cpu-requirements` | Upstream deployment template hardcodes no resources. |
+| `k8s-validate-mattermost-operator` | `unset-memory-requirements` | Upstream deployment template hardcodes no resources. |
+| `k8s-validate-pyroscope` | `no-liveness-probe` | Upstream statefulset template omits liveness probe. |
+| `k8s-validate-pyroscope` | `no-rolling-update-strategy` | Upstream statefulset template omits update strategy. |
