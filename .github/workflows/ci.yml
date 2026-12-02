@@ -92,13 +92,6 @@ jobs:
     secrets:
       PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 
-  # The reusable workflow k8s-validate.yml of dan-petty/github-workflows checks the Kubernetes
-  # templates of infra, as it checks those of each other repository: kustomize build and helm template
-  # into kubeconform, kube-linter with its shared config, trivy config, helm lint, helm unittest and
-  # promtool (README.md, "Checks"). It installs the tools of the mise.lock of its own commit. Renovate
-  # moves the pin (README.md, "Pin a release"). GitHub names the check of this job "K8s run / Validate"
-  # when it runs, and "K8s run" when it is skipped. The job gate reads the result of the call, so a
-  # ruleset requires neither name.
   k8s-validate:
     name: K8s run
     needs: changes
@@ -106,9 +99,8 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
     permissions:
       contents: read
-    # The pin of the commit and its tag comment must stay on one line, where Renovate reads them.
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@dc1cce2002c62743e1fecbf68e5f23998769d456 # v0.5.1
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
     with:
       kustomize-roots: |
         k8s/tests/example
@@ -152,44 +144,10 @@ jobs:
         k8s/components/example/rules/example.rules.yaml
       kube-linter-ignorefile: helm/.kubelinterignore.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
-
-  k8s-templates:
-    name: K8s templates
-    needs: changes
-    if: >-
-      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install kustomize, yq, helm and kubeconform
-        timeout-minutes: 3
-        run: mise install --locked kustomize yq helm kubeconform
-
-      # The test renders the test overlay and the Application templates of the ApplicationSets for
-      # each test services entry, and checks them (tests/test-service-repos.sh).
-      - name: Test the base service-repos
-        timeout-minutes: 3
-        run: mise exec -- tests/test-service-repos.sh
-
-      # The image tag and the npm lock of the base browser name one release of Playwright.
-      - name: Test the base browser
-        timeout-minutes: 3
-        run: mise exec -- tests/test-browser-base.sh
+      check-targets: |
+        tests/test-service-repos.sh 3
+        tests/test-browser-base.sh 3
+      timeout-minutes: 11
 
   tofu:
     name: OpenTofu
@@ -403,7 +361,6 @@ jobs:
       - changes
       - private-data
       - k8s-validate
-      - k8s-templates
       - tofu
       - ansible
       - yaml
@@ -419,5 +376,5 @@ jobs:
         timeout-minutes: 2
         uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
         with:
-          allowed-skips: changes, k8s-validate, k8s-templates, tofu, ansible, yaml, renovate
+          allowed-skips: changes, k8s-validate, tofu, ansible, yaml, renovate
           jobs: ${{ toJSON(needs) }}
