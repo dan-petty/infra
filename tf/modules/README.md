@@ -21,7 +21,7 @@ The README of each module names its consumers.
 | `aws-eks` | An EKS cluster in its own VPC, on terraform-aws-modules/vpc and eks ([README](aws-eks/README.md)). | `tf/examples/aws` | devops-cli `devops tf deploy-cloud -p aws` (dan-petty/devops-cli#6679). |
 | `azure-aks` | An AKS cluster in its own resource group and virtual network, on the Azure Verified Modules ([README](azure-aks/README.md)). | `tf/examples/azure` | devops-cli `devops tf deploy-cloud -p azure` (dan-petty/devops-cli#6679). |
 | `gcp-gke` | A regional GKE cluster in its own VPC network, on terraform-google-modules/network, cloud-router and kubernetes-engine (private-cluster) ([README](gcp-gke/README.md)). | `tf/examples/gcp` | devops-cli `devops tf deploy-cloud -p gcp` (dan-petty/devops-cli#6679). |
-| `github-repository` | The settings of one GitHub repository: the merge settings, the features, the vulnerability alerts, the workflow permissions, the ruleset `main` and the optional environment `release`, on the provider integrations/github ([README](github-repository/README.md)). | `tf/examples/github` | The private root of dan-petty/homelab, at a release tag. |
+| `github-repository` | The settings of one GitHub repository: the merge settings, the features, the vulnerability alerts, the workflow permissions, the ruleset `main` and the optional environment `release`, on the provider integrations/github ([README](github-repository/README.md)). | `tf/examples/github` | The root `tf/github/dan-petty` of this repository, and the private root of dan-petty/homelab at a release tag. |
 
 A consumer pins a module at a release tag of infra:
 

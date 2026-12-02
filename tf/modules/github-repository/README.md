@@ -20,6 +20,7 @@ secret `RELEASE_APP_PRIVATE_KEY` of the environment `release`. The module does n
 
 ## Consumers
 
+- The root `tf/github/dan-petty` of this repository, which calls the module by a relative path.
 - The private root of dan-petty/homelab, which pins the module at a release tag.
 - Each other root module that manages a GitHub repository.
 

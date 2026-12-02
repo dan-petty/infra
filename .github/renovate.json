@@ -7,6 +7,13 @@
   ],
   "packageRules": [
     {
+      "description": "The root tf/github/dan-petty pins OpenTofu to one exact version in required_version. The terraform manager reads the versions of hashicorp/terraform for this field, which are not the versions of OpenTofu. The version moves by hand with the OpenTofu of the devtools image (tf/github/dan-petty/README.md).",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_version"],
+      "matchFileNames": ["tf/github/**"],
+      "enabled": false
+    },
+    {
       "description": "The Playwright server of the base browser: the image tag and the npm lock move in one pull request, because the server finds only the browsers of its own release (tests/test-browser-base.sh).",
       "matchPackageNames": ["mcr.microsoft.com/playwright", "playwright", "playwright-core"],
       "matchFileNames": ["k8s/bases/browser/**"],
