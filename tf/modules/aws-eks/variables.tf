@@ -60,6 +60,12 @@ variable "node_max_capacity" {
   default     = 5
 }
 
+variable "log_retention_in_days" {
+  description = "The days that CloudWatch keeps the VPC flow logs and the control plane logs of the cluster. Each log group gets this value."
+  type        = number
+  default     = 90
+}
+
 variable "tags" {
   description = "The tags of each AWS resource of the module."
   type        = map(string)

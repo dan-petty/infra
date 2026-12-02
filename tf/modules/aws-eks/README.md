@@ -6,7 +6,7 @@ modules. It has no resource of its own.
 
 | Module | Version | License |
 | --- | --- | --- |
-| [terraform-aws-modules/vpc/aws](https://github.com/terraform-aws-modules/terraform-aws-vpc) | 6.8.0 | Apache-2.0 |
+| [terraform-aws-modules/vpc/aws](https://github.com/terraform-aws-modules/terraform-aws-vpc) | 6.9.0 | Apache-2.0 |
 | [terraform-aws-modules/eks/aws](https://github.com/terraform-aws-modules/terraform-aws-eks) | 21.30.2 | Apache-2.0 |
 
 `main.tf` pins each module at one exact version, and Renovate updates the pins.
@@ -47,6 +47,7 @@ environment, so the name, the region and the network have no default.
 | `node_desired_capacity` | `3` | `desired_size` of the node group. |
 | `node_min_capacity` | `2` | `min_size` of the node group. |
 | `node_max_capacity` | `5` | `max_size` of the node group. |
+| `log_retention_in_days` | `90` | `flow_log_cloudwatch_log_group_retention_in_days` of the VPC and `cloudwatch_log_group_retention_in_days` of the EKS module. |
 | `tags` | `{}` | `tags` of each resource. |
 
 ## Outputs
@@ -66,6 +67,10 @@ environment, so the name, the region and the network have no default.
   its Kubernetes version. `vpc-cni` comes before the node group, so the nodes become Ready. The
   stub got these add-ons from EKS itself, but the EKS module 21.x does not bootstrap them.
 - The EKS module adds a KMS key for the encryption of the Secrets, and a CloudWatch log group for
-  the audit, API and authenticator logs of the control plane.
+  all five log types of the control plane (`api`, `audit`, `authenticator`, `controllerManager` and
+  `scheduler`). The VPC module sends the VPC flow logs of all traffic to a CloudWatch log group, with
+  its own IAM role. Each log group keeps its logs for `log_retention_in_days` days. CloudWatch
+  charges for the ingest and the storage of these logs, and the charge grows with the traffic and
+  the number of days of retention.
 - The node security group of the EKS module lets the nodes connect to each address, through the
   NAT gateway. `tf/.trivyignore.yaml` holds the judgment of the trivy finding AWS-0104.
