@@ -10,6 +10,7 @@ The role `dan_petty.infra.common` provisions the baseline configuration of a Deb
 - Applies sysctl networking parameters.
 - Disables swap memory.
 - Enables and configures UFW firewall, allowing OpenSSH, the k3s cluster CIDRs, and any configured site CIDRs.
+- Prints the state of the reboot sentinel after a package upgrade, and asks no person to reboot (see "Reboot state").
 - Drops the IPv6 link-local multicast between k3s pods with no log line (see "IPv6 multicast of the pods").
 
 ## Variables
@@ -34,9 +35,18 @@ The role `dan_petty.infra.common` provisions the baseline configuration of a Deb
 | `common_system_upgrade_type` | `dist` | Package upgrade type (`dist` or `safe`). |
 | `common_system_upgrade_autoremove` | `true` | Whether to autoremove orphaned packages. |
 | `common_system_upgrade_clean` | `true` | Whether to clean APT cache archives. |
+| `common_reboot_required_path` | `/var/run/reboot-required` | The reboot sentinel file that the role reads ("Reboot state"). A test sets a temporary path. |
 | `common_default_target` | None. Not set means no change. | The systemd default target: `multi-user.target` or `graphical.target` ("Default target"). |
 | `common_display_manager_stop` | `false` | Whether to stop a running display manager when `common_default_target` is `multi-user.target`. |
 | `common_default_target_link` | `/etc/systemd/system/default.target` | The link that sets the default target. A test sets a temporary path. |
+
+## Reboot state
+
+After a package upgrade, the role prints one line: `Reboot required: yes` when the file
+`common_reboot_required_path` exists, and `Reboot required: no` when it does not. The role keeps the
+stat result in `common_reboot_required_stat` and the printed line in `common_reboot_advisory`. The
+role does not reboot the host and asks no person to reboot it: kured reboots a node in a window.
+To print only this line, run `include_role` with `tasks_from: reboot_state`.
 
 ## Default target
 

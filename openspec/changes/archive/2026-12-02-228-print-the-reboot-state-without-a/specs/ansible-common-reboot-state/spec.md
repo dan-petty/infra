@@ -17,6 +17,6 @@ The reboot state tasks of the role `common` SHALL print `Reboot required: yes` w
 ### Requirement: The sentinel path is a role variable
 The role `common` SHALL take the path of the reboot sentinel from `common_reboot_required_path`, whose default is `/var/run/reboot-required`, and SHALL declare the option in the entry points `main` and `reboot_state` of `meta/argument_specs.yml`.
 
-#### Scenario: The default sentinel path
-- **WHEN** `bash tests/test-ansible-collection.sh` runs from the repository root, and its case imports the role with no task run and sets no `common_reboot_required_path`
-- **THEN** the case passes, and the default of `common_reboot_required_path` is /var/run/reboot-required
+#### Scenario: A path that the caller sets
+- **WHEN** `bash tests/test-ansible-collection.sh` runs from the repository root, and its case sets `common_reboot_required_path` to a file in a temporary folder
+- **THEN** the case passes, and the reboot state tasks read that file and no file of the system

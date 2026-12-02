@@ -120,6 +120,10 @@ argument_specs:
         type: bool
         default: true
         description: Whether to clean apt cache archives.
+      common_reboot_required_path:
+        type: path
+        default: /var/run/reboot-required
+        description: The reboot sentinel file. The role prints whether it exists. A test sets a temporary path.
       common_default_target:
         type: str
         choices:
@@ -170,3 +174,13 @@ argument_specs:
         type: str
         default: /etc/systemd/system/default.target
         description: The link that sets the systemd default target. A test sets a temporary path.
+  reboot_state:
+    short_description: Print the state of the reboot sentinel.
+    description:
+      - The tasks of the reboot state alone, for include_role with tasks_from reboot_state.
+      - The tasks print Reboot required, yes or no. They ask no person to reboot the host.
+    options:
+      common_reboot_required_path:
+        type: path
+        default: /var/run/reboot-required
+        description: The reboot sentinel file. The role prints whether it exists. A test sets a temporary path.
