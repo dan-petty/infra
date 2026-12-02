@@ -169,47 +169,14 @@ jobs:
     needs: changes
     if: >-
       !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install uv and the Python tools of uv.lock
-        timeout-minutes: 5
-        run: |
-          mise install --locked uv
-          mise exec -- uv sync --frozen
-          echo "$PWD/.venv/bin" >>"$GITHUB_PATH"
-
-      - name: Run ansible-lint
-        timeout-minutes: 5
-        working-directory: ansible
-        run: ansible-lint
-
-      - name: Build the collection
-        timeout-minutes: 2
-        run: |
-          ansible-galaxy collection build ansible/ --output-path "$RUNNER_TEMP"
-          ls "$RUNNER_TEMP"/dan_petty-infra-*.tar.gz
-
-      # The test installs the archive of the collection, as a consumer does, and runs the test plays
-      # of ansible/tests/ with the example inventory (ansible/README.md, "Check the collection").
-      - name: Test the roles and plays
-        timeout-minutes: 3
-        run: tests/test-ansible-collection.sh
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      lint-directory: ansible
+      collection-directory: ansible
+      test-script: tests/test-ansible-collection.sh
 
   yaml:
     name: YAML

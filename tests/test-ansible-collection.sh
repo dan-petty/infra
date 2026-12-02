@@ -8,7 +8,7 @@
 #   - runs the play cpu_tuning on hosts that have no CPU settings: the play skips each host,
 #   - runs each test play of ansible/tests/. Each test play checks its own result.
 # The hosts of the example inventory have RFC 5737 addresses, so a task that runs on a host fails.
-# Run it from the repository root after `uv sync --frozen`: tests/test-ansible-collection.sh.
+# Run it from the repository root: tests/test-ansible-collection.sh.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,8 +17,7 @@ trap 'rm -rf "$work"' EXIT
 failures=0
 cases=0
 
-# The Python tools of uv.lock, and an Ansible home, temp folder and collections path of this run only.
-export PATH="$root/.venv/bin:$PATH"
+# An Ansible home, temp folder and collections path of this run only.
 export ANSIBLE_HOME="$work/home"
 export ANSIBLE_LOCAL_TEMP="$work/tmp"
 export ANSIBLE_COLLECTIONS_PATH="$work/collections:${ANSIBLE_COLLECTIONS_PATH:-$HOME/.ansible/collections}"
