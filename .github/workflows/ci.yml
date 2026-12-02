@@ -30,14 +30,13 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: dan-petty/github-workflows/.github/workflows/changes.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/changes.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
     with:
       filters: |
         tools: &tools
           - .github/workflows/ci.yml
         k8s:
           - *tools
-          - helm/.kubelinterignore.yaml
           - tests/test-service-repos.sh
           - tests/test-browser-base.sh
           - version.txt
@@ -58,7 +57,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
     secrets:
       PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 
@@ -70,7 +69,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
     with:
       kustomize-roots: |
         k8s/tests/example
@@ -108,15 +107,57 @@ jobs:
         helm/grafana/test-chart
         helm/argo-cd/test-chart
         helm/argocd-image-updater/test-chart
-        helm/mattermost-operator/test-chart
-        helm/pyroscope/test-chart
       promtool-rules: |
         k8s/components/example/rules/example.rules.yaml
-      kube-linter-ignorefile: helm/.kubelinterignore.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
       check-targets: |
         tests/test-service-repos.sh 3
         tests/test-browser-base.sh 3
+      timeout-minutes: 11
+
+  # The upstream chart mattermost-operator 1.0.5 omits the probes, the update strategy, the namespace
+  # of its service account and the resources of its deployment, and its values have no fields for
+  # them. The owner accepted the six findings on 2026-11-23 (dan-petty/infra#56). The call turns off
+  # only these six checks, for this chart only. Each other call has no exclusion.
+  k8s-validate-mattermost-operator:
+    name: K8s run mattermost-operator
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
+    with:
+      helm-charts: helm/mattermost-operator/test-chart
+      kube-linter-exclude: |
+        no-liveness-probe
+        no-readiness-probe
+        no-rolling-update-strategy
+        non-existent-service-account
+        unset-cpu-requirements
+        unset-memory-requirements
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream chart pyroscope 2.5.0 has a statefulset with no liveness probe and no update
+  # strategy, and its values have no fields for them. The owner accepted the two findings on
+  # 2026-11-23 (dan-petty/infra#90). The call turns off only these two checks, for this chart only.
+  k8s-validate-pyroscope:
+    name: K8s run pyroscope
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
+    with:
+      helm-charts: helm/pyroscope/test-chart
+      kube-linter-exclude: |
+        no-liveness-probe
+        no-rolling-update-strategy
+      trivy-ignorefile: helm/.trivyignore.yaml
       timeout-minutes: 11
 
   tofu:
@@ -126,7 +167,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
     with:
       directory: tf
       examples: tf/examples/*
@@ -140,7 +181,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
     with:
       lint-directory: ansible
       collection-directory: ansible
@@ -150,7 +191,7 @@ jobs:
     name: Workflows
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/lint.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/lint.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
 
   # The scripts of infra that test its own files, with the tools of the devtools image. The call has
   # no condition: each script takes seconds.
@@ -159,7 +200,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@541d2caa1d86c23796f714c50781a7c9d0896828 # v0.7.3
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@6414cd1ebf2b0327baa6a5ab57377ffe2910b2bb # v0.8.1
     with:
       check-targets: |
         tests/test-private-data-scan.sh 3
@@ -175,6 +216,8 @@ jobs:
       - changes
       - private-data
       - k8s-validate
+      - k8s-validate-mattermost-operator
+      - k8s-validate-pyroscope
       - tofu
       - ansible
       - workflows
