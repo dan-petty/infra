@@ -97,6 +97,26 @@
       "groupName": "opentofu providers"
     },
     {
+      "description": "Every uv pin (the setup-uv version input and the uv container image) moves in one pull request.",
+      "matchPackageNames": ["astral-sh/uv", "ghcr.io/astral-sh/uv"],
+      "groupName": "uv"
+    },
+    {
+      "description": "The ruff dependency and the ruff-pre-commit hook move in one pull request.",
+      "matchPackageNames": ["ruff", "astral-sh/ruff-pre-commit"],
+      "groupName": "ruff"
+    },
+    {
+      "description": "The rumdl dependency and the rumdl-pre-commit hook move in one pull request.",
+      "matchPackageNames": ["rumdl", "rvben/rumdl-pre-commit"],
+      "groupName": "rumdl"
+    },
+    {
+      "description": "The actionlint image moves in one pull request.",
+      "matchPackageNames": ["kjanat/actionlint", "docker.io/kjanat/actionlint"],
+      "groupName": "actionlint"
+    },
+    {
       "description": "Owner, 2026-11-20 (#6547), 2026-11-23 (#50) and 2026-11-23 (#52): each update merges itself after all of its checks pass. Renovate merges the pull request on a later run, and only when each check of the pull request passed, so the rule needs no ruleset. GitHub auto-merge is off here: it waits only for the checks that a ruleset requires, and some repositories require none. A group branch merges only when each update in it can merge, so digest is in the rule: the groups github actions and container images hold digest updates.",
       "matchPackageNames": ["*"],
       "automerge": true,
@@ -179,11 +199,17 @@
       "commitMessageTopic": "dan-petty/github-workflows template"
     },
     {
-      "description": "Each file has one owner (#225). The repository template of dan-petty/github-workflows renders the callers .github/workflows/pr-title.yml and .github/workflows/release.yml with the commit of its release tag, and the copier update moves these pins with the other files of the template. So the github-actions manager leaves them alone: when Renovate also moves them, the copier update conflicts. A caller in another file, such as one of k8s-validate.yml, still gets its updates.",
+      "description": "Each file has one owner (#225). The repository template of dan-petty/github-workflows renders the callers .github/workflows/pr-title.yml and .github/workflows/release.yml with the commit of its release tag, and the copier update moves these pins with the other files of the template. So the github-actions manager leaves them alone: when Renovate also moves them, the copier update conflicts. A caller in another file, such as one of k8s-validate.yml, still gets its updates, on one branch across minor and patch releases.",
       "matchManagers": ["github-actions"],
       "matchFileNames": [".github/workflows/pr-title.yml", ".github/workflows/release.yml"],
       "matchPackageNames": ["dan-petty/github-workflows"],
       "enabled": false
+    },
+    {
+      "description": "Callers of dan-petty/github-workflows outside the template-owned files stay on one branch across minor and patch releases so a newer patch does not open a second pull request while a minor is open.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["dan-petty/github-workflows"],
+      "separateMinorPatch": false
     },
     {
       "description": "The reusable workflows and the repository template moved from dan-petty/infra to dan-petty/github-workflows (#217), and a newer release of infra holds neither. A caller at a newer tag of infra calls a workflow that does not exist, and a copier update to a newer tag of infra renders the files of the repository root. So Renovate leaves each caller of a workflow of infra and each copier render of infra alone. A repository moves once: copier recopy from https://github.com/dan-petty/github-workflows.git renders the callers of the template, and each other caller names dan-petty/github-workflows (renovate/README.md, \"Move to dan-petty/github-workflows\").",
@@ -192,10 +218,11 @@
       "enabled": false
     },
     {
-      "description": "The copier update has one branch in each repository, with no split into major, minor and patch, so it always renders the newest release of the template (#225). Two copier branches change the same files and conflict.",
+      "description": "The copier update has one branch in each repository, with no split into major, minor and patch, and runs weekly on Monday (UTC), so it batches workflow-only releases instead of opening a second pull request alongside github-actions on every mid-week tag (#225, #343).",
       "matchManagers": ["copier"],
       "separateMajorMinor": false,
-      "separateMinorPatch": false
+      "separateMinorPatch": false,
+      "schedule": ["* * * * 1"]
     }
   ]
 }
