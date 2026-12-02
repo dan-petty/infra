@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.31.1](https://github.com/dan-petty/infra/compare/v0.31.0...v0.31.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **security:** skip the old SBOM file of the Crawl4AI image in Trivy scans ([#357](https://github.com/dan-petty/infra/issues/357)) ([10d486c](https://github.com/dan-petty/infra/commit/10d486c54c2b7c7fe9b34ad690c8fe5c931420ae))
+* **tf:** make the GKE nodes private with a Cloud NAT ([#358](https://github.com/dan-petty/infra/issues/358)) ([44e4dbe](https://github.com/dan-petty/infra/commit/44e4dbe101d57f0d307cb51f3c0df0654e45b786))
+
 ## [0.31.0](https://github.com/dan-petty/infra/compare/v0.30.5...v0.31.0) (2026-12-02)
 
 
