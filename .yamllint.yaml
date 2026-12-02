@@ -1,11 +1,10 @@
-# yamllint settings of the YAML job of CI, which runs `yamllint --strict .` in the repository root.
+# yamllint settings of the job Workflows of CI, which runs `yamllint --strict` on each tracked YAML file.
 # The rules are the default rules, with the settings that ansible-lint needs (comments, braces and
 # octal values). The templates of a Helm chart are Go templates, not YAML. The other ignored paths
 # are the tool output that .gitignore covers.
 extends: default
 
 ignore: |
-  .venv/
   .ansible/
   .terraform/
   charts/*/charts/

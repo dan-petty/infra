@@ -3,7 +3,7 @@
 # Each case writes one temporary file and checks the exit code of `gitleaks dir` on it: 1 when the
 # guard must refuse the file, 0 when it must admit it. The cases build each private value at run
 # time, so this file holds no value that the guard refuses. Run it with
-# `mise exec -- tests/test-private-data-scan.sh`.
+# `tests/test-private-data-scan.sh`.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

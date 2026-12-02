@@ -142,4 +142,4 @@
 
 - name: "scope/tools"
   color: "DCDCD6"
-  description: "Tool installation, mise and pre-commit tools"
+  description: "Tool installation and pre-commit tools"
