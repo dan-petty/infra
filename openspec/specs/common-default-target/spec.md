@@ -10,8 +10,8 @@ The systemd default target, and the stop of the display manager, that the Ansibl
 The role `common` SHALL link `common_default_target_link` to `/usr/lib/systemd/system/<common_default_target>` when the host sets `common_default_target`, and SHALL write no link when the host does not set it. Its defaults SHALL leave `common_default_target` not set and `common_display_manager_stop` false.
 
 #### Scenario: The defaults
-- **WHEN** the test play `ansible/tests/common_defaults.yml` imports the role with no task
-- **THEN** `common_default_target` is not defined, `common_display_manager_stop` is false and `common_default_target_link` is `/etc/systemd/system/default.target`
+- **WHEN** the test play `ansible/tests/common_default_target.yml` runs the tasks `default_target` with the defaults of the role
+- **THEN** the role writes no link and stops no display manager
 
 #### Scenario: No target set
 - **WHEN** the test play `ansible/tests/common_default_target.yml` runs the tasks `default_target` with no `common_default_target`
