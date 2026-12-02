@@ -42,7 +42,7 @@ the base `k8s/bases/service-repos` (dan-petty/infra#11, [docs/service-repos.md](
 the base `k8s/bases/cloudflared` (dan-petty/infra#16; the upstream chart `cloudflare-tunnel-remote` lacks the required 2-replica default with anti-affinity, fixed Secret name `cloudflared-token`, and PodDisruptionBudget),
 the values template `helm/external-secrets` of External Secrets Operator (dan-petty/infra#12), the
 values templates `helm/cert-manager` and `helm/traefik` (dan-petty/infra#16), the
-OpenTofu modules `aws-eks`, `azure-aks` and `gcp-gke` with their examples (dan-petty/infra#9).
+OpenTofu modules `aws-eks`, `azure-aks` and `gcp-gke` with their examples (dan-petty/infra#9), the OpenTofu module `github-repository` with its example (dan-petty/infra#240).
 More templates come with later items, such as #14 to
 #19 (Kubernetes bases and components, and Helm values templates).
 

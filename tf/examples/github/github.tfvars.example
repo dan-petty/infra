@@ -1,0 +1,13 @@
+# The values of a test for tf/examples/github. A consumer copies this file and sets its own values.
+# The visibility is private, so trivy config reports no GIT-0001 finding (Repository is public).
+# The client ID is a placeholder: a client ID is no secret, and the module never holds the private
+# key of the release App.
+owner = "example-org"
+settings = {
+  name        = "example-repository"
+  description = "An example repository."
+  visibility  = "private"
+  release = {
+    client_id = "Iv1.0123456789abcdef"
+  }
+}

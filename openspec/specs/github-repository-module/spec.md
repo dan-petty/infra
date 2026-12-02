@@ -1,0 +1,54 @@
+## Purpose
+
+The settings of one GitHub repository are an OpenTofu module, so a consumer pins one release tag and each repository gets the same merge settings, ruleset and release environment.
+
+## Requirements
+
+### Requirement: The module takes one input
+The module `tf/modules/github-repository` SHALL declare one input `settings` of type `object` with `optional()` defaults and `validation` blocks, and SHALL declare the provider `integrations/github` with a lower bound only.
+
+#### Scenario: The settings hold a name only
+- **WHEN** `tofu test` plans the module with a `settings` object that holds only `name`.
+- **THEN** The plan holds the repository, its vulnerability alerts, its workflow permissions and the ruleset `main`, and holds no environment.
+
+### Requirement: The visibility is public or private
+The input `settings` MUST fail its validation when `visibility` is not `public` or `private`.
+
+#### Scenario: The internal visibility
+- **WHEN** `tofu test` plans the module with `visibility = "internal"`.
+- **THEN** The run fails on the validation of `settings`.
+
+### Requirement: The repository is kept
+The module SHALL set `prevent_destroy = true` on the repository, SHALL NOT set `archive_on_destroy`, and SHALL ignore the changes of `ignore_vulnerability_alerts_during_read`.
+
+#### Scenario: The module files
+- **WHEN** A maintainer reads `tf/modules/github-repository/main.tf`.
+- **THEN** The block `lifecycle` of `github_repository` holds `prevent_destroy = true` and `ignore_changes`, and the file has no `archive_on_destroy`.
+
+### Requirement: The main ruleset
+The module SHALL create the ruleset `main` with the deletion, non fast-forward, pull request and code scanning rules, and MUST NOT set a `code_quality` rule or a `code_coverage` rule.
+
+#### Scenario: The planned ruleset
+- **WHEN** `tofu test` plans the module with `settings` that holds a name only.
+- **THEN** The ruleset `main` holds the deletion, non fast-forward, pull request, code scanning and required status checks rules.
+
+### Requirement: The status checks need a check
+The module SHALL add the required status checks rule only when `required_checks` holds a check.
+
+#### Scenario: The empty check list
+- **WHEN** `tofu test` plans the module with `required_checks = []`.
+- **THEN** The ruleset `main` holds no required status checks rule.
+
+### Requirement: The release environment is optional
+The module SHALL create the environment `release`, its branch policy `main` and the variable `RELEASE_APP_CLIENT_ID` only when `settings.release` is set.
+
+#### Scenario: The release environment
+- **WHEN** `tofu test` plans the module with `settings.release` set.
+- **THEN** The plan holds the environment `release`, the branch policy `main` and the variable `RELEASE_APP_CLIENT_ID` with the client ID of `settings.release`.
+
+### Requirement: No secret and no webhook
+The module MUST NOT create a secret resource and MUST NOT create a webhook.
+
+#### Scenario: The module files
+- **WHEN** A maintainer searches `tf/modules/github-repository` for `github_actions_secret`, `github_actions_environment_secret` and `github_repository_webhook`.
+- **THEN** The search finds no line.
