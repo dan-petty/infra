@@ -1,18 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Renovate opens the dependency update pull requests of infra. The shared presets of renovate/ set the groups, the labels and the managers of k8s/. config:recommended ignores each tests/ and examples/ folder, but the tests and the examples of infra are checks that CI runs, so Renovate updates them too. Renovate ignores only the fixture tests/renovate/: its pins of infra stay at one release tag, and tests/test-renovate-presets.sh reads them.",
+  "description": "Renovate opens the dependency update pull requests of infra. The shared presets of renovate/ set the groups, the labels and the managers of k8s/. config:recommended ignores each tests/ and examples/ folder, but the tests and the examples of infra are checks that CI runs, so Renovate updates them too.",
   "extends": [
     "local>dan-petty/infra//renovate/base",
     "local>dan-petty/infra//renovate/k8s"
-  ],
-  "ignorePaths": ["tests/renovate/**"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "The Renovate release of tests/test-renovate-presets.sh, which runs the config validator, the extract and the lookup with npx.",
-      "managerFilePatterns": ["/^tests/test-renovate-presets\\.sh$/"],
-      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+_VERSION=(?<currentValue>\\S+)"]
-    }
   ],
   "packageRules": [
     {
@@ -20,12 +11,6 @@
       "matchPackageNames": ["mcr.microsoft.com/playwright", "playwright", "playwright-core"],
       "matchFileNames": ["k8s/bases/browser/**"],
       "groupName": "playwright"
-    },
-    {
-      "description": "Renovate publishes several releases a day, so even a patch of the npm package waits for the schedule, as the Renovate images do in the base preset.",
-      "matchDatasources": ["npm"],
-      "matchPackageNames": ["renovate"],
-      "schedule": ["* * * * 1"]
     }
   ]
 }

@@ -33,7 +33,7 @@ The private-data guard of CI refuses each of these values ("Private-data guard")
 
 The README of each folder tells its content and the consumers of each template. Each folder that
 a CI job checks has an `example` fixture, so CI proves that each check runs; the test chart of
-each values template is the fixture of `helm/`. The fixture of `renovate/` is `tests/renovate/`.
+each values template is the fixture of `helm/`.
 The real templates so far are the Renovate presets in `renovate/` (dan-petty/infra#6), the chart
 `charts/service-tenant` (dan-petty/infra#10, with its secret store from dan-petty/infra#12), the
 Ansible roles `common`, `data_disk`, `nvidia`, `gvisor` and `cpu_tuning`, and the generic plays (dan-petty/infra#7, dan-petty/infra#8), the base `k8s/bases/valkey`
