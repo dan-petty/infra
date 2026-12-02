@@ -29,9 +29,10 @@ reference: `ghcr.io/example/app/service` is `app/service`. A digest update of su
 out the tag. An image of Docker Hub has no host, so it keeps its full name and loses the words
 `Docker tag`: `otel/opentelemetry-collector-contrib` has the title `update
 otel/opentelemetry-collector-contrib to v0.166.0`. The topic sets the commit subject and the title
-together, and the title check reads both. The body of the pull request holds the full name. Each form of the name of infra gets
-the topic `dan-petty/infra`, each form of the name of dan-petty/github-workflows gets the topic
-`dan-petty/github-workflows`, and its copier update gets `dan-petty/github-workflows template`.
+together, and the title check reads both. The body of the pull request holds the full name. Each
+form of the name of infra gets the topic `dan-petty/infra`, each form of the name of
+dan-petty/github-workflows gets the topic `dan-petty/github-workflows`, and its copier update gets
+`dan-petty/github-workflows template`.
 
 ## Schedule and limits
 

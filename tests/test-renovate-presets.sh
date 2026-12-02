@@ -133,12 +133,38 @@ if jq -e "$docker_topic"'
     . as $name | docker_topic($cfg; $name) as $topic
     | $topic != null
       and ($topic | contains("Docker") | not)
-      and ($topic | startswith("{{{depName}}}"))
+      and ($topic | startswith("{{{depName}}}")))
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: the Docker Hub image topic is the full image name"
+else
+  echo "FAIL renovate/base.json: a Docker Hub image topic is not the full image name"
+  failures=$((failures + 1))
+fi
+
+cases=$((cases + 1))
+if jq -e "$docker_topic"'
+  . as $cfg | all("otel/opentelemetry-collector-contrib", "searxng/searxng", "postgres";
+    . as $name | docker_topic($cfg; $name) as $topic
+    | $topic != null
       and (("update \($name) to v0.166.0" | length) <= 60))
 ' "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: the Docker Hub image topic is the full image name and the title fits 60 characters"
+  echo "ok   renovate/base.json: the Docker Hub image title fits 60 characters"
 else
-  echo "FAIL renovate/base.json: a Docker Hub image title keeps the words Docker tag or passes 60 characters"
+  echo "FAIL renovate/base.json: a Docker Hub image title passes 60 characters"
+  failures=$((failures + 1))
+fi
+
+# The rule of a Docker Hub image must not match an image with a registry host: for such an image,
+# the last rule that sets a topic is not the full-name topic.
+cases=$((cases + 1))
+if jq -e "$docker_topic"'
+  . as $cfg | all("ghcr.io/cloudnative-pg/postgresql", "docker.io/searxng/searxng", "quay.io/example/app/service";
+    docker_topic($cfg; .) as $topic
+    | $topic != null and $topic != "{{{depName}}}")
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: the Docker Hub rule does not match a registry host"
+else
+  echo "FAIL renovate/base.json: the Docker Hub rule matches an image with a registry host"
   failures=$((failures + 1))
 fi
 
