@@ -16,13 +16,15 @@ misconfigurations:
       the owner accepted this CRITICAL judgment on 2026-11-22 for 90 days (dan-petty/infra#30)
     expired_at: 2027-02-20
   # A false finding: the GKE module sets workload_metadata_config.mode to GKE_METADATA in a dynamic
-  # block of node_config, and trivy 0.76.2 does not expand a dynamic block in node_config. The same
-  # value in a static block passes the check. On 2026-12-01 trivy 0.76.2 was still the newest
-  # release, so the entry has 3 more days: 12 in all of the 14 that need no owner decision (#251).
+  # block of node_config, and trivy does not expand a dynamic block in node_config. The same value
+  # in a static block passes the check. On 2026-12-03 trivy 0.77.0, published on 2026-12-01, was
+  # the newest release and still reported the finding. The 14 days that need no owner decision
+  # ended, so the owner decided on 2026-12-03 to renew the entry to 2027-01-02 (#251).
   - id: GCP-0057
     paths:
       - terraform-google-modules/kubernetes-engine/google/cluster.tf
     statement: >-
       False finding: trivy does not expand the dynamic workload_metadata_config block of the GKE
-      module, which sets mode GKE_METADATA (dan-petty/infra#251)
-    expired_at: 2026-12-04
+      module, which sets mode GKE_METADATA; the owner renewed it on 2026-12-03 to 2027-01-02
+      (dan-petty/infra#251)
+    expired_at: 2027-01-02
