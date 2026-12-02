@@ -59,11 +59,11 @@ Then call a role or a play by its full name, for example
 
 ## Check the collection
 
-From the folder `ansible/`, after `uv sync --frozen` in the repository root:
+From the folder `ansible/`, with ansible-core and ansible-lint on `PATH` (the devtools image holds them):
 
 ```sh
-../.venv/bin/ansible-lint
-../.venv/bin/ansible-galaxy collection build --output-path ..
+ansible-lint
+ansible-galaxy collection build --output-path ..
 ```
 
 The build writes `dan_petty-infra-<version>.tar.gz`, with the version of `galaxy.yml`.

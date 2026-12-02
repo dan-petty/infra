@@ -1,3 +1,3 @@
 ---
-# The newest minimum version that ansible-lint accepts. CI runs the ansible-core of uv.lock.
+# The newest minimum version that ansible-lint accepts. CI runs the ansible-core of the devtools image.
 requires_ansible: ">=2.19.0"

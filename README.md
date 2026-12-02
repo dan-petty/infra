@@ -33,7 +33,7 @@ The private-data guard of CI refuses each of these values ("Private-data guard")
 
 The README of each folder tells its content and the consumers of each template. Each folder that
 a CI job checks has an `example` fixture, so CI proves that each check runs; the test chart of
-each values template is the fixture of `helm/`. The fixture of `renovate/` is `tests/renovate/`.
+each values template is the fixture of `helm/`.
 The real templates so far are the Renovate presets in `renovate/` (dan-petty/infra#6), the chart
 `charts/service-tenant` (dan-petty/infra#10, with its secret store from dan-petty/infra#12), the
 Ansible roles `common`, `data_disk`, `nvidia`, `gvisor` and `cpu_tuning`, and the generic plays (dan-petty/infra#7, dan-petty/infra#8), the base `k8s/bases/valkey`
@@ -137,8 +137,13 @@ gives the inputs, the outputs and the permissions of each workflow.
 
 | Caller | Workflow | Check |
 | --- | --- | --- |
-| The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and `helm/.kubelinterignore.yaml` ([helm/README.md](helm/README.md)) | `K8s run / Validate` |
-| The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file and [zizmor](https://docs.zizmor.sh/) on `.github/` | `Workflows / Lint` |
+| The job `changes` of `ci.yml` | `changes.yml`: the path filter of the check jobs | `Changes / Changes` |
+| The job `private-data` of `ci.yml` | `private-data.yml`: gitleaks with the shared rules | `Private-data guard / Scan` |
+| The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and `helm/.kubelinterignore.yaml` ([helm/README.md](helm/README.md)), and the tests of the service-repos base and the base browser | `K8s run / Validate` and `K8s run / Repository checks` |
+| The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/` | `OpenTofu / OpenTofu` |
+| The job `ansible` of `ci.yml` | `ansible.yml`: ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
+| The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
+| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-private-data-scan.sh` and `tests/test-renovate-presets.sh` | `Repository checks / Repository checks` |
 | `pr-title-caller.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
 | `release-caller.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
 
@@ -147,40 +152,23 @@ to a commit SHA, no job gets more permissions than it needs and no call passes `
 
 ## Tools
 
-The repository pins each tool of the checks. `mise.toml` and `mise.lock` pin the binary tools
-(actionlint, gitleaks, helm, helm-unittest, jq, kube-linter, kubeconform, kustomize, Node, OpenTofu,
-promtool, shellcheck, tflint, trivy, uv and yq), with the checksum of each download. The test of the
-Renovate presets runs the Renovate release of `tests/test-renovate-presets.sh` with the `npx` of
-that Node. `pyproject.toml` and `uv.lock` pin the Python tools (ansible-core, ansible-lint,
-pre-commit, yamllint and zizmor). Install them into one shared cache
-folder and into `.venv`:
-
-```sh
-export MISE_DATA_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/infra-tools/mise"
-mise install --locked
-uv sync --frozen
-```
-
-To change a version, edit `mise.toml` and run `mise lock --platform linux-x64,linux-arm64`, or edit
-`pyproject.toml` and run `uv lock`. Renovate proposes each update.
-
-A called workflow of dan-petty/github-workflows installs the tools of the `mise.lock` of its own
-commit, not those of this repository ("Call the reusable workflows"). So a local run of actionlint,
-shellcheck or zizmor can use another version than the check `Workflows / Lint`.
+The repository pins no tool. Each called workflow runs in the devtools image of
+dan-petty/github-workflows, which holds the tools at the versions of the image tag of the pin of
+the workflow ("Call the reusable workflows"). A local run uses the same tools from the devtools
+image on `PATH`, such as the devcontainer of the repository. To run a check with the image alone:
+`podman run --rm -v "$PWD":/w -w /w ghcr.io/dan-petty/devtools:<tag> <command>`.
 
 ## Checks
 
 `.github/workflows/ci.yml` runs on each pull request, each push to `main` and each manual run
-(`workflow_dispatch`). The Private-data guard and the job `Workflows` run on each of these events.
-Each other check job runs only when a change touches the files of its tool. A manual run runs every
-check job.
+(`workflow_dispatch`). The Private-data guard, the job `Workflows` and the job `Repository checks`
+run on each of these events. Each other check job runs only when a change touches the files of its
+tool. A manual run runs every check job.
 
 The check `CI gate` needs each check job and the job `Changes`. It always reports. It fails when
-one of these jobs failed or was cancelled, or when the Private-data guard or `Workflows` did not
-succeed. Each other job can be skipped. [re-actors/alls-green](https://github.com/re-actors/alls-green)
-makes this decision. In `github/repository.yaml`, the ruleset `main` requires the status checks
-`CI gate` and `PR title / Semantic PR title`. Thus add each new check job to `needs` of the job
-`gate`, and to its `allowed-skips` when the job has a condition.
+one of these jobs failed or was cancelled; a skipped job passes. In `github/repository.yaml`, the
+ruleset `main` requires the status checks `CI gate` and `PR title / Semantic PR title`. Thus add
+each new check job to `needs` of the job `gate`.
 
 To run a job locally, run its command from the repository root. The job `K8s run` runs the script
 `scripts/k8s-validate.sh` of dan-petty/github-workflows at the tag of the pin of `ci.yml`, so a
@@ -189,14 +177,12 @@ local run takes it from a clone of that tag next to infra:
 
 | Job | Command |
 | --- | --- |
-| Private-data guard | `mise exec -- tests/test-private-data-scan.sh` and `mise exec -- scripts/private-data-scan.sh dir .` |
-| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml KUBE_LINTER_IGNORE_FILE=helm/.kubelinterignore.yaml mise exec -- ../github-workflows/scripts/k8s-validate.sh all` |
-| K8s templates | `mise exec -- tests/test-service-repos.sh` and `mise exec -- tests/test-browser-base.sh` |
-| OpenTofu | `mise exec -- tofu fmt -check -recursive tf/`, `mise exec -- tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `mise exec -- trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate`, and `mise exec -- tests/test-trivyignore.sh` |
-| Ansible | `../.venv/bin/ansible-lint` and `../.venv/bin/ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
-| YAML | `.venv/bin/yamllint --strict .` |
-| Workflows / Lint | `mise exec -- actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r mise exec -- shellcheck` and `.venv/bin/zizmor --offline .github/` |
-| Renovate presets | `mise exec -- tests/test-renovate-presets.sh`, with a GitHub token in `RENOVATE_GITHUB_COM_TOKEN` for the lookup ([renovate/README.md](renovate/README.md#test)) |
+| Private-data guard | `scripts/private-data-scan.sh dir .` |
+| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml KUBE_LINTER_IGNORE_FILE=helm/.kubelinterignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh` and `tests/test-browser-base.sh` |
+| OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
+| Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
+| Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
+| Repository checks | `tests/test-private-data-scan.sh` and `tests/test-renovate-presets.sh` |
 
 ## Private-data guard
 
@@ -214,9 +200,8 @@ warning in its log and its summary, and runs the other rules.
 
 ## Pre-commit hooks
 
-After `uv sync --frozen`, run `.venv/bin/pre-commit install` once in each clone. The hooks of
-`.pre-commit-config.yaml` refuse a commit on `main` and run the private-data guard on the staged
-changes.
+Run `pre-commit install` once in each clone. The hooks of `.pre-commit-config.yaml` refuse a commit
+on `main` and run the private-data guard on the staged changes.
 
 ## License
 

@@ -1,5 +1,0 @@
-# actionlint settings. actionlint 1.7.12, the newest release, does not know the GitHub-hosted runner
-# ubuntu-26.04 (rhysd/actionlint#723). Remove the entry when a release of actionlint knows it.
-self-hosted-runner:
-  labels:
-    - ubuntu-26.04

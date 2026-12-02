@@ -13,10 +13,9 @@
 useDefault = true
 
 [[allowlists]]
-description = """The output of uv sync, tofu init and the chart and collection builds, which .gitignore \
+description = """The output of tofu init and the chart and collection builds, which .gitignore \
 covers. The default allowlist of gitleaks skips .git and this file."""
 paths = [
-  '''(?:^|/)\.venv/''',
   '''(?:^|/)\.ansible/''',
   '''(?:^|/)\.terraform/''',
   '''(?:^|/)charts/[^/]+/charts/[^/]+\.tgz$''',

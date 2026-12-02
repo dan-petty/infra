@@ -12,12 +12,11 @@ This file is the single source of truth for AI agent instructions. [CLAUDE.md](.
 4. Keep secrets and private data out of the repository.
 5. Use `<domain>`, `example.com`, and the RFC 5737 addresses in all templates.
 6. Pin consumers at a release tag `vX.Y.Z`, never at `main`.
-7. Install the tools with `mise install --locked` and `uv sync --frozen` (README.md, "Tools").
-8. Run `uv lock` after a version change in `pyproject.toml`.
-9. Place each template in the folder that the layout table names.
-10. Keep the `example` fixture of each folder passing.
-11. Keep the private-data guard passing: no real domain, host, address, or token.
-12. Write the pull request title and each commit subject that lands on `main` as a Conventional Commit. release-please reads their types for the next release version (README.md, "Releases").
+7. Run the tools of the checks from the devtools image (README.md, "Tools").
+8. Place each template in the folder that the layout table names.
+9. Keep the `example` fixture of each folder passing.
+10. Keep the private-data guard passing: no real domain, host, address, or token.
+11. Write the pull request title and each commit subject that lands on `main` as a Conventional Commit. release-please reads their types for the next release version (README.md, "Releases").
 
 ## Where to look
 

@@ -1,5 +1,3 @@
-# The Python tools of uv sync.
-.venv/
 # The caches of ansible-lint and ansible-galaxy, and the collection that ansible-galaxy builds.
 .ansible/
 **/.ansible/

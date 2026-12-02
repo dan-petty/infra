@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests of the base k8s/bases/service-repos (docs/service-repos.md) with its test overlay
-# k8s/tests/service-repos. Run it with `mise exec -- tests/test-service-repos.sh`. It runs kustomize,
+# k8s/tests/service-repos. Run it with `tests/test-service-repos.sh`. It runs kustomize,
 # yq, helm and kubeconform.
 #
 # The first checks read the fields of the rendered overlay. The next checks render the Application

@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "The Renovate preset of the repositories of dan-petty that keep Kubernetes manifests under k8s/. A repository extends it with github>dan-petty/infra//renovate/k8s, next to github>dan-petty/infra//renovate/base. The kubernetes manager reads each manifest under k8s/, the argocd manager each Argo CD Application under k8s/argocd/, and the helm-values manager each values file under k8s/. Each pin of dan-petty/infra moves in one pull request. The managers of Renovate read each consumer form of a pin of infra (dan-petty/infra, tests/renovate/), so the preset has no custom manager for them. A package rule gives the pin of the Ansible collection the name that the lookup reads.",
+  "description": "The Renovate preset of the repositories of dan-petty that keep Kubernetes manifests under k8s/. A repository extends it with github>dan-petty/infra//renovate/k8s, next to github>dan-petty/infra//renovate/base. The kubernetes manager reads each manifest under k8s/, the argocd manager each Argo CD Application under k8s/argocd/, and the helm-values manager each values file under k8s/. Each pin of dan-petty/infra moves in one pull request. The managers of Renovate read each consumer form of a pin of infra, so the preset has no custom manager for them. A package rule gives the pin of the Ansible collection the name that the lookup reads.",
   "kubernetes": {
     "managerFilePatterns": ["/^k8s/.+\\.ya?ml$/"]
   },

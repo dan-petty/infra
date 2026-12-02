@@ -10,7 +10,7 @@ The scopes that the pull request title check of the reusable workflow `pr-title.
 `.github/labels.yml` of infra SHALL declare a `scope/<name>` label for each scope of an infra pull request title other than `ci`, `deps`, `docs`, `main` and `spec`. `.github/workflows/pr-title-caller.yml` SHALL pass in the input `scopes` of `pr-title.yml` of dan-petty/github-workflows the name after `scope/` of each `scope/*` label and those five scopes, each once and one on each line.
 
 #### Scenario: The scopes of the issue titles
-- **WHEN** `diff <({ mise exec -- yq '.[].name | select(test("^scope/")) | sub("^scope/"; "")' .github/labels.yml; printf '%s\n' ci deps docs main spec; } | LC_ALL=C sort -u) <(mise exec -- yq '.jobs."pr-title".with.scopes | trim' .github/workflows/pr-title-caller.yml | LC_ALL=C sort)` runs in Bash in infra
+- **WHEN** `diff <({ yq '.[].name | select(test("^scope/")) | sub("^scope/"; "")' .github/labels.yml; printf '%s\n' ci deps docs main spec; } | LC_ALL=C sort -u) <(yq '.jobs."pr-title".with.scopes | trim' .github/workflows/pr-title-caller.yml | LC_ALL=C sort)` runs in Bash in infra
 - **THEN** it exits 0 and prints nothing, so the input holds `security`, `terraform`, `templates` and `tools` with each other scope
 
 #### Scenario: A title with a scope of the list

@@ -1,14 +1,12 @@
 name: CI
 
-# The checks of infra, on each pull request, each push to main and each manual run. The job changes
-# finds the tools whose files a change touches (dorny/paths-filter), and a check job that has a
-# filter runs only when its filter matches. A manual run (workflow_dispatch, Actions tab or
-# `gh workflow run ci.yml`) runs every job. The private-data guard runs on each event, because a
-# change to any file can add private data. The job workflows, the shared lint of the workflows and
-# the shell scripts, also runs on each event. Each check job of this file that runs steps installs
-# its tools from mise.toml and mise.lock, and the Python tools from uv.lock, as a local run does
-# (README.md, "Checks"). A called workflow installs the tools of its own commit. The job gate
-# reports the result of every check job as the one check CI gate.
+# The checks of infra, on each pull request, each push to main and each manual run. Each check calls
+# a reusable workflow of dan-petty/github-workflows at the commit of a release tag, which runs in the
+# devtools image (README.md, "Call the reusable workflows"). The job changes finds the tools whose
+# files a change touches, and a check job that has a filter runs only when its filter matches. A
+# manual run (workflow_dispatch, Actions tab or `gh workflow run ci.yml`) runs every job, because each
+# filter is then true. The private-data guard, the job workflows and the repository checks run on
+# each event. The job gate reports the result of every check job as the one check CI gate.
 on:
   pull_request:
   push:
@@ -26,136 +24,53 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  # No tool of the jobs reports usage. mise exec runs only the tools that the job installed.
-  DO_NOT_TRACK: "1"
-  MISE_USE_VERSIONS_HOST_TRACK: "false"
-  MISE_EXEC_AUTO_INSTALL: "false"
-  # uv runs only its own CPython builds, never the Python of the runner image.
-  UV_MANAGED_PYTHON: "1"
-
 jobs:
   changes:
     name: Changes
-    if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      k8s: ${{ steps.filter.outputs.k8s }}
-      tofu: ${{ steps.filter.outputs.tofu }}
-      ansible: ${{ steps.filter.outputs.ansible }}
-      yaml: ${{ steps.filter.outputs.yaml }}
-      renovate: ${{ steps.filter.outputs.renovate }}
-
-    steps:
-      # A pull request gives its files through the API. A push compares the commits with git.
-      - name: Check out repository
-        if: github.event_name == 'push'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 20
-
-      - name: Find the changed tools
-        id: filter
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            tools: &tools
-              - .github/workflows/ci.yml
-              - mise.toml
-              - mise.lock
-            python: &python
-              - *tools
-              - pyproject.toml
-              - uv.lock
-            k8s:
-              - *tools
-              - helm/.kubelinterignore.yaml
-              - tests/test-service-repos.sh
-              - tests/test-browser-base.sh
-              - version.txt
-              - k8s/**
-              - charts/**
-              - helm/**
-            tofu:
-              - *tools
-              - .tflint.hcl
-              - tests/test-trivyignore.sh
-              - tf/**
-            ansible:
-              - *python
-              - ansible/**
-              - tests/test-ansible-collection.sh
-            yaml:
-              - *python
-              - .yamllint.yaml
-              - "**/*.yaml"
-              - "**/*.yml"
-            renovate:
-              - *tools
-              - .github/renovate.json
-              - renovate/**
-              - tests/renovate/**
-              - tests/test-renovate-presets.sh
+    uses: dan-petty/github-workflows/.github/workflows/changes.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      filters: |
+        tools: &tools
+          - .github/workflows/ci.yml
+        k8s:
+          - *tools
+          - helm/.kubelinterignore.yaml
+          - tests/test-service-repos.sh
+          - tests/test-browser-base.sh
+          - version.txt
+          - k8s/**
+          - charts/**
+          - helm/**
+        tofu:
+          - *tools
+          - .tflint.hcl
+          - tf/**
+        ansible:
+          - *tools
+          - ansible/**
+          - tests/test-ansible-collection.sh
 
   private-data:
     name: Private-data guard
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
     permissions:
       contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    secrets:
+      PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install gitleaks
-        timeout-minutes: 3
-        run: mise install --locked gitleaks
-
-      - name: Test the rules of the guard
-        timeout-minutes: 3
-        run: mise exec -- tests/test-private-data-scan.sh
-
-      # The Actions secret PRIVATE_DOMAINS holds the real domains, one on each line. When it is not
-      # set (or the pull request comes from a fork), the step writes a warning in the log and in the
-      # job summary, and runs the rules of .gitleaks.toml only.
-      - name: Scan the files for private data
-        timeout-minutes: 3
-        env:
-          PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
-        run: mise exec -- scripts/private-data-scan.sh dir .
-
-  # The reusable workflow k8s-validate.yml of dan-petty/github-workflows checks the Kubernetes
-  # templates of infra, as it checks those of each other repository: kustomize build and helm template
-  # into kubeconform, kube-linter with its shared config, trivy config, helm lint, helm unittest and
-  # promtool (README.md, "Checks"). It installs the tools of the mise.lock of its own commit. Renovate
-  # moves the pin (README.md, "Pin a release"). GitHub names the check of this job "K8s run / Validate"
-  # when it runs, and "K8s run" when it is skipped. The job gate reads the result of the call, so a
-  # ruleset requires neither name.
   k8s-validate:
     name: K8s run
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.k8s == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
     permissions:
       contents: read
-    # The pin of the commit and its tag comment must stay on one line, where Renovate reads them.
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@dc1cce2002c62743e1fecbf68e5f23998769d456 # v0.5.1
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
     with:
       kustomize-roots: |
         k8s/tests/example
@@ -199,263 +114,71 @@ jobs:
         k8s/components/example/rules/example.rules.yaml
       kube-linter-ignorefile: helm/.kubelinterignore.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
-
-  k8s-templates:
-    name: K8s templates
-    needs: changes
-    if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.k8s == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install kustomize, yq, helm and kubeconform
-        timeout-minutes: 3
-        run: mise install --locked kustomize yq helm kubeconform
-
-      # The test renders the test overlay and the Application templates of the ApplicationSets for
-      # each test services entry, and checks them (tests/test-service-repos.sh).
-      - name: Test the base service-repos
-        timeout-minutes: 3
-        run: mise exec -- tests/test-service-repos.sh
-
-      # The image tag and the npm lock of the base browser name one release of Playwright.
-      - name: Test the base browser
-        timeout-minutes: 3
-        run: mise exec -- tests/test-browser-base.sh
+      check-targets: |
+        tests/test-service-repos.sh 3
+        tests/test-browser-base.sh 3
+      timeout-minutes: 11
 
   tofu:
     name: OpenTofu
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.tofu == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
+      !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install OpenTofu, tflint and trivy
-        timeout-minutes: 3
-        run: mise install --locked opentofu tflint trivy
-
-      - name: Check the format
-        timeout-minutes: 2
-        run: mise exec -- tofu fmt -check -recursive -diff tf/
-
-      - name: Run tflint
-        timeout-minutes: 3
-        env:
-          # tflint reads the plugin releases from GitHub with this token.
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          mise exec -- tflint --init --config "$PWD/.tflint.hcl"
-          mise exec -- tflint --recursive --config "$PWD/.tflint.hcl"
-
-      # trivy config scans each example with the registry modules that it calls, and with the
-      # values of its <folder>.tfvars.example, so it can evaluate the expressions that use a
-      # variable. A bare `trivy config tf/` gets no value, so it reports GCP-0061 on the GCP
-      # example. One scan of tf/ with the three files gives each example the values of all three,
-      # so a variable of two files gets one value in both. tf/.trivyignore.yaml holds the written
-      # judgment of each finding
-      # that stays. --skip-dirs keeps the module copies of a local tofu init out of the scan;
-      # trivy downloads and scans the registry modules itself.
-      - name: Scan each example with trivy config
-        timeout-minutes: 5
-        run: |
-          for example in tf/examples/*/; do
-            echo "trivy config $example"
-            tfvars="${example}$(basename "$example").tfvars.example"
-            vars=()
-            if [ -f "$tfvars" ]; then
-              vars=(--tf-vars "$tfvars")
-            fi
-            mise exec -- trivy config --exit-code 1 --severity HIGH,CRITICAL \
-              --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' "${vars[@]}" "$example"
-          done
-
-      - name: Test trivyignore expiry behavior
-        timeout-minutes: 5
-        run: mise exec -- tests/test-trivyignore.sh
-
-      # tofu init downloads the registry modules and the providers of the lock file of each example.
-      - name: Validate each example
-        timeout-minutes: 5
-        run: |
-          for example in tf/examples/*/; do
-            echo "tofu validate $example"
-            mise exec -- tofu -chdir="$example" init -backend=false -input=false
-            mise exec -- tofu -chdir="$example" validate
-          done
+    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      directory: tf
+      examples: tf/examples/*
+      tflint-config: .tflint.hcl
+      trivy-ignorefile: tf/.trivyignore.yaml
 
   ansible:
     name: Ansible
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.ansible == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
+      !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     permissions:
       contents: read
+    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      lint-directory: ansible
+      collection-directory: ansible
+      test-script: tests/test-ansible-collection.sh
 
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install uv and the Python tools of uv.lock
-        timeout-minutes: 5
-        run: |
-          mise install --locked uv
-          mise exec -- uv sync --frozen
-          echo "$PWD/.venv/bin" >>"$GITHUB_PATH"
-
-      - name: Run ansible-lint
-        timeout-minutes: 5
-        working-directory: ansible
-        run: ansible-lint
-
-      - name: Build the collection
-        timeout-minutes: 2
-        run: |
-          ansible-galaxy collection build ansible/ --output-path "$RUNNER_TEMP"
-          ls "$RUNNER_TEMP"/dan_petty-infra-*.tar.gz
-
-      # The test installs the archive of the collection, as a consumer does, and runs the test plays
-      # of ansible/tests/ with the example inventory (ansible/README.md, "Check the collection").
-      - name: Test the roles and plays
-        timeout-minutes: 3
-        run: tests/test-ansible-collection.sh
-
-  yaml:
-    name: YAML
-    needs: changes
-    if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.yaml == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install uv and the Python tools of uv.lock
-        timeout-minutes: 5
-        run: |
-          mise install --locked uv
-          mise exec -- uv sync --frozen
-          echo "$PWD/.venv/bin" >>"$GITHUB_PATH"
-
-      - name: Run yamllint
-        timeout-minutes: 2
-        run: yamllint --strict .
-
-  # The reusable workflow lint.yml of dan-petty/github-workflows runs actionlint, shellcheck and
-  # zizmor at the versions of the mise.lock of its own commit (README.md, "Checks"). The call has
-  # no condition, so its check has the name "Workflows / Lint" on each run. A called workflow cannot
-  # raise the permissions of its caller, so this job grants contents: read. Renovate moves the pin.
   workflows:
     name: Workflows
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/lint.yml@dc1cce2002c62743e1fecbf68e5f23998769d456 # v0.5.1
+    uses: dan-petty/github-workflows/.github/workflows/lint.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
 
-  renovate:
-    name: Renovate presets
-    needs: changes
-    if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.renovate == 'true')
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
+  # The scripts of infra that test its own files, with the tools of the devtools image. The call has
+  # no condition: each script takes seconds.
+  repository-checks:
+    name: Repository checks
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install Node and jq
-        timeout-minutes: 3
-        run: mise install --locked node jq
-
-      # npx installs the Renovate release of the test. The lookup of the pins reads the GitHub API
-      # with the token of the job, which can only read (permissions: contents: read).
-      - name: Validate the presets and extract and look up the pins of the fixture
-        timeout-minutes: 6
-        env:
-          RENOVATE_GITHUB_COM_TOKEN: ${{ github.token }}
-        run: mise exec -- tests/test-renovate-presets.sh
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      check-targets: |
+        tests/test-private-data-scan.sh 3
+        tests/test-renovate-presets.sh 2
+      timeout-minutes: 10
 
   # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
-  # reports, and it fails when a needed job failed or was cancelled. Add each new check job to
-  # needs, and to allowed-skips when the job has a condition. The jobs private-data and workflows
-  # have no condition, so they must succeed.
+  # reports, and it fails when a needed job failed or was cancelled. A skipped job passes. Add each
+  # new check job to needs.
   gate:
     name: CI gate
     needs:
       - changes
       - private-data
       - k8s-validate
-      - k8s-templates
       - tofu
       - ansible
-      - yaml
       - workflows
-      - renovate
+      - repository-checks
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -464,7 +187,11 @@ jobs:
     steps:
       - name: Report the result of each check job
         timeout-minutes: 2
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-        with:
-          allowed-skips: changes, k8s-validate, k8s-templates, tofu, ansible, yaml, renovate
-          jobs: ${{ toJSON(needs) }}
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          if jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<<"$NEEDS" >/dev/null; then
+            echo "::error::A check job failed or was cancelled."
+            exit 1
+          fi

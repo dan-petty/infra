@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests of the base k8s/bases/browser with its test overlay k8s/tests/browser. Run it with
-# `mise exec -- tests/test-browser-base.sh`. It runs kustomize and yq.
+# `tests/test-browser-base.sh`. It runs kustomize and yq.
 #
 # The Playwright server refuses a client of another minor release, and it finds only the browsers of
 # its own release in the image. The release is pinned two times: in the image tag and in the npm lock
