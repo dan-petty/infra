@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.4](https://github.com/dan-petty/infra/compare/v0.30.3...v0.30.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** prevent duplicate Renovate PRs for shared tools and copier ([#344](https://github.com/dan-petty/infra/issues/344)) ([3a9d468](https://github.com/dan-petty/infra/commit/3a9d4686e488b15de03389dd035cc523a56b0d96)), closes [#343](https://github.com/dan-petty/infra/issues/343)
+
 ## [0.30.3](https://github.com/dan-petty/infra/compare/v0.30.2...v0.30.3) (2026-12-02)
 
 
