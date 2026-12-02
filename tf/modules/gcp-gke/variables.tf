@@ -45,6 +45,12 @@ variable "api_server_authorized_ip_ranges" {
   }
 }
 
+variable "master_ipv4_cidr_block" {
+  description = "The /28 CIDR range of the control plane of the private cluster. The default null lets GKE choose the range. Set a range when it must not overlap with a range of a peered network."
+  type        = string
+  default     = null
+}
+
 variable "machine_type" {
   description = "The Compute Engine machine type of the node pool."
   type        = string

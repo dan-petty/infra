@@ -1,13 +1,14 @@
 # gcp-gke
 
-A regional GKE cluster with one autoscaled node pool, in its own VPC network with one subnet and
-secondary ranges for the Pods and the Services. The module is a thin wrapper of two maintained
-modules. It has no resource of its own.
+A regional GKE cluster with private nodes and one autoscaled node pool, in its own VPC network with
+one subnet and secondary ranges for the Pods and the Services. A Cloud NAT gives the nodes egress.
+The module is a thin wrapper of three maintained modules. It has no resource of its own.
 
 | Module | Version | License |
 | --- | --- | --- |
 | [terraform-google-modules/network/google](https://github.com/terraform-google-modules/terraform-google-network) | 18.3.1 | Apache-2.0 |
-| [terraform-google-modules/kubernetes-engine/google](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine) | 47.0.0 | Apache-2.0 |
+| [terraform-google-modules/cloud-router/google](https://github.com/terraform-google-modules/terraform-google-cloud-router) | 9.1.0 | Apache-2.0 |
+| [terraform-google-modules/kubernetes-engine/google](https://github.com/terraform-google-modules/terraform-google-kubernetes-engine) (submodule `modules/private-cluster`) | 47.1.0 | Apache-2.0 |
 
 `main.tf` pins each module at one exact version, and Renovate updates the pins.
 
@@ -38,10 +39,11 @@ file.
 
 ## Inputs
 
-The inputs are the inputs of the devops-cli stub `tf/gcp`, with two changes:
+The inputs are the inputs of the devops-cli stub `tf/gcp`, with three changes:
 
 - The stub had the input `zone`, but no resource used it. The module has no `zone` input.
 - The module has the input `api_server_authorized_ip_ranges`, as the module `azure-aks` has.
+- The module has the input `master_ipv4_cidr_block`, for the private cluster.
 
 The module holds no value of one environment, so the project, the region, the names, the network
 and the authorized ranges have no default.
@@ -56,6 +58,7 @@ and the authorized ranges have no default.
 | `pods_cidr` | none | The secondary range `k8s-pod-range` of the Pods. |
 | `services_cidr` | none | The secondary range `k8s-service-range` of the Services. |
 | `api_server_authorized_ip_ranges` | none, at least one range | `master_authorized_networks` of the cluster. |
+| `master_ipv4_cidr_block` | `null` | `master_ipv4_cidr_block` of the cluster: the /28 range of the control plane. Null lets GKE choose it. |
 | `machine_type` | `"e2-standard-4"` | `machine_type` of the node pool. |
 | `node_count` | `3` | `initial_node_count` of the node pool, in each zone. |
 | `min_node_count` | `2` | `min_count` of the autoscaler, in each zone. |
@@ -75,3 +78,14 @@ stub. The GKE module marks the endpoint as sensitive, so `cluster_endpoint` is s
   turns on Workload Identity, and gives the nodes the GKE metadata server (`GKE_METADATA`), as in
   the stub. `tf/.trivyignore.yaml` holds the judgment of the false trivy finding GCP-0057.
 - Only `api_server_authorized_ip_ranges` can connect to the API server (trivy GCP-0061).
+- The nodes are private (trivy GCP-0059): they have no public address. The API endpoint stays
+  public. A Cloud router and a Cloud NAT (`<cluster_name>-router`, `<cluster_name>-nat`) give the
+  nodes egress.
+
+## Upgrade of an existing cluster
+
+A cluster that an earlier release made has public nodes. Private nodes change the network settings
+of the cluster and of its node pool. The provider can replace the node pool, which drains and
+recreates each node, and can replace the cluster. Read the plan of `tofu plan` before `tofu apply`.
+The resource addresses stay the same, because the submodule `private-cluster` replaces the root
+module under the same name.

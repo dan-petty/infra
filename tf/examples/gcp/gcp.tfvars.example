@@ -10,6 +10,7 @@ subnet_cidr                     = "192.0.2.0/25"
 pods_cidr                       = "198.51.100.0/24"
 services_cidr                   = "192.0.2.128/25"
 api_server_authorized_ip_ranges = ["203.0.113.0/24"]
+master_ipv4_cidr_block          = null # GKE chooses the range of the control plane.
 machine_type                    = "e2-standard-4"
 node_count                      = 3
 min_node_count                  = 2

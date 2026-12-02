@@ -39,6 +39,12 @@ variable "api_server_authorized_ip_ranges" {
   type        = list(string)
 }
 
+variable "master_ipv4_cidr_block" {
+  description = "The /28 CIDR range of the control plane of the private cluster. Null lets GKE choose the range."
+  type        = string
+  default     = null
+}
+
 variable "machine_type" {
   description = "The Compute Engine machine type of the node pool."
   type        = string
