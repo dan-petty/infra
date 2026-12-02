@@ -42,31 +42,38 @@ defaults of Renovate 45 apply:
 - `lockFileMaintenance` is on and keeps its default `schedule`, `before 4am on monday` (the
   `timezone` of `base.json` is UTC).
 
-The Renovate images and the SearXNG images publish several tags a day, so a rule of `base.json`
-keeps them on the weekly schedule `* * * * 1` (each Monday, UTC). A branch that groups several
-updates, such as the group container images, takes the schedule of its first update (Renovate
-`generateBranchConfig`), so the weekly rule holds for these images only in a branch that starts
-with one of them. A repository that updates the
-`renovate` npm package gives it the same rule in its own `renovate.json`. The rule of the
-vulnerability alerts keeps its limit of 4 concurrent pull requests.
+The Renovate images, the SearXNG images and the copier template manager run on the weekly schedule
+`* * * * 1` (each Monday, UTC). The Renovate and SearXNG images publish several tags a day. A
+branch that groups several updates, such as the group container images, takes the schedule of its
+first update (Renovate `generateBranchConfig`), so the weekly rule holds for these images only in a
+branch that starts with one of them. A repository that updates the `renovate` npm package gives it
+the same rule in its own `renovate.json`. The rule of the vulnerability alerts keeps its limit of 4
+concurrent pull requests.
+
+`base.json` groups multi-manager tools (`uv`, `ruff`, `rumdl`, `actionlint`) after the ecosystem
+groups so that every pin of one release moves in one pull request.
 
 ## Copier update
 
 The copier manager reads `.copier-answers.yml` of a repository that the template of
 [dan-petty/github-workflows](https://github.com/dan-petty/github-workflows) rendered, and its pull
-request runs `copier update`. Two rules of `base.json` give each file of the template one owner
-(#225):
+request runs `copier update`. Three rules of `base.json` keep template updates clean (#225, #343):
 
 - The github-actions manager leaves the pin of dan-petty/github-workflows in
   `.github/workflows/pr-title.yml` and `.github/workflows/release.yml`, the callers that the
   template renders (`enabled: false` with `matchFileNames`). The copier update moves them with the
   other files of the template. A caller in another file, such as one of `k8s-validate.yml`, gets its
-  updates.
+  updates on one branch (`separateMinorPatch: false`).
 - The copier manager has one branch: `separateMajorMinor: false` puts each new release into one
   bucket, so Renovate proposes only the newest release, and `separateMinorPatch: false` keeps the
   minor number out of the branch name of a patch update. With the split, a repository at `v0.24.1`
   of the template, then in infra, got a patch branch to `v0.24.3` and a minor branch to `v0.25.2`
   that changed the same files (Renovate 45.1.0 `--dry-run=lookup`).
+- The copier manager keeps its own branch (never grouped with `github-actions`, because Renovate
+  writes `doAutoReplace` edits to disk before `copier update` runs, which stops with `Destination
+  repository is dirty`) and runs weekly on Monday (`* * * * 1`, UTC), so workflow-only releases of
+  `dan-petty/github-workflows` during the week open only one `github-actions` pull request instead
+  of two.
 
 ## Move to dan-petty/github-workflows
 

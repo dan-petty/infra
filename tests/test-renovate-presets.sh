@@ -148,15 +148,45 @@ else
 fi
 
 # The copier update has one branch for each repository, with no split into major, minor and patch,
-# so it always renders the newest release of the template (#225). Two copier branches change the
-# same files and conflict.
+# and runs weekly on Monday UTC so workflow-only releases do not open two PRs mid-week (#225, #343).
 cases=$((cases + 1))
 if jq -e 'any(.packageRules[]; (.matchManagers // []) == ["copier"]
-  and .separateMajorMinor == false and .separateMinorPatch == false)' \
+  and .separateMajorMinor == false and .separateMinorPatch == false
+  and .schedule == ["* * * * 1"])' \
   "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: the copier update has one branch"
+  echo "ok   renovate/base.json: the copier update has one branch on a weekly schedule"
 else
-  echo "FAIL renovate/base.json: the copier update has a branch for each update type"
+  echo "FAIL renovate/base.json: the copier update lacks single-branch or weekly schedule"
+  failures=$((failures + 1))
+fi
+
+# Non-template callers of dan-petty/github-workflows stay on one branch across minor and patch (#343).
+cases=$((cases + 1))
+if jq -e 'any(.packageRules[]; (.matchManagers // []) == ["github-actions"]
+  and (.matchPackageNames // []) == ["dan-petty/github-workflows"]
+  and .separateMinorPatch == false)' \
+  "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: dan-petty/github-workflows callers share one minor/patch branch"
+else
+  echo "FAIL renovate/base.json: dan-petty/github-workflows callers split minor and patch"
+  failures=$((failures + 1))
+fi
+
+# Multi-manager tools (uv, ruff, rumdl, actionlint) group all package forms after container images (#343).
+cases=$((cases + 1))
+if jq -e '
+  .packageRules as $rules
+  | ([range(0; $rules | length) | select($rules[.].groupName == "container images")] | max) as $docker_idx
+  | ([range(0; $rules | length) | select($rules[.].groupName == "uv")] | max) as $uv_idx
+  | ($uv_idx > $docker_idx)
+  and any($rules[]; .groupName == "uv" and (.matchPackageNames // []) == ["astral-sh/uv", "ghcr.io/astral-sh/uv"])
+  and any($rules[]; .groupName == "ruff" and (.matchPackageNames // []) == ["ruff", "astral-sh/ruff-pre-commit"])
+  and any($rules[]; .groupName == "rumdl" and (.matchPackageNames // []) == ["rumdl", "rvben/rumdl-pre-commit"])
+  and any($rules[]; .groupName == "actionlint" and (.matchPackageNames // []) == ["kjanat/actionlint", "docker.io/kjanat/actionlint"])
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: multi-manager tools share one group each"
+else
+  echo "FAIL renovate/base.json: multi-manager tool group rule is missing or out of order"
   failures=$((failures + 1))
 fi
 
