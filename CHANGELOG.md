@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.3](https://github.com/dan-petty/infra/compare/v0.30.2...v0.30.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **helm:** Load rule ConfigMap keys that end in .yaml ([#326](https://github.com/dan-petty/infra/issues/326)) ([42929e9](https://github.com/dan-petty/infra/commit/42929e91b02de87d41f29b121c3311f0b927ecba))
+
 ## [0.30.2](https://github.com/dan-petty/infra/compare/v0.30.1...v0.30.2) (2026-12-01)
 
 
