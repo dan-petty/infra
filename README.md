@@ -155,7 +155,8 @@ to a commit SHA, no job gets more permissions than it needs and no call passes `
 The repository pins no tool. Each called workflow runs in the devtools image of
 dan-petty/github-workflows, which holds the tools at the versions of the image tag of the pin of
 the workflow ("Call the reusable workflows"). A local run uses the same tools from the devtools
-image on `PATH`, such as the devcontainer of the repository. To run a check with the image alone:
+image on `PATH`, such as the devcontainer of the repository. The command of the job `K8s run` uses
+`yq` of the image to read the input `helm-charts` of `ci.yml`. To run a check with the image alone:
 `podman run --rm -v "$PWD":/w -w /w ghcr.io/dan-petty/devtools:<tag> <command>`.
 
 ## Checks
@@ -178,7 +179,7 @@ local run takes it from a clone of that tag next to infra:
 | Job | Command |
 | --- | --- |
 | Private-data guard | `scripts/private-data-scan.sh dir .` |
-| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS=$'charts/example\ncharts/service-tenant\nhelm/external-secrets/test-chart' PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh` and `tests/test-browser-base.sh` |
+| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS="$(yq -r '.jobs["k8s-validate"].with["helm-charts"]' .github/workflows/ci.yml)" PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh` and `tests/test-browser-base.sh` |
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
