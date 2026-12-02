@@ -37,70 +37,51 @@ env:
 jobs:
   changes:
     name: Changes
-    if: github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: read
-    outputs:
-      k8s: ${{ steps.filter.outputs.k8s }}
-      tofu: ${{ steps.filter.outputs.tofu }}
-      ansible: ${{ steps.filter.outputs.ansible }}
-      yaml: ${{ steps.filter.outputs.yaml }}
-      renovate: ${{ steps.filter.outputs.renovate }}
-
-    steps:
-      # A pull request gives its files through the API. A push compares the commits with git.
-      - name: Check out repository
-        if: github.event_name == 'push'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 20
-
-      - name: Find the changed tools
-        id: filter
-        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
-        with:
-          filters: |
-            tools: &tools
-              - .github/workflows/ci.yml
-              - mise.toml
-              - mise.lock
-            python: &python
-              - *tools
-              - pyproject.toml
-              - uv.lock
-            k8s:
-              - *tools
-              - helm/.kubelinterignore.yaml
-              - tests/test-service-repos.sh
-              - tests/test-browser-base.sh
-              - version.txt
-              - k8s/**
-              - charts/**
-              - helm/**
-            tofu:
-              - *tools
-              - .tflint.hcl
-              - tests/test-trivyignore.sh
-              - tf/**
-            ansible:
-              - *python
-              - ansible/**
-              - tests/test-ansible-collection.sh
-            yaml:
-              - *python
-              - .yamllint.yaml
-              - "**/*.yaml"
-              - "**/*.yml"
-            renovate:
-              - *tools
-              - .github/renovate.json
-              - renovate/**
-              - tests/renovate/**
-              - tests/test-renovate-presets.sh
+    # The pin of the commit and its tag comment must stay on one line, where Renovate reads them.
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/changes.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      filters: |
+        tools: &tools
+          - .github/workflows/ci.yml
+          - mise.toml
+          - mise.lock
+        python: &python
+          - *tools
+          - pyproject.toml
+          - uv.lock
+        k8s:
+          - *tools
+          - helm/.kubelinterignore.yaml
+          - tests/test-service-repos.sh
+          - tests/test-browser-base.sh
+          - version.txt
+          - k8s/**
+          - charts/**
+          - helm/**
+        tofu:
+          - *tools
+          - .tflint.hcl
+          - tests/test-trivyignore.sh
+          - tf/**
+        ansible:
+          - *python
+          - ansible/**
+          - tests/test-ansible-collection.sh
+        yaml:
+          - *python
+          - .yamllint.yaml
+          - "**/*.yaml"
+          - "**/*.yml"
+        renovate:
+          - *tools
+          - .github/renovate.json
+          - renovate/**
+          - tests/renovate/**
+          - tests/test-renovate-presets.sh
 
   private-data:
     name: Private-data guard
@@ -150,7 +131,7 @@ jobs:
     name: K8s run
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.k8s == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
     permissions:
       contents: read
     # The pin of the commit and its tag comment must stay on one line, where Renovate reads them.
@@ -204,7 +185,7 @@ jobs:
     name: K8s templates
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.k8s == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -242,7 +223,7 @@ jobs:
     name: OpenTofu
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.tofu == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -318,7 +299,7 @@ jobs:
     name: Ansible
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.ansible == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -365,7 +346,7 @@ jobs:
     name: YAML
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.yaml == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).yaml
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -409,7 +390,7 @@ jobs:
     name: Renovate presets
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.renovate == 'true')
+      !cancelled() && fromJSON(needs.changes.outputs.changes).renovate
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
