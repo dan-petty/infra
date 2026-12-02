@@ -3,5 +3,5 @@ name: test-chart
 version: 0.1.0
 dependencies:
   - name: pyroscope
-    version: 2.4.4
+    version: 2.5.0
     repository: https://grafana.github.io/helm-charts
