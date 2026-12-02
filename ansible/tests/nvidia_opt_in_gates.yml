@@ -12,11 +12,12 @@
   hosts: gpu_nodes
   gather_facts: false
   vars:
+    nvidia_role: "{{ playbook_dir }}/../roles/nvidia"
     # The task file renders as a template, and a task with a loop reads item.
     item: ""
-    nvidia_sources: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
-    nvidia_sources_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
-    nvidia_main_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/nvidia/tasks/main.yml') | from_yaml }}"
+    nvidia_sources: "{{ lookup('ansible.builtin.template', nvidia_role ~ '/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_sources_raw: "{{ lookup('ansible.builtin.file', nvidia_role ~ '/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_main_raw: "{{ lookup('ansible.builtin.file', nvidia_role ~ '/tasks/main.yml') | from_yaml }}"
     nvidia_pin_task: "{{ nvidia_sources_raw | select('contains', 'ansible.builtin.template') | first }}"
     nvidia_pin_dest: "{{ nvidia_pin_task['ansible.builtin.template'].dest }}"
     nvidia_unpin_task: >-
@@ -67,18 +68,21 @@
   hosts: gpu_nodes
   gather_facts: false
   vars:
+    nvidia_role: "{{ playbook_dir }}/../roles/nvidia"
     # The task files render as templates, and the render reads item and the kernel fact.
     item: ""
     nvidia_driver_branch: "580"
     nvidia_gpu_power_limit: 250
     ansible_facts:
       kernel: 6.12.0-example
-    nvidia_sources: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
-    nvidia_main: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/tasks/main.yml') | from_yaml }}"
-    nvidia_sources_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_sources: "{{ lookup('ansible.builtin.template', nvidia_role ~ '/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_main: "{{ lookup('ansible.builtin.template', nvidia_role ~ '/tasks/main.yml') | from_yaml }}"
+    nvidia_sources_raw: "{{ lookup('ansible.builtin.file', nvidia_role ~ '/tasks/apt_sources.yml') | from_yaml }}"
     nvidia_pin_task: "{{ nvidia_sources_raw | select('contains', 'ansible.builtin.template') | first }}"
     nvidia_pin_src: "{{ nvidia_pin_task['ansible.builtin.template'].src }}"
-    nvidia_pin_text: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/templates/' ~ nvidia_pin_src) }}"
+    nvidia_pin_text: "{{ lookup('ansible.builtin.template', nvidia_role ~ '/templates/' ~ nvidia_pin_src) }}"
+    nvidia_branch_pins: "{{ nvidia_pin_text | regex_findall('Pin: version ' ~ nvidia_driver_branch ~ '[*]') }}"
+    nvidia_all_pins: "{{ nvidia_pin_text | regex_findall('Pin: version') }}"
     nvidia_legacy_rendered: >-
       {{ nvidia_sources | select('contains', 'ansible.builtin.deb822_repository') | map('to_json')
          | select('search', 'trusted') | map('from_json') | first }}
@@ -103,8 +107,8 @@
       ansible.builtin.assert:
         that:
           - nvidia_legacy_rendered['ansible.builtin.deb822_repository'].state == 'present'
-          - "nvidia_pin_text | regex_findall('Pin: version ' ~ nvidia_driver_branch ~ '[*]') | length > 0"
-          - "nvidia_pin_text | regex_findall('Pin: version ' ~ nvidia_driver_branch ~ '[*]') | length == nvidia_pin_text | regex_findall('Pin: version') | length"
+          - nvidia_branch_pins | length > 0
+          - nvidia_branch_pins | length == nvidia_all_pins | length
         quiet: true
 
     - name: Check that a host with a power limit writes it into the service
