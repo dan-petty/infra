@@ -23,3 +23,10 @@ The values template `helm/prometheus/values.yaml` SHALL list the pattern `/etc/p
 #### Scenario: The rendered configuration keeps the YML globs
 - **WHEN** A person runs the K8s run check of `README.md` with the input HELM_CHARTS set to the test chart of the prometheus folder, and that check runs `helm lint`, `helm template` and `helm unittest` on the values template.
 - **THEN** The check exits 0, and the rendered Prometheus configuration keeps the patterns `/etc/prometheus/rules/services/base/*.yml` and `/etc/prometheus/rules/services/dynamic/*.yml` under `rule_files`.
+
+### Requirement: The sidecar image names its digest
+The values template `helm/prometheus/values.yaml` SHALL name the image of the sidecar `rule-loader` by a tag and the `sha256` digest of that tag.
+
+#### Scenario: The render of the test chart
+- **WHEN** `helm template` renders the test chart of `helm/prometheus` with the values template.
+- **THEN** The validator command shows the image of the sidecar `rule-loader` as `<tag>@sha256:<digest>`.

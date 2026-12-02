@@ -83,7 +83,7 @@ redis:
   automountServiceAccountToken: false
   image:
     repository: valkey/valkey
-    tag: 9.2.1-alpine
+    tag: 9.2.1-alpine@sha256:3ad5a213cb1bc2fd4a113c89b6248a88655a6bf1dda69519d04e03cd3e3d2742
   livenessProbe:
     enabled: true
   readinessProbe:
