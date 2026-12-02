@@ -85,40 +85,12 @@ jobs:
 
   private-data:
     name: Private-data guard
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install gitleaks
-        timeout-minutes: 3
-        run: mise install --locked gitleaks
-
-      - name: Test the rules of the guard
-        timeout-minutes: 3
-        run: mise exec -- tests/test-private-data-scan.sh
-
-      # The Actions secret PRIVATE_DOMAINS holds the real domains, one on each line. When it is not
-      # set (or the pull request comes from a fork), the step writes a warning in the log and in the
-      # job summary, and runs the rules of .gitleaks.toml only.
-      - name: Scan the files for private data
-        timeout-minutes: 3
-        env:
-          PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
-        run: mise exec -- scripts/private-data-scan.sh dir .
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    secrets:
+      PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 
   # The reusable workflow k8s-validate.yml of dan-petty/github-workflows checks the Kubernetes
   # templates of infra, as it checks those of each other repository: kustomize build and helm template
