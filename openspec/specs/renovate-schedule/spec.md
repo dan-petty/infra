@@ -32,5 +32,5 @@ How the shared Renovate preset `renovate/base.json` sets the times and the limit
 `renovate/base.json` SHALL group multi-manager pins of `uv`, `ruff`, `rumdl`, and `actionlint` after the ecosystem groups so that every pin of a release update moves in one pull request.
 
 #### Scenario: The preset groups multi-manager tools
-- **WHEN** `tests/test-renovate-presets.sh` runs
-- **THEN** the case passes that `uv`, `ruff`, `rumdl`, and `actionlint` each share one group placed after `container images`
+- **WHEN** a release of `uv`, `ruff`, `rumdl` or `actionlint` changes the pins of more than one manager
+- **THEN** Renovate puts the pins of the tool in one group, and the group of the container images does not take them
