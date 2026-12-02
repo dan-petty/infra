@@ -26,9 +26,13 @@ The title check allows a summary of at most 60 characters (README.md, "Releases"
 shortens a long name in the title. An action and a devcontainer feature lose the leading part of
 their reference. A container image with a registry host is named by the last two parts of its
 reference: `ghcr.io/example/app/service` is `app/service`. A digest update of such an image leaves
-out the tag. The body of the pull request holds the full name. Each form of the name of infra gets
-the topic `dan-petty/infra`, each form of the name of dan-petty/github-workflows gets the topic
-`dan-petty/github-workflows`, and its copier update gets `dan-petty/github-workflows template`.
+out the tag. An image of Docker Hub has no host, so it keeps its full name and loses the words
+`Docker tag`: `otel/opentelemetry-collector-contrib` has the title `update
+otel/opentelemetry-collector-contrib to v0.166.0`. The topic sets the commit subject and the title
+together, and the title check reads both. The body of the pull request holds the full name. Each
+form of the name of infra gets the topic `dan-petty/infra`, each form of the name of
+dan-petty/github-workflows gets the topic `dan-petty/github-workflows`, and its copier update gets
+`dan-petty/github-workflows template`.
 
 ## Schedule and limits
 

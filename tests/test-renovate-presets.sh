@@ -107,5 +107,80 @@ else
   failures=$((failures + 1))
 fi
 
+# The docker datasource gives an image the topic "<name> Docker tag". A long name of Docker Hub
+# (otel/opentelemetry-collector-contrib) then makes a summary over the 60 characters of the title
+# check, and the commit subject of a pull request with one commit is checked too (#239). The topic
+# comes from the last rule that matches a name of the docker datasource and sets a topic. A rule with
+# a matchManagers cannot decide for an image of each manager, so only the rules with no manager count.
+# docker_topic CONFIG; NAME: the topic of that rule, or null.
+# shellcheck disable=SC2016  # jq variables, not shell variables
+docker_topic='
+  def docker_topic($cfg; $name):
+    $cfg.packageRules as $rules
+    | [range(0; $rules | length) | select($rules[.].commitMessageTopic != null)
+      | select(($rules[.].matchManagers // []) == [])
+      | select(($rules[.].matchDatasources // ["docker"]) | index("docker") != null)
+      | select($rules[.].matchPackageNames == null or any($rules[.].matchPackageNames[];
+          . as $p | if startswith("/") then ($name | test($p[1:-1])) else . == $name end))] as $matches
+    | if ($matches | length) > 0 then $rules[$matches | max].commitMessageTopic else null end;
+'
+
+# An image of Docker Hub has no host, so its topic is its full name with no "Docker tag" words.
+# The summary of a tag update then fits in 60 characters: "update <name> to v0.166.0".
+cases=$((cases + 1))
+if jq -e "$docker_topic"'
+  . as $cfg | all("otel/opentelemetry-collector-contrib", "searxng/searxng", "postgres";
+    . as $name | docker_topic($cfg; $name) as $topic
+    | $topic != null
+      and ($topic | contains("Docker") | not)
+      and ($topic | startswith("{{{depName}}}")))
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: the Docker Hub image topic is the full image name"
+else
+  echo "FAIL renovate/base.json: a Docker Hub image topic is not the full image name"
+  failures=$((failures + 1))
+fi
+
+cases=$((cases + 1))
+if jq -e "$docker_topic"'
+  . as $cfg | all("otel/opentelemetry-collector-contrib", "searxng/searxng", "postgres";
+    . as $name | docker_topic($cfg; $name) as $topic
+    | $topic != null
+      and (("update \($name) to v0.166.0" | length) <= 60))
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: the Docker Hub image title fits 60 characters"
+else
+  echo "FAIL renovate/base.json: a Docker Hub image title passes 60 characters"
+  failures=$((failures + 1))
+fi
+
+# The rule of a Docker Hub image must not match an image with a registry host: for such an image,
+# the last rule that sets a topic is not the full-name topic.
+cases=$((cases + 1))
+if jq -e "$docker_topic"'
+  . as $cfg | all("ghcr.io/cloudnative-pg/postgresql", "docker.io/searxng/searxng", "quay.io/example/app/service";
+    docker_topic($cfg; .) as $topic
+    | $topic != null and $topic != "{{{depName}}}")
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: the Docker Hub rule does not match a registry host"
+else
+  echo "FAIL renovate/base.json: the Docker Hub rule matches an image with a registry host"
+  failures=$((failures + 1))
+fi
+
+# An image with a registry host keeps the two-part topic and the word "Docker tag" (the rule above
+# for a Docker Hub image must not match it).
+cases=$((cases + 1))
+if jq -e "$docker_topic"'
+  . as $cfg | all("ghcr.io/cloudnative-pg/postgresql", "docker.io/searxng/searxng", "quay.io/example/app/service";
+    docker_topic($cfg; .) as $topic
+    | $topic != null and ($topic | contains("Docker tag")) and ($topic | contains("replace")))
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: a registry-host image keeps the two-part topic"
+else
+  echo "FAIL renovate/base.json: a registry-host image lost the two-part topic"
+  failures=$((failures + 1))
+fi
+
 echo "$((cases - failures)) of $cases cases passed"
 [ "$failures" -eq 0 ]

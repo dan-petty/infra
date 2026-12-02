@@ -153,6 +153,12 @@
       "commitMessageTopic": "{{{replace '^(.*/)?([^/]+/[^/]+)$' '$2' depName}}} {{#if (equals updateType 'digest')}}Docker digest{{else}}Docker tag{{/if}}"
     },
     {
+      "description": "An image of Docker Hub has no registry host. Its title names the full image and leaves out the words Docker tag, so a long name stays within 60 characters. The commit subject of a pull request with one commit is checked too, and the topic sets it.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["/^[^/.]+(\\/[^/]+)?$/"],
+      "commitMessageTopic": "{{{depName}}}"
+    },
+    {
       "description": "An action dependency names itself without the word action, so the title stays within 60 characters.",
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["action"],
