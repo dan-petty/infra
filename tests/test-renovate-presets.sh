@@ -39,6 +39,22 @@ topic_case() {
 topic_case infra
 topic_case github-workflows
 
+# Renovate gives each setting to the last rule that matches. A package that a rule groups by name, such
+# as a tool that has a pin of the datasource docker, leaves the group of the Docker pins only when its
+# rule comes after the group rule of the datasource docker. The indexes come from the file.
+cases=$((cases + 1))
+if jq -e '
+  .packageRules as $rules
+  | ([range(0; $rules | length) | select($rules[.].groupName != null and ($rules[.].matchDatasources // []) == ["docker"])] | max) as $docker
+  | [range(0; $rules | length) | select($rules[.].groupName != null and $rules[.].matchPackageNames != null)] as $packages
+  | $docker != null and ($packages | length) > 0 and all($packages[]; . > $docker)
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: each rule that groups a package comes after the group of the docker pins"
+else
+  echo "FAIL renovate/base.json: a rule that groups a package comes before the group of the docker pins"
+  failures=$((failures + 1))
+fi
+
 # The copier update of the repository template gets the topic dan-petty/github-workflows template,
 # so that its title differs from the update of a caller of the same release.
 cases=$((cases + 1))

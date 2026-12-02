@@ -1,7 +1,24 @@
 ---
-# Test of the role gvisor: the apt suite follows the version that a play sets, and the API host is
-# the host itself when the server group has no host. The import has `when: false`, so no task of the
-# role runs, but the play still gets the defaults of the role.
+# Test of the role gvisor: the node name and the API host follow their sources, the apt suite follows
+# the version that a play sets, the API host is the host itself when the server group has no host,
+# and the role refuses a k3s server unless a play sets gvisor_allow_server. The import has
+# `when: false`, so no task of the role runs, but the play still gets the defaults of the role.
+- name: Check that the node name and the API host follow their sources
+  hosts: gvisor_nodes
+  gather_facts: false
+  tasks:
+    - name: Import the gvisor role with no task
+      ansible.builtin.import_role:
+        name: dan_petty.infra.gvisor
+      when: false
+
+    - name: Check the node name and the API host
+      ansible.builtin.assert:
+        that:
+          - gvisor_node_name == inventory_hostname
+          - gvisor_api_host == groups[gvisor_server_group] | first
+        quiet: true
+
 - name: Check that the apt suite follows the version of the gvisor role
   hosts: gvisor_nodes
   gather_facts: false
@@ -34,4 +51,115 @@
       ansible.builtin.assert:
         that:
           - gvisor_api_host == inventory_hostname
+        quiet: true
+
+# The role has a gate that keeps a k3s server out: the assert of the role names gvisor_node_role and
+# gvisor_allow_server. The next plays run the role itself on the controller, in check mode, with the
+# facts that the gate reads. Ansible refuses to evaluate an expression that it reads from a file, so
+# the plays cannot evaluate the assert alone. A play reads the name of the gate task from the task
+# list of the source tree. A gate that fails stops the role at that task, and a gate that passes
+# stops the role at a later task or runs to the end. The gate task is the only task that the plays
+# look at.
+- name: Check that the gvisor role refuses a k3s server
+  hosts: gvisor_nodes
+  gather_facts: false
+  connection: local
+  check_mode: true
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    ansible_facts:
+      architecture: x86_64
+    devops_infra_node_service: k3s
+    gvisor_node_role: server
+    gvisor_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/tasks/main.yml') | from_yaml }}"
+    gvisor_gate_name: >-
+      {{ gvisor_tasks | select('contains', 'ansible.builtin.assert') | map('to_json')
+         | select('search', 'gvisor_node_role') | map('from_json') | map(attribute='name') | first }}
+  tasks:
+    - name: Run the gvisor role on a server with the default allow flag
+      block:
+        - name: Run the gvisor role
+          ansible.builtin.include_role:
+            name: dan_petty.infra.gvisor
+      rescue:
+        - name: Keep the failure
+          ansible.builtin.set_fact:
+            gvisor_server_failed_task: "{{ ansible_failed_task.name }}"
+            gvisor_server_failed_msg: "{{ ansible_failed_result.msg }}"
+
+    - name: Check that the gate of the role stopped the role
+      ansible.builtin.assert:
+        that:
+          - gvisor_server_failed_task is defined
+          - gvisor_server_failed_task == gvisor_gate_name
+          - "'gvisor_allow_server' in gvisor_server_failed_msg"
+          - inventory_hostname in gvisor_server_failed_msg
+        fail_msg: "The role did not stop at its node role gate: {{ gvisor_server_failed_task | default('no failure') }}"
+        quiet: true
+
+- name: Check that the gvisor role admits a k3s server when a play allows it
+  hosts: gvisor_nodes
+  gather_facts: false
+  connection: local
+  check_mode: true
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    ansible_facts:
+      architecture: x86_64
+    devops_infra_node_service: k3s
+    gvisor_node_role: server
+    gvisor_allow_server: true
+    gvisor_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/tasks/main.yml') | from_yaml }}"
+    gvisor_gate_name: >-
+      {{ gvisor_tasks | select('contains', 'ansible.builtin.assert') | map('to_json')
+         | select('search', 'gvisor_node_role') | map('from_json') | map(attribute='name') | first }}
+  tasks:
+    - name: Run the gvisor role on a server that a play allows
+      block:
+        - name: Run the gvisor role
+          ansible.builtin.include_role:
+            name: dan_petty.infra.gvisor
+      rescue:
+        - name: Keep the failure
+          ansible.builtin.set_fact:
+            gvisor_allowed_failed_task: "{{ ansible_failed_task.name }}"
+
+    - name: Check that the gate of the role let the server pass
+      ansible.builtin.assert:
+        that:
+          - gvisor_allowed_failed_task | default('') != gvisor_gate_name
+        fail_msg: "The role stopped a server that a play allows, at {{ gvisor_gate_name }}"
+        quiet: true
+
+- name: Check that the gvisor role admits a k3s agent
+  hosts: gvisor_nodes
+  gather_facts: false
+  connection: local
+  check_mode: true
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    ansible_facts:
+      architecture: x86_64
+    devops_infra_node_service: k3s-agent
+    gvisor_node_role: agent
+    gvisor_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/tasks/main.yml') | from_yaml }}"
+    gvisor_gate_name: >-
+      {{ gvisor_tasks | select('contains', 'ansible.builtin.assert') | map('to_json')
+         | select('search', 'gvisor_node_role') | map('from_json') | map(attribute='name') | first }}
+  tasks:
+    - name: Run the gvisor role on an agent
+      block:
+        - name: Run the gvisor role
+          ansible.builtin.include_role:
+            name: dan_petty.infra.gvisor
+      rescue:
+        - name: Keep the failure
+          ansible.builtin.set_fact:
+            gvisor_agent_failed_task: "{{ ansible_failed_task.name }}"
+
+    - name: Check that the gate of the role let the agent pass
+      ansible.builtin.assert:
+        that:
+          - gvisor_agent_failed_task | default('') != gvisor_gate_name
+        fail_msg: "The role stopped an agent at {{ gvisor_gate_name }}"
         quiet: true

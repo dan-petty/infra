@@ -74,9 +74,11 @@ kustomize build "$overlay" >"$rendered"
 object ApplicationSet service-tenants
 object ApplicationSet service-workloads
 object AppProject services-admin
+object ImageUpdater service-repos
 tenants="$work/service-tenants.yaml"
 workloads="$work/service-workloads.yaml"
 project="$work/services-admin.yaml"
+updater="$work/service-repos.yaml"
 
 for set in service-tenants service-workloads; do
   s="$work/$set.yaml"
@@ -86,6 +88,56 @@ for set in service-tenants service-workloads; do
   # finalizer in the template deletes the resources of the Application although the option is set.
   expect "$set: preserveResourcesOnDeletion and no resources finalizer" "$s" \
     '[.spec.syncPolicy.preserveResourcesOnDeletion, .spec.template.metadata.finalizers]' '[true, null]'
+done
+
+# Each set has one Git files generator with one file pattern, and the two sets read the entry files
+# of one folder. The test reads the folder and the pathParamPrefix from each set, as Argo CD does.
+generator_dir() { dirname "$(yq '.spec.generators[0].git.files[0].path' "$work/$1.yaml")"; }
+generator_prefix() { yq '.spec.generators[0].git.pathParamPrefix' "$work/$1.yaml"; }
+for set in service-tenants service-workloads; do
+  expect "$set: one Git files generator with one file pattern" "$work/$set.yaml" \
+    '[(.spec.generators | length), (.spec.generators[0] | has("git")), (.spec.generators[0].git.files | length)]' '[1, true, 1]'
+done
+if [ "$(generator_dir service-tenants)" = "$(generator_dir service-workloads)" ]; then
+  pass "the two sets read the entry files of one folder"
+else
+  fail "the two sets read the entry files of one folder: $(generator_dir service-tenants), $(generator_dir service-workloads)"
+fi
+tenant_dir="$(generator_dir service-tenants)"
+PREFIX="$(generator_prefix service-tenants)" expect "service-tenants: the template reads the entry file through the pathParamPrefix of its generator" "$tenants" \
+  '[.spec.template | .. | select(tag == "!!str") | select(test("\\." + strenv(PREFIX) + "\\.path\\."))] | length > 0' 'true'
+# The value files of the tenant chart name the values source by its ref, and the values source is the
+# environment repository that the generator reads.
+expect "service-tenants: each value file names the ref of the values source" "$tenants" \
+  '.spec.template.spec.sources[1].ref as $ref | [.spec.template.spec.sources[0].helm.valueFiles[] | test("^\\$" + $ref + "/")] | all' 'true'
+expect "service-tenants: the values source is the environment repository of the generator" "$tenants" \
+  '(.spec.template.spec.sources[1].repoURL == .spec.generators[0].git.repoURL) and (.spec.template.spec.sources[1].targetRevision == .spec.generators[0].git.revision)' 'true'
+
+# A key that only some entries have is optional. Argo CD renders with missingkey=error, which stops
+# a render that reads a key that the entry does not have, and `helm template` has no such option. So
+# the test reads the rule from the text: the template of a set reads no optional key, and the
+# templatePatch reads an optional key only under `hasKey . "<key>"`. The optional keys are the keys
+# that the entries of the test overlay do not all have.
+optional="$(yq -o=json -I0 '.' "$overlay"/services/*.yaml |
+  jq -rs '. as $docs | (map(keys) | add | unique)[] | select(. as $k | all($docs[]; has($k)) | not)')"
+for set in service-tenants service-workloads; do
+  template_text="$(yq '.spec.template | to_json(0)' "$work/$set.yaml")"
+  patch_text="$(yq '.spec.templatePatch // ""' "$work/$set.yaml")"
+  unguarded=""
+  for key in $optional; do
+    reads="\\.$key([^A-Za-z0-9_]|\$)"
+    if grep -Eq "$reads" <<<"$template_text"; then
+      unguarded="$unguarded template:$key"
+    fi
+    if grep -Eq "$reads" <<<"$patch_text" && ! grep -Fq "hasKey . \"$key\"" <<<"$patch_text"; then
+      unguarded="$unguarded patch:$key"
+    fi
+  done
+  if [ -z "$unguarded" ] && [ -n "$optional" ]; then
+    pass "$set: reads each optional key of the entries only under hasKey in the templatePatch"
+  else
+    fail "$set: reads each optional key of the entries only under hasKey in the templatePatch:$unguarded"
+  fi
 done
 
 # The chart refuses a reserved project only for tenant-<name>. The selector keeps service-workloads
@@ -124,8 +176,6 @@ expect "services-admin: only the namespaced kinds that the chart renders, with t
 
 # The render of the templates, in a chart with one template file for the template of the set and one
 # for its templatePatch.
-prefix="$(yq '.spec.generators[0].git.pathParamPrefix' "$workloads")"
-dir="$(dirname "$(yq '.spec.generators[0].git.files[0].path' "$workloads")")"
 chart="$work/render"
 mkdir -p "$chart/templates" "$work/applications"
 printf 'apiVersion: v2\nname: render\nversion: 0.1.0\n' >"$chart/Chart.yaml"
@@ -147,7 +197,7 @@ generate() {
   } >"$chart/templates/patch.yaml"
   # The params of the Git files generator with goTemplate: the keys of the entry, and the path of
   # the entry file under the pathParamPrefix.
-  PREFIX="$prefix" DIR="$dir" FILE="$(basename "$entry")" yq '.[strenv(PREFIX)] = {"path": {
+  PREFIX="$(generator_prefix "$1")" DIR="$(generator_dir "$1")" FILE="$(basename "$entry")" yq '.[strenv(PREFIX)] = {"path": {
       "path": strenv(DIR), "basename": (strenv(DIR) | split("/") | .[-1]), "filename": strenv(FILE),
       "segments": (strenv(DIR) | split("/"))}}' "$entry" >"$work/params.yaml"
   rm -rf "$work/out"
@@ -194,13 +244,41 @@ for entry in "$overlay"/services/*.yaml; do
   expect "$file: tenant-$name in services-admin, with the platform values and the entry file" "$tenant" \
     '[.metadata.name, .spec.project, .spec.sources[0].helm.valueFiles]' \
     "[\"tenant-$name\", \"services-admin\",
-      [\"\$values/k8s/argocd/services/tenant-values.yaml\", \"\$values/$dir/$file\"]]"
+      [\"\$values/k8s/argocd/services/tenant-values.yaml\", \"\$values/$tenant_dir/$file\"]]"
   expect "$file: $name deploys the source of the entry into its first namespace" "$workload" \
     '[.metadata.name, .metadata.labels["app.kubernetes.io/part-of"], .spec.project, .spec.source.repoURL,
       .spec.source.path, .spec.source.targetRevision, .spec.destination.namespace]' \
     "$(yq '[.name, "service-repos", .name, .repoURL, .path, .targetRevision, .namespaces[0].name] |
       to_json(0)' "$entry")"
+  # The ImageUpdater selects the service Application by its name and its labels, and not the tenant.
+  updater_labels="$(yq -o=json -I0 '.spec.applicationRefs[0].labelSelectors.matchLabels' "$updater")"
+  updater_pattern="$(yq '.spec.applicationRefs[0].namePattern' "$updater")"
+  # shellcheck disable=SC2254
+  case "$name" in
+    $updater_pattern) pass "$file: the name pattern of the ImageUpdater matches $name" ;;
+    *) fail "$file: the name pattern of the ImageUpdater matches $name" ;;
+  esac
+  expect "$file: the labels of $name have the label selector of the ImageUpdater" "$workload" \
+    "(.metadata.labels // {}) as \$l | $updater_labels | to_entries | all_c(\$l[.key] == .value)" 'true'
+  expect "$file: the labels of tenant-$name lack the label selector of the ImageUpdater" "$tenant" \
+    "(.metadata.labels // {}) as \$l | $updater_labels | to_entries | any_c(\$l[.key] != .value)" 'true'
   if [ "$(yq '.images // [] | length' "$entry")" -gt 0 ]; then
+    # The ImageUpdater reads the annotations of the Application that the entry with images gets.
+    expect "$file: the ImageUpdater reads the annotations of $name" "$updater" \
+      '.spec.applicationRefs[0].useAnnotations' 'true'
+    # Image Updater with the write-back method argocd writes the digests into
+    # spec.source.kustomize.images of the Application (the comment of the base names it). Argo CD must
+    # keep that field when it syncs the Application. The method comes from the generated Application.
+    case "$(yq "${annotation}write-back-method\"]" "$workload")" in
+      argocd) written=/spec/source/kustomize/images ;;
+      *) written="" ;;
+    esac
+    if [ -n "$written" ]; then
+      WRITTEN="$written" expect "$file: the set keeps the field that Image Updater writes into $name" "$workloads" \
+        '[.spec.ignoreApplicationDifferences[].jsonPointers[]] | any_c(. == strenv(WRITTEN))' 'true'
+    else
+      fail "$file: the write-back method of $name has no known field that Image Updater writes"
+    fi
     expect "$file: $name has the image list of the entry" "$workload" "${annotation}image-list\"]" \
       "$(yq '[.images[] | .alias + "=" + .image] | join(",") | to_json(0)' "$entry")"
     expect "$file: $name has the write-back method argocd" "$workload" \
@@ -236,7 +314,7 @@ for entry in "$overlay"/services/*.yaml; do
   while IFS= read -r value; do
     case "$value" in
       "\$values/k8s/argocd/services/tenant-values.yaml") values+=(--values "$overlay/tenant-values.yaml") ;;
-      "\$values/$dir/$file") values+=(--values "$entry") ;;
+      "\$values/$tenant_dir/$file") values+=(--values "$entry") ;;
       *) values+=(--values "$work/unknown-value-file") ;;
     esac
   done < <(yq '.spec.sources[0].helm.valueFiles[]' "$tenant")
