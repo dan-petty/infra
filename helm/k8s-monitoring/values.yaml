@@ -52,6 +52,7 @@ clusterMetrics:
         - kube_pod_container_status_last_terminated_exitcode
         - kube_pod_container_status_terminated
         - kube_pod_container_status_waiting
+        - kube_pod_container_state_started
         - kube_deployment_status_replicas_unavailable
   kubeDNS:
     enabled: true
