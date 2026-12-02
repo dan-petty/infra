@@ -100,6 +100,7 @@ entry with one or more images, the `templatePatch` of `service-workloads` writes
 | --- | --- |
 | `argocd-image-updater.argoproj.io/image-list` | `<alias>=<image>` for each image, separated by commas. |
 | `argocd-image-updater.argoproj.io/<alias>.update-strategy` | `digest`: Image Updater follows the digest of the tag that `image` names. |
+| `argocd-image-updater.argoproj.io/<alias>.force-update` | `true`: Image Updater considers the image although the status of the Application holds no image. The AppProject of the tenant chart permits no Pod and no ReplicaSet, so Argo CD leaves them out of the resource tree. |
 | `argocd-image-updater.argoproj.io/write-back-method` | `argocd`: Image Updater writes the digest into `spec.source.kustomize.images` of the Application, and writes nothing into git. |
 
 The ignore of `/spec/source/kustomize/images` keeps only the field of a Kustomize source. Thus a

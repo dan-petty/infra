@@ -134,8 +134,10 @@ spec:
             maxDuration: 3m
   # The annotations of Image Updater, for an entry with one or more images. With useAnnotations,
   # Image Updater reads the update settings only from these annotations: the required image-list
-  # (alias=image, separated by commas), the update strategy digest of each alias, and the write-back
-  # method argocd. The strategy digest follows the tag that the image names.
+  # (alias=image, separated by commas), the update strategy digest of each alias, the force-update
+  # of each alias, and the write-back method argocd. The strategy digest follows the tag that the
+  # image names. The AppProject of the tenant chart permits no Pod and no ReplicaSet, so the status
+  # of the Application holds no image. The force-update makes Image Updater consider the image.
   #
   # The patches of an entry are the Kustomize patches of the Application. They give the service the
   # values of this environment, such as a real host name, which its repository does not hold.
@@ -152,6 +154,7 @@ spec:
         argocd-image-updater.argoproj.io/write-back-method: argocd
         {{- range .images }}
         argocd-image-updater.argoproj.io/{{ .alias }}.update-strategy: digest
+        argocd-image-updater.argoproj.io/{{ .alias }}.force-update: "true"
         {{- end }}
     {{- end }}
     {{- end }}

@@ -209,8 +209,15 @@ for entry in "$overlay"/services/*.yaml; do
       '[.metadata.annotations | to_entries[] | select(.key | test("\\.update-strategy$"))] | from_entries' \
       "$(yq '[.images[] | {"key": "argocd-image-updater.argoproj.io/" + .alias + ".update-strategy",
         "value": "digest"}] | from_entries | to_json(0)' "$entry")"
+    # The AppProject of the tenant chart permits no Pod and no ReplicaSet, so the status of the
+    # Application holds no image. Image Updater considers such an image only with this annotation.
+    # The value is a string: an unquoted true is a boolean.
+    expect "$file: $name has the force-update annotation of each image" "$workload" \
+      '[.metadata.annotations | to_entries[] | select(.key | test("\\.force-update$"))] | from_entries' \
+      "$(yq '[.images[] | {"key": "argocd-image-updater.argoproj.io/" + .alias + ".force-update",
+        "value": "true"}] | from_entries | to_json(0)' "$entry")"
     expect "$file: $name has no other annotation" "$workload" '.metadata.annotations | length' \
-      "$(yq '.images | length + 2' "$entry")"
+      "$(yq '.images | (length * 2) + 2' "$entry")"
   else
     expect "$file: $name has no annotation" "$workload" '.metadata.annotations' 'null'
   fi
@@ -266,6 +273,13 @@ yq '.images = []' "$overlay/services/minimal.yaml" >"$work/no-images.yaml"
 generate service-workloads "$work/no-images.yaml" "$work/no-images-application.yaml"
 expect "an entry with an empty list of images gives no annotation" "$work/no-images-application.yaml" \
   '.metadata.annotations' 'null'
+
+# An entry with one image gets one force-update annotation.
+yq '.images |= .[:1]' "$overlay/services/example.yaml" >"$work/one-image.yaml"
+generate service-workloads "$work/one-image.yaml" "$work/one-image-application.yaml"
+expect "an entry with one image gives one force-update annotation" "$work/one-image-application.yaml" \
+  '[.metadata.annotations | to_entries[] | select(.key | test("\\.force-update$"))] | from_entries' \
+  '{"argocd-image-updater.argoproj.io/web.force-update": "true"}'
 
 yq '.patches = []' "$overlay/services/minimal.yaml" >"$work/no-patches.yaml"
 generate service-workloads "$work/no-patches.yaml" "$work/no-patches-application.yaml"
