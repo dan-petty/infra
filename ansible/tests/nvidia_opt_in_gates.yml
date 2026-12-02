@@ -1,0 +1,114 @@
+---
+# Test of the role nvidia: a host that sets nvidia_driver_branch or nvidia_gpu_power_limit opts in,
+# and a host that sets neither gets the current driver branch and no power limit. The tests read the
+# task files of the source tree and run no task on a host. Ansible refuses to evaluate a `when` that
+# it reads from a file, so the tests compare the gates of the tasks with each other: the pin task
+# and the task that removes the pin have complementary gates and name the same file, and the task
+# that writes the power limit service and the task that starts it have the same gate. The tests
+# render the task file and the templates of the role with the variable of the opt-in set or unset,
+# so they check what the role writes. The import has `when: false`, so no task of the role runs, but
+# the play still gets the defaults of the role.
+- name: Check the opt-in gates of the nvidia role on a host with no opt-in
+  hosts: gpu_nodes
+  gather_facts: false
+  vars:
+    # The task file renders as a template, and a task with a loop reads item.
+    item: ""
+    nvidia_sources: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_sources_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_main_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/nvidia/tasks/main.yml') | from_yaml }}"
+    nvidia_pin_task: "{{ nvidia_sources_raw | select('contains', 'ansible.builtin.template') | first }}"
+    nvidia_pin_dest: "{{ nvidia_pin_task['ansible.builtin.template'].dest }}"
+    nvidia_unpin_task: >-
+      {{ nvidia_sources_raw | select('contains', 'ansible.builtin.file') | map('to_json')
+         | select('search', '"path": "' ~ (nvidia_pin_dest | regex_escape) ~ '"') | map('from_json') | first }}
+    nvidia_legacy_task: >-
+      {{ nvidia_sources_raw | select('contains', 'ansible.builtin.deb822_repository') | map('to_json')
+         | select('search', 'nvidia_legacy_cuda_repo_url') | map('from_json') | first }}
+    nvidia_legacy_rendered: >-
+      {{ nvidia_sources | select('contains', 'ansible.builtin.deb822_repository') | map('to_json')
+         | select('search', 'trusted') | map('from_json') | first }}
+    nvidia_limit_gate: nvidia_gpu_power_limit is defined
+    nvidia_limit_write_task: >-
+      {{ nvidia_main_raw | select('contains', 'ansible.builtin.copy') | map('to_json')
+         | select('search', 'nvidia_gpu_power_limit') | map('from_json') | first }}
+    nvidia_limit_start_task: >-
+      {{ nvidia_main_raw | select('contains', 'ansible.builtin.systemd') | map('to_json')
+         | select('search', 'nvidia_gpu_power_limit') | map('from_json') | first }}
+  tasks:
+    - name: Import the nvidia role with no task
+      ansible.builtin.import_role:
+        name: dan_petty.infra.nvidia
+      when: false
+
+    - name: Check that a host with no driver branch has no legacy repository
+      ansible.builtin.assert:
+        that:
+          - nvidia_legacy_rendered['ansible.builtin.deb822_repository'].state == 'absent'
+        quiet: true
+
+    - name: Check that the gates of the pin and of its removal are complements and name one file
+      ansible.builtin.assert:
+        that:
+          - nvidia_pin_task.when is string
+          - nvidia_unpin_task.when == nvidia_pin_task.when | replace(' is defined', ' is not defined')
+          - nvidia_unpin_task['ansible.builtin.file'].state == 'absent'
+          - nvidia_pin_task.when in nvidia_legacy_task['ansible.builtin.deb822_repository'].state
+        quiet: true
+
+    - name: Check that one gate writes and starts the power limit service
+      ansible.builtin.assert:
+        that:
+          - nvidia_limit_write_task.when == nvidia_limit_gate
+          - nvidia_limit_gate in nvidia_limit_start_task.when
+        quiet: true
+
+- name: Check the opt-in gates of the nvidia role on a host with the opt-in
+  hosts: gpu_nodes
+  gather_facts: false
+  vars:
+    # The task files render as templates, and the render reads item and the kernel fact.
+    item: ""
+    nvidia_driver_branch: "580"
+    nvidia_gpu_power_limit: 250
+    ansible_facts:
+      kernel: 6.12.0-example
+    nvidia_sources: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_main: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/tasks/main.yml') | from_yaml }}"
+    nvidia_sources_raw: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/nvidia/tasks/apt_sources.yml') | from_yaml }}"
+    nvidia_pin_task: "{{ nvidia_sources_raw | select('contains', 'ansible.builtin.template') | first }}"
+    nvidia_pin_src: "{{ nvidia_pin_task['ansible.builtin.template'].src }}"
+    nvidia_pin_text: "{{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/nvidia/templates/' ~ nvidia_pin_src) }}"
+    nvidia_legacy_rendered: >-
+      {{ nvidia_sources | select('contains', 'ansible.builtin.deb822_repository') | map('to_json')
+         | select('search', 'trusted') | map('from_json') | first }}
+    nvidia_limit_unit: >-
+      {{ nvidia_main | select('contains', 'ansible.builtin.copy') | map('to_json')
+         | select('search', 'nvidia-smi -pl') | map('from_json') | first }}
+  tasks:
+    - name: Import the nvidia role with no task
+      ansible.builtin.import_role:
+        name: dan_petty.infra.nvidia
+      when: false
+
+    # The skipped tasks of the import register results with no return code. The render reads them.
+    - name: Give the results that the role registers
+      ansible.builtin.set_fact:
+        nvidia_smi_out:
+          rc: 1
+        nvidia_power_limit_service:
+          changed: false
+
+    - name: Check that a host with a driver branch has the legacy repository and the pin of the branch
+      ansible.builtin.assert:
+        that:
+          - nvidia_legacy_rendered['ansible.builtin.deb822_repository'].state == 'present'
+          - "nvidia_pin_text | regex_findall('Pin: version ' ~ nvidia_driver_branch ~ '[*]') | length > 0"
+          - "nvidia_pin_text | regex_findall('Pin: version ' ~ nvidia_driver_branch ~ '[*]') | length == nvidia_pin_text | regex_findall('Pin: version') | length"
+        quiet: true
+
+    - name: Check that a host with a power limit writes it into the service
+      ansible.builtin.assert:
+        that:
+          - "('nvidia-smi -pl ' ~ nvidia_gpu_power_limit) in nvidia_limit_unit['ansible.builtin.copy'].content"
+        quiet: true
