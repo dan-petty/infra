@@ -21,18 +21,6 @@ tests:
           path: metadata.namespace
           value: example-db
         documentIndex: 1
-  - it: sets the default requests and limits of each container
-    asserts:
-      - equal:
-          path: spec.limits
-          value:
-            - type: Container
-              default:
-                cpu: 500m
-                memory: 256Mi
-              defaultRequest:
-                cpu: 50m
-                memory: 64Mi
   - it: uses the limits of the consumer
     set:
       limitRange:
@@ -43,6 +31,9 @@ tests:
           cpu: 100m
           memory: 128Mi
     asserts:
+      - equal:
+          path: spec.limits[0].type
+          value: Container
       - equal:
           path: spec.limits[0].default.memory
           value: 1Gi

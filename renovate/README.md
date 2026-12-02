@@ -94,6 +94,7 @@ copier manager for each form of the name of infra, in each file. A repository mo
 ## Test
 
 `tests/test-renovate-presets.sh` (the job "Repository checks" of CI) reads `base.json` and
-`k8s.json` with `jq`, and checks that each rule that a requirement of the presets names is present.
-It runs no Renovate: the check "Workflows / Lint" validates `.github/renovate.json`, and no workflow
+`k8s.json` with `jq`, and checks the relations between the rules: the rule that gives the topic of a
+title, and the rules that leave a file to another owner. It compares no setting to its value, and it
+runs no Renovate: the check "Workflows / Lint" validates `.github/renovate.json`, and no workflow
 validates the two presets.

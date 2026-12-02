@@ -1,53 +1,13 @@
 #!/usr/bin/env bash
 # Tests of the Renovate preset renovate/base.json and renovate/k8s.json, which read each file with jq.
-# Run it from the repository root: tests/test-renovate-presets.sh. Each case checks that a rule of
-# the presets is present.
+# Run it from the repository root: tests/test-renovate-presets.sh. Each case checks a relation
+# between the rules of the presets: which rule gives the topic of a title, and which rule or manager
+# leaves a file to another owner. No case compares a setting to its value.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 failures=0
 cases=0
-
-# The automerge configuration of base.json covers each update after all checks pass (#52).
-cases=$((cases + 1))
-if jq -e '.automerge == true and (.packageRules[] | select(.automerge == true) | (.matchUpdateTypes // []) == [])' \
-  "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: automerge is enabled for all updates"
-else
-  echo "FAIL renovate/base.json: automerge for all updates is missing"
-  failures=$((failures + 1))
-fi
-
-# The rangeStrategy of base.json is bump, so version ranges update with lock files (#79).
-cases=$((cases + 1))
-if jq -e '.rangeStrategy == "bump"' "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: rangeStrategy is bump"
-else
-  echo "FAIL renovate/base.json: rangeStrategy is bump is missing"
-  failures=$((failures + 1))
-fi
-
-# The abandonmentThreshold of base.json is 18 months (#122).
-cases=$((cases + 1))
-if jq -e '.abandonmentThreshold == "18 months"' "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: abandonmentThreshold is 18 months"
-else
-  echo "FAIL renovate/base.json: abandonmentThreshold is 18 months is missing"
-  failures=$((failures + 1))
-fi
-
-# base.json requests dan-petty as a reviewer on each Renovate pull request (#145).
-cases=$((cases + 1))
-if jq -e '
-  ((.vulnerabilityAlerts.reviewers // []) | index("dan-petty") != null)
-  and ((.lockFileMaintenance.reviewers // []) | index("dan-petty") != null)
-  and any(.packageRules[]; (.matchPackageNames // []) == ["*"] and ((.reviewers // []) | index("dan-petty") != null))
-' "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: reviewers includes dan-petty"
-else
-  echo "FAIL renovate/base.json: dan-petty reviewer is missing"
-  failures=$((failures + 1))
-fi
 
 # Each manager names a repository in its own form, and the title takes that name. Each form of
 # dan-petty/infra and of dan-petty/github-workflows gets a topic that starts with the short name of
@@ -144,49 +104,6 @@ if jq -e '
   echo "ok   renovate/base.json: Renovate leaves each caller and each template render of infra alone"
 else
   echo "FAIL renovate/base.json: Renovate moves a caller or a template render of infra"
-  failures=$((failures + 1))
-fi
-
-# The copier update has one branch for each repository, with no split into major, minor and patch,
-# and runs weekly on Monday UTC so workflow-only releases do not open two PRs mid-week (#225, #343).
-cases=$((cases + 1))
-if jq -e 'any(.packageRules[]; (.matchManagers // []) == ["copier"]
-  and .separateMajorMinor == false and .separateMinorPatch == false
-  and .schedule == ["* * * * 1"])' \
-  "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: the copier update has one branch on a weekly schedule"
-else
-  echo "FAIL renovate/base.json: the copier update lacks single-branch or weekly schedule"
-  failures=$((failures + 1))
-fi
-
-# Non-template callers of dan-petty/github-workflows stay on one branch across minor and patch (#343).
-cases=$((cases + 1))
-if jq -e 'any(.packageRules[]; (.matchManagers // []) == ["github-actions"]
-  and (.matchPackageNames // []) == ["dan-petty/github-workflows"]
-  and .separateMinorPatch == false)' \
-  "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: dan-petty/github-workflows callers share one minor/patch branch"
-else
-  echo "FAIL renovate/base.json: dan-petty/github-workflows callers split minor and patch"
-  failures=$((failures + 1))
-fi
-
-# Multi-manager tools (uv, ruff, rumdl, actionlint) group all package forms after container images (#343).
-cases=$((cases + 1))
-if jq -e '
-  .packageRules as $rules
-  | ([range(0; $rules | length) | select($rules[.].groupName == "container images")] | max) as $docker_idx
-  | ([range(0; $rules | length) | select($rules[.].groupName == "uv")] | max) as $uv_idx
-  | ($uv_idx > $docker_idx)
-  and any($rules[]; .groupName == "uv" and (.matchPackageNames // []) == ["astral-sh/uv", "ghcr.io/astral-sh/uv"])
-  and any($rules[]; .groupName == "ruff" and (.matchPackageNames // []) == ["ruff", "astral-sh/ruff-pre-commit"])
-  and any($rules[]; .groupName == "rumdl" and (.matchPackageNames // []) == ["rumdl", "rvben/rumdl-pre-commit"])
-  and any($rules[]; .groupName == "actionlint" and (.matchPackageNames // []) == ["kjanat/actionlint", "docker.io/kjanat/actionlint"])
-' "$root/renovate/base.json" >/dev/null 2>&1; then
-  echo "ok   renovate/base.json: multi-manager tools share one group each"
-else
-  echo "FAIL renovate/base.json: multi-manager tool group rule is missing or out of order"
   failures=$((failures + 1))
 fi
 

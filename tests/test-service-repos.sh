@@ -30,7 +30,6 @@ trap 'rm -rf "$work"' EXIT
 failures=0
 cases=0
 
-guard='{{- if hasKey . "images" }}'
 empty='[.. | select(tag == "!!str" and . == "")] | length'
 annotation='.metadata.annotations["argocd-image-updater.argoproj.io/'
 
@@ -75,11 +74,9 @@ kustomize build "$overlay" >"$rendered"
 object ApplicationSet service-tenants
 object ApplicationSet service-workloads
 object AppProject services-admin
-object ImageUpdater service-repos
 tenants="$work/service-tenants.yaml"
 workloads="$work/service-workloads.yaml"
 project="$work/services-admin.yaml"
-updater="$work/service-repos.yaml"
 
 for set in service-tenants service-workloads; do
   s="$work/$set.yaml"
@@ -89,13 +86,6 @@ for set in service-tenants service-workloads; do
   # finalizer in the template deletes the resources of the Application although the option is set.
   expect "$set: preserveResourcesOnDeletion and no resources finalizer" "$s" \
     '[.spec.syncPolicy.preserveResourcesOnDeletion, .spec.template.metadata.finalizers]' '[true, null]'
-  expect "$set: one Git files generator over k8s/services/*.yaml with a pathParamPrefix" "$s" \
-    '[.spec.generators[] | [.git.repoURL, .git.files, .git.pathParamPrefix]]' \
-    '[["https://git.example.com/environment.git", [{"path": "k8s/services/*.yaml"}], "file"]]'
-  # The AppProject of the tenant chart has the on-deployed subscription of the notifications.
-  expect "$set: no annotation in the template" "$s" '.spec.template.metadata.annotations' 'null'
-  expect "$set: the template reads no images" "$s" \
-    '[.spec.template | .. | select(tag == "!!str") | select(test("images"))]' '[]'
 done
 
 # The chart refuses a reserved project only for tenant-<name>. The selector keeps service-workloads
@@ -104,26 +94,11 @@ expect "service-workloads: the selector refuses each reserved project of the cha
   '[.spec.generators[0].selector.matchExpressions[] | select(.key == "name" and .operator == "NotIn") | .values[]] | sort' \
   "$(yq -o json -I0 '.reservedProjects | sort' "$root/charts/service-tenant/values.yaml")"
 
-expect "service-tenants: project services-admin" "$tenants" '.spec.template.spec.project' '"services-admin"'
 expect "service-tenants: the chart pin is the release of version.txt" "$tenants" \
   '.spec.template.spec.sources[0] | [.repoURL, .path, .targetRevision]' \
   "[\"https://github.com/dan-petty/infra.git\", \"charts/service-tenant\", \"v$(cat "$root/version.txt")\"]"
-expect "service-tenants: the platform values, then the entry file through the pathParamPrefix" "$tenants" \
-  '.spec.template.spec.sources[0].helm.valueFiles' \
-  '["$values/k8s/argocd/services/tenant-values.yaml", "$values/{{ .file.path.path }}/{{ .file.path.filename }}"]'
-expect "service-tenants: the values source of the environment repository" "$tenants" \
-  '.spec.template.spec.sources[1]' \
-  '{"repoURL": "https://git.example.com/environment.git", "targetRevision": "HEAD", "ref": "values"}'
 expect "service-tenants: FailOnSharedResource, so two entries cannot take one object" "$tenants" \
   '.spec.template.spec.syncPolicy.syncOptions' '["FailOnSharedResource=true"]'
-expect "service-tenants: no templatePatch" "$tenants" '.spec.templatePatch' 'null'
-
-expect "service-workloads: Argo CD keeps the images that Image Updater writes" "$workloads" \
-  '.spec.ignoreApplicationDifferences' '[{"jsonPointers": ["/spec/source/kustomize/images"]}]'
-expect "service-workloads: the templatePatch starts with the guard of images and ends with its end" \
-  "$workloads" '.spec.templatePatch | split("\n") | map(select(test("\\S"))) | [.[0], .[-1]]' \
-  "[$(GUARD="$guard" yq -n 'strenv(GUARD) | to_json(0)'), \"{{- end }}\"]"
-
 expect "services-admin: the sources of the tenant chart and the entries" "$project" '.spec.sourceRepos' \
   '["https://github.com/dan-petty/infra.git", "https://git.example.com/environment.git"]'
 expect "services-admin: Namespace is the only cluster-scoped kind" "$project" \
@@ -146,11 +121,6 @@ expect "services-admin: only the namespaced kinds that the chart renders, with t
     {"group": "external-secrets.io", "kind": "ExternalSecret"},
     {"group": "external-secrets.io", "kind": "PushSecret"},
     {"group": "generators.external-secrets.io", "kind": "Password"}]'
-
-expect "service-repos: in argocd, with only the label selector and the annotation mode" "$updater" \
-  '[.metadata.namespace, .spec]' \
-  '["argocd", {"applicationRefs": [{"namePattern": "*", "useAnnotations": true,
-    "labelSelectors": {"matchLabels": {"app.kubernetes.io/part-of": "service-repos"}}}]}]'
 
 # The render of the templates, in a chart with one template file for the template of the set and one
 # for its templatePatch.

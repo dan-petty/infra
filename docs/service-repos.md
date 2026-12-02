@@ -336,8 +336,9 @@ spec:
 
 The job `k8s-validate` of CI builds the test overlay `k8s/tests/service-repos` into
 `kubeconform -strict`, with the CRD schemas of the datreeio CRDs-catalog. The Repository checks of the same call run
-`tests/test-service-repos.sh` (README.md, "Checks"). The test checks the fields of the rendered
-overlay. It then renders the templates of the two ApplicationSets with `helm template` for each
+`tests/test-service-repos.sh` (README.md, "Checks"). The test checks the safety fields of the rendered
+overlay: the Go template options, the finalizer, the chart pin and the allow-list of `services-admin`.
+It then renders the templates of the two ApplicationSets with `helm template` for each
 entry in `k8s/tests/service-repos/services/`, checks each Application with kubeconform, and renders
 the chart with the value files of each tenant Application.
 
