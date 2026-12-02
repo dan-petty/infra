@@ -33,6 +33,13 @@ module "vpc" {
     "kubernetes.io/role/internal-elb" = "1"
   }
 
+  # VPC flow logs go to a CloudWatch log group that the module creates, with its IAM role. The
+  # module sets no retention by default, so the explicit retention bounds the cost of the logs.
+  enable_flow_log                                 = true
+  create_flow_log_cloudwatch_log_group            = true
+  create_flow_log_cloudwatch_iam_role             = true
+  flow_log_cloudwatch_log_group_retention_in_days = var.log_retention_in_days
+
   tags = var.tags
 }
 
@@ -75,6 +82,11 @@ module "eks" {
       max_size       = var.node_max_capacity
     }
   }
+
+  # All five control plane log types go to the CloudWatch log group of the EKS module.
+  enabled_log_types                      = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+  create_cloudwatch_log_group            = true
+  cloudwatch_log_group_retention_in_days = var.log_retention_in_days
 
   tags = var.tags
 }
