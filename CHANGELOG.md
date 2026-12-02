@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.31.0](https://github.com/dan-petty/infra/compare/v0.30.5...v0.31.0) (2026-12-02)
+
+
+### Features
+
+* **helm:** keep the container start series of kube-state-metrics ([#355](https://github.com/dan-petty/infra/issues/355)) ([049b513](https://github.com/dan-petty/infra/commit/049b5130d6054eb093c97e19a16f73ee41a25a64))
+* **tf:** add the github-repository module of the repository settings ([#359](https://github.com/dan-petty/infra/issues/359)) ([e6eb3e9](https://github.com/dan-petty/infra/commit/e6eb3e91779e2757f270321dd701d1941a6cc693))
+
+
+### Bug Fixes
+
+* **ansible:** print the reboot state without a request to reboot ([#362](https://github.com/dan-petty/infra/issues/362)) ([1647db0](https://github.com/dan-petty/infra/commit/1647db0386822a6778cddd47e725391e7f978075)), closes [#228](https://github.com/dan-petty/infra/issues/228)
+* **deps:** keep Renovate titles of Docker Hub images in 60 characters ([#364](https://github.com/dan-petty/infra/issues/364)) ([73e9678](https://github.com/dan-petty/infra/commit/73e96783270a63bc983010041cdef1ed9206c692))
+* **k8s:** force-update the images of a service ([#366](https://github.com/dan-petty/infra/issues/366)) ([254c858](https://github.com/dan-petty/infra/commit/254c85815801c0664811fa8c0a51146de3263af3))
+* **security:** enable the VPC flow and control plane logs of aws-eks ([#354](https://github.com/dan-petty/infra/issues/354)) ([29e91e7](https://github.com/dan-petty/infra/commit/29e91e7fc2dcb9556e6898ba05071c78db0b7171))
+
 ## [0.30.5](https://github.com/dan-petty/infra/compare/v0.30.4...v0.30.5) (2026-12-02)
 
 
