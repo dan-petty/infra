@@ -7,7 +7,7 @@ The checks of `ci.yml` that a ruleset can require keep one name, whether their w
 ## Requirements
 
 ### Requirement: One gate check reports the result of every check job
-The job `gate` of `.github/workflows/ci.yml` SHALL report `CI gate`, run with `if: always()` and need `changes` and each job that runs or calls a check. It SHALL fail when a needed job fails or is cancelled, or `private-data` or `workflows` does not succeed. It SHALL pass when each needed job succeeds or is skipped, and these two succeed. `github/repository.yaml` SHALL require `CI gate` and `PR title / Semantic PR title` of GitHub Actions in the ruleset `main`.
+The job `gate` of `.github/workflows/ci.yml` SHALL report `CI gate`, run with `if: always()` and need `changes` and each job that runs or calls a check. It SHALL fail when a needed job fails or is cancelled. It SHALL pass when each needed job succeeds or is skipped. `github/repository.yaml` SHALL require `CI gate` and `PR title / Semantic PR title` of GitHub Actions in the ruleset `main`.
 
 #### Scenario: A change of documents only
 - **WHEN** a pull request changes only `README.md`
@@ -15,14 +15,14 @@ The job `gate` of `.github/workflows/ci.yml` SHALL report `CI gate`, run with `i
 
 #### Scenario: A manual run
 - **WHEN** a person starts `ci.yml` with `workflow_dispatch`
-- **THEN** the live run shows the job `Changes` as skipped, each check job runs, and `CI gate` reports their result
+- **THEN** the live run shows each filter of the job `Changes` as true, each check job runs, and `CI gate` reports their result
 
 #### Scenario: A check job fails
 - **WHEN** a commit of a pull request holds a YAML file that `yamllint --strict` refuses
-- **THEN** the live run shows the check `YAML` and the check `CI gate` as failure
+- **THEN** the live run shows the check `Workflows / Lint` and the check `CI gate` as failure
 
 #### Scenario: A needed job that does not exist
-- **WHEN** `mise exec -- actionlint` reads an entry of `needs` of `gate` that names no job
+- **WHEN** `actionlint` reads an entry of `needs` of `gate` that names no job
 - **THEN** it exits non-zero
 
 ### Requirement: The shared lint checks the workflows and the shell scripts

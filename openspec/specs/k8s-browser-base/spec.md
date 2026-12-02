@@ -17,7 +17,7 @@ The base `k8s/bases/browser/` SHALL omit `metadata.namespace`, SHALL pin its ima
 The tag of each image of Deployment `browser`, `package.json` and `package-lock.json` MUST name one release of Playwright.
 
 #### Scenario: One pin moves alone
-- **WHEN** a person runs `mise exec -- tests/test-browser-base.sh`
+- **WHEN** a person runs `tests/test-browser-base.sh`
 - **THEN** it exits 0 on the base, and it shows that a render with another image tag or another lock fails the check
 
 ### Requirement: The ingress rule is the only access control

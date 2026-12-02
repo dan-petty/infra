@@ -27,7 +27,3 @@ How the shared Renovate preset `renovate/base.json` sets the times and the limit
 #### Scenario: The weekly rule names the images
 - **WHEN** the command `jq -e '[.packageRules[] | select(.schedule == ["* * * * 1"]) | .matchPackageNames[]] | index("ghcr.io/renovatebot/renovate") != null and index("searxng/searxng") != null' renovate/base.json` runs
 - **THEN** it exits 0
-
-#### Scenario: The preset stays valid
-- **WHEN** the command `mise exec -- tests/test-renovate-presets.sh` runs
-- **THEN** it exits 0 and the strict config validator of Renovate accepts `renovate/base.json`
