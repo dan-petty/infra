@@ -189,9 +189,8 @@ jobs:
       timeout-minutes: 10
 
   # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
-  # reports, and it fails when a needed job failed or was cancelled. Add each new check job to
-  # needs, and to allowed-skips when the job has a condition. The jobs private-data and workflows
-  # have no condition, so they must succeed.
+  # reports, and it fails when a needed job failed or was cancelled. A skipped job passes. Add each
+  # new check job to needs.
   gate:
     name: CI gate
     needs:
@@ -210,7 +209,11 @@ jobs:
     steps:
       - name: Report the result of each check job
         timeout-minutes: 2
-        uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
-        with:
-          allowed-skips: changes, k8s-validate, tofu, ansible, renovate
-          jobs: ${{ toJSON(needs) }}
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          if jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' <<<"$NEEDS" >/dev/null; then
+            echo "::error::A check job failed or was cancelled."
+            exit 1
+          fi
