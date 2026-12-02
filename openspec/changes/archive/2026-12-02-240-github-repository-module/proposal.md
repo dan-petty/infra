@@ -16,7 +16,7 @@ ADR 0041 of dan-petty/devops-cli gives the GitHub repository settings to OpenTof
 ## Impact
 - A consumer pins the module at the next release tag that release-please publishes after the merge. That step needs no person.
 - `github/repository.yaml` stays the baseline of `devops repos onboard`. The change does not edit it.
-- The OpenTofu job of CI runs `tofu fmt -check`, tflint, `trivy config` and `tofu validate` on the module and the example. It does not run `tofu test`. A reusable workflow of dan-petty/github-workflows owns the job.
+- The OpenTofu job of CI runs `tofu fmt -check`, tflint, `trivy config` and `tofu validate` on the module and the example. It does not run `tofu test`. A reusable workflow of dan-petty/github-workflows owns that job. The job `repository-checks` of `ci.yml` runs `tests/test-github-repository-module.sh`, which runs `tofu test` in the module.
 - The change fits one pull request.
 
 ## Feasibility

@@ -132,3 +132,55 @@ run "other_validations_fail" {
 
   expect_failures = [var.settings]
 }
+
+run "squash_merge_commit_title_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name                      = "example"
+      squash_merge_commit_title = "MERGE_MESSAGE"
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "squash_merge_commit_message_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name                        = "example"
+      squash_merge_commit_message = "SUMMARY"
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "no_merge_method_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name               = "example"
+      allow_squash_merge = false
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "repeated_required_check_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name            = "example"
+      required_checks = ["CI gate", "CI gate"]
+    }
+  }
+
+  expect_failures = [var.settings]
+}

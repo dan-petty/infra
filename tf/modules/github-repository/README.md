@@ -62,4 +62,6 @@ rulesets.
 ## Test
 
 `tofu test` in this folder runs `github-repository.tftest.hcl` offline with `mock_provider
-"github"`: it needs no token and makes no request. The OpenTofu job of CI does not run it.
+"github"`: it needs no token and makes no GitHub request. `tofu init` downloads the provider from
+the registry. The job `repository-checks` of CI runs `tests/test-github-repository-module.sh`,
+which runs `tofu test` in this folder.

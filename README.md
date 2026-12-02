@@ -143,7 +143,7 @@ gives the inputs, the outputs and the permissions of each workflow.
 | The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/` | `OpenTofu / OpenTofu` |
 | The job `ansible` of `ci.yml` | `ansible.yml`: ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
 | The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
-| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-private-data-scan.sh` and `tests/test-renovate-presets.sh` | `Repository checks / Repository checks` |
+| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-private-data-scan.sh`, `tests/test-renovate-presets.sh` and `tests/test-github-repository-module.sh` | `Repository checks / Repository checks` |
 | `pr-title-caller.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
 | `release-caller.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
 
@@ -182,7 +182,7 @@ local run takes it from a clone of that tag next to infra:
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
-| Repository checks | `tests/test-private-data-scan.sh` and `tests/test-renovate-presets.sh` |
+| Repository checks | `tests/test-private-data-scan.sh`, `tests/test-renovate-presets.sh` and `tests/test-github-repository-module.sh` |
 
 ## Private-data guard
 
