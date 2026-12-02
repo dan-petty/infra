@@ -154,76 +154,15 @@ jobs:
     needs: changes
     if: >-
       !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install OpenTofu, tflint and trivy
-        timeout-minutes: 3
-        run: mise install --locked opentofu tflint trivy
-
-      - name: Check the format
-        timeout-minutes: 2
-        run: mise exec -- tofu fmt -check -recursive -diff tf/
-
-      - name: Run tflint
-        timeout-minutes: 3
-        env:
-          # tflint reads the plugin releases from GitHub with this token.
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          mise exec -- tflint --init --config "$PWD/.tflint.hcl"
-          mise exec -- tflint --recursive --config "$PWD/.tflint.hcl"
-
-      # trivy config scans each example with the registry modules that it calls, and with the
-      # values of its <folder>.tfvars.example, so it can evaluate the expressions that use a
-      # variable. A bare `trivy config tf/` gets no value, so it reports GCP-0061 on the GCP
-      # example. One scan of tf/ with the three files gives each example the values of all three,
-      # so a variable of two files gets one value in both. tf/.trivyignore.yaml holds the written
-      # judgment of each finding
-      # that stays. --skip-dirs keeps the module copies of a local tofu init out of the scan;
-      # trivy downloads and scans the registry modules itself.
-      - name: Scan each example with trivy config
-        timeout-minutes: 5
-        run: |
-          for example in tf/examples/*/; do
-            echo "trivy config $example"
-            tfvars="${example}$(basename "$example").tfvars.example"
-            vars=()
-            if [ -f "$tfvars" ]; then
-              vars=(--tf-vars "$tfvars")
-            fi
-            mise exec -- trivy config --exit-code 1 --severity HIGH,CRITICAL \
-              --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' "${vars[@]}" "$example"
-          done
-
-      - name: Test trivyignore expiry behavior
-        timeout-minutes: 5
-        run: mise exec -- tests/test-trivyignore.sh
-
-      # tofu init downloads the registry modules and the providers of the lock file of each example.
-      - name: Validate each example
-        timeout-minutes: 5
-        run: |
-          for example in tf/examples/*/; do
-            echo "tofu validate $example"
-            mise exec -- tofu -chdir="$example" init -backend=false -input=false
-            mise exec -- tofu -chdir="$example" validate
-          done
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      directory: tf
+      examples: tf/examples/*
+      tflint-config: .tflint.hcl
+      trivy-ignorefile: tf/.trivyignore.yaml
 
   ansible:
     name: Ansible
