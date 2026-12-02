@@ -1,0 +1,12 @@
+---
+# reboot_state.yml — Print the state of the reboot sentinel. kured reboots a node in a window, so
+# the line asks no person to reboot the host.
+- name: Check if system reboot is required
+  ansible.builtin.stat:
+    path: "{{ common_reboot_required_path }}"
+  register: common_reboot_required_stat
+
+- name: Display the reboot state
+  ansible.builtin.debug:
+    msg: "Reboot required: {{ 'yes' if common_reboot_required_stat.stat.exists else 'no' }}"
+  register: common_reboot_advisory

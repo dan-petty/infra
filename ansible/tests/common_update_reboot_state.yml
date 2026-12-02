@@ -1,0 +1,62 @@
+---
+# Test of the role common: the task file reboot_state.yml prints only the state of the reboot
+# sentinel, and it keeps the stat result in common_reboot_required_stat. The play runs on localhost
+# and points common_reboot_required_path at a file in a temporary folder, so it needs no root and
+# changes no file of the system.
+- name: Check the reboot state tasks of the common role
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Make a temporary folder for the sentinel
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: .reboot-state
+      register: common_test_dir
+
+    - name: Run the cases with the sentinel in the temporary folder
+      block:
+        - name: Set the sentinel path
+          ansible.builtin.set_fact:
+            common_reboot_required_path: "{{ common_test_dir.path }}/reboot-required"
+
+        - name: Make the sentinel
+          ansible.builtin.file:
+            path: "{{ common_reboot_required_path }}"
+            state: touch
+            mode: "0644"
+
+        - name: Run the tasks with the sentinel
+          ansible.builtin.include_role:
+            name: dan_petty.infra.common
+            tasks_from: reboot_state
+
+        - name: Check the line and the stat result with the sentinel
+          ansible.builtin.assert:
+            that:
+              - "common_reboot_advisory.msg == 'Reboot required: yes'"
+              - common_reboot_required_stat.stat.exists is true
+              - common_reboot_required_stat.stat.path == common_reboot_required_path
+            quiet: true
+
+        - name: Remove the sentinel
+          ansible.builtin.file:
+            path: "{{ common_reboot_required_path }}"
+            state: absent
+
+        - name: Run the tasks with no sentinel
+          ansible.builtin.include_role:
+            name: dan_petty.infra.common
+            tasks_from: reboot_state
+
+        - name: Check the line and the stat result with no sentinel
+          ansible.builtin.assert:
+            that:
+              - "common_reboot_advisory.msg == 'Reboot required: no'"
+              - common_reboot_required_stat.stat.exists is false
+            quiet: true
+      always:
+        - name: Remove the temporary folder
+          ansible.builtin.file:
+            path: "{{ common_test_dir.path }}"
+            state: absent

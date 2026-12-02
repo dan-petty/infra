@@ -21,18 +21,13 @@
     autoclean: true
   when: common_system_upgrade_clean | default(true)
 
-- name: Check if system reboot is required
-  ansible.builtin.stat:
-    path: /var/run/reboot-required
-  register: common_reboot_required_stat
-
-- name: Display system upgrade and reboot advisory
+- name: Display system upgrade advisory
   ansible.builtin.debug:
     msg:
       - "Host: {{ inventory_hostname }}"
       - >-
         Upgrade Status: {{ 'Packages upgraded'
         if common_apt_upgrade_result.changed else 'System already up to date' }}
-      - >-
-        Reboot Required: {{ 'YES (Reboot recommended to apply kernel/system updates)'
-        if common_reboot_required_stat.stat.exists else 'NO (System running on current kernel)' }}
+
+- name: Print the reboot state
+  ansible.builtin.include_tasks: reboot_state.yml

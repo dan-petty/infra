@@ -60,6 +60,9 @@ common_system_upgrade_type: "dist"
 common_system_upgrade_autoremove: true
 common_system_upgrade_clean: true
 
+# The reboot sentinel that tasks/reboot_state.yml reads. A test sets a temporary path.
+common_reboot_required_path: "/var/run/reboot-required"
+
 # The systemd default target (tasks/default_target.yml). common_default_target has no default: a
 # host that does not set it keeps its default target.
 common_display_manager_stop: false
