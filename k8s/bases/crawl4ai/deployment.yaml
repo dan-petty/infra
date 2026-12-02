@@ -9,6 +9,10 @@ metadata:
   labels:
     app.kubernetes.io/name: crawl4ai
   annotations:
+    # Trivy Operator passes this path to the Trivy flag --skip-files. The image holds an old SBOM
+    # file that names crawl4ai 0.7.8, and Trivy reports findings of that version, not of the 0.9.6
+    # that runs. Trivy removes a leading slash of a skip path, so this form matches the file.
+    trivy-operator.aquasecurity.github.io/skip-files: tmp/project/sbom/sbom.cdx.json
     ignore-check.kube-linter.io/no-rolling-update-strategy: >-
       Recreate: a second pod during a rollout would double the memory of Chromium.
 spec:

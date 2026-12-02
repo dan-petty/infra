@@ -3,13 +3,9 @@
 ### Requirement: The Crawl4AI base skips the stale SBOM file in Trivy scans
 The base `k8s/bases/crawl4ai/` SHALL set the annotation `trivy-operator.aquasecurity.github.io/skip-files` to tmp/project/sbom/sbom.cdx.json on Deployment `crawl4ai` of `k8s/bases/crawl4ai/deployment.yaml`, and SHALL keep the annotation `ignore-check.kube-linter.io/no-rolling-update-strategy`.
 
-#### Scenario: The k8s check accepts the Deployment
-- **WHEN** a person runs `uv run devops ci --check --only k8s` after the change
-- **THEN** the check exits 0, and the render of `k8s/bases/crawl4ai/deployment.yaml` holds the annotation `trivy-operator.aquasecurity.github.io/skip-files` with the value tmp/project/sbom/sbom.cdx.json
-
-#### Scenario: The kube-linter exception stays
-- **WHEN** a person runs `uv run devops ci --check --only k8s` after the change
-- **THEN** the check exits 0 and reports no `no-rolling-update-strategy` finding for Deployment `crawl4ai` of `k8s/bases/crawl4ai/deployment.yaml`
+#### Scenario: The render holds both annotations and passes the checks
+- **WHEN** a person renders `k8s/tests/crawl4ai` with `kustomize build` and runs `kubeconform -strict`, `kube-linter lint` and `trivy config --exit-code 1 --severity HIGH,CRITICAL` on the result
+- **THEN** each check exits 0, and the rendered Deployment `crawl4ai` holds the annotation `trivy-operator.aquasecurity.github.io/skip-files` with the value tmp/project/sbom/sbom.cdx.json and the annotation `ignore-check.kube-linter.io/no-rolling-update-strategy`
 
 #### Scenario: The consumer report drops the stale findings
 - **WHEN** after the sync a person runs `kubectl -n research get vulnerabilityreports.aquasecurity.github.io -o yaml`

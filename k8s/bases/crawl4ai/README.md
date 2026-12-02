@@ -28,3 +28,17 @@ resources:
 | Secret `crawl4ai`, key `CRAWL4AI_API_TOKEN` | Yes | Bearer token. Without it, Crawl4AI binds loopback only. |
 | Client ingress policies | For cross-namespace callers | `crawl4ai-perimeter-ingress` admits same-namespace pods with `crawl4ai-client: "true"` on TCP 11235. Add an Ingress NetworkPolicy for external client namespaces. |
 | Node affinity / resources / image | Optional | Defaults exclude control-plane nodes and allocate 1 Gi request / 4 Gi limit memory (2 CPU limit, 2 Gi ephemeral storage). Patch Deployment `crawl4ai` or override `images:` in the consumer overlay. |
+
+## Trivy scans
+
+The image holds an old SBOM file, `/tmp/project/sbom/sbom.cdx.json`, that names `crawl4ai` 0.7.8. The image runs 0.9.6. Trivy reads the file and reports findings for the old version, and these false findings hide the true findings.
+
+Deployment `crawl4ai` sets the annotation `trivy-operator.aquasecurity.github.io/skip-files` to `tmp/project/sbom/sbom.cdx.json`. [Trivy Operator](https://github.com/aquasecurity/trivy-operator) passes the value to the Trivy flag `--skip-files`, and Trivy removes the leading slash of a skip path. The annotation skips this one file only. Upstream Crawl4AI can remove the cause: do not copy `sbom/` into the image, or make the file again at each build.
+
+After the sync and the next scan, read the report to check the skip:
+
+```sh
+kubectl -n <namespace> get vulnerabilityreports.aquasecurity.github.io -o yaml
+```
+
+The report of Deployment `crawl4ai` lists no finding for `crawl4ai` 0.7.8. It still lists the findings of the installed `PyJWT` 2.10.1.
