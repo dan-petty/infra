@@ -18,6 +18,7 @@ module "gcp_gke" {
   pods_cidr                       = var.pods_cidr
   services_cidr                   = var.services_cidr
   api_server_authorized_ip_ranges = var.api_server_authorized_ip_ranges
+  master_ipv4_cidr_block          = var.master_ipv4_cidr_block
   machine_type                    = var.machine_type
   node_count                      = var.node_count
   min_node_count                  = var.min_node_count

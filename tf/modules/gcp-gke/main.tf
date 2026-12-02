@@ -1,7 +1,8 @@
-# A regional GKE cluster in its own VPC network: a thin wrapper of the maintained modules
-# terraform-google-modules/network/google and terraform-google-modules/kubernetes-engine/google.
-# The wrapper maps the inputs of the devops-cli stub tf/gcp onto the inputs of the two modules
-# (README.md, "Inputs").
+# A regional GKE cluster with private nodes in its own VPC network: a thin wrapper of the
+# maintained modules terraform-google-modules/network/google,
+# terraform-google-modules/cloud-router/google and
+# terraform-google-modules/kubernetes-engine/google (submodule private-cluster). The wrapper maps
+# the inputs of the devops-cli stub tf/gcp onto the inputs of the modules (README.md, "Inputs").
 locals {
   subnet_name         = "${var.cluster_name}-subnet"
   pods_range_name     = "k8s-pod-range"
@@ -37,11 +38,29 @@ module "network" {
   }
 }
 
+# The private nodes have no public address. A Cloud NAT gives them egress to the internet, such as
+# to pull images from a public registry.
+module "cloud_router" {
+  source  = "terraform-google-modules/cloud-router/google"
+  version = "9.1.0"
+
+  project_id = var.project_id
+  name       = "${var.cluster_name}-router"
+  network    = module.network.network_name
+  region     = var.region
+
+  nats = [
+    {
+      name = "${var.cluster_name}-nat"
+    },
+  ]
+}
+
 # The module makes the service account of the nodes with the roles of logging and monitoring, and
 # turns on Workload Identity (identity_namespace) and the GKE metadata server on the nodes, as in
 # the devops-cli stub.
 module "gke" {
-  source  = "terraform-google-modules/kubernetes-engine/google"
+  source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
   version = "47.1.0"
 
   project_id = var.project_id
@@ -53,6 +72,12 @@ module "gke" {
   subnetwork        = module.network.subnets_names[0]
   ip_range_pods     = local.pods_range_name
   ip_range_services = local.services_range_name
+
+  # Private nodes (Trivy GCP-0059). The API endpoint stays public, limited by the authorized
+  # networks below.
+  enable_private_nodes    = true
+  enable_private_endpoint = false
+  master_ipv4_cidr_block  = var.master_ipv4_cidr_block
 
   deletion_protection      = var.deletion_protection
   remove_default_node_pool = true
