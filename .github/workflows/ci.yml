@@ -41,7 +41,6 @@ jobs:
       contents: read
       pull-requests: read
     # The pin of the commit and its tag comment must stay on one line, where Renovate reads them.
-    # yamllint disable-line rule:line-length
     uses: dan-petty/github-workflows/.github/workflows/changes.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
     with:
       filters: |
@@ -145,7 +144,6 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     permissions:
       contents: read
-    # yamllint disable-line rule:line-length
     uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
     with:
       directory: tf
@@ -160,7 +158,6 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     permissions:
       contents: read
-    # yamllint disable-line rule:line-length
     uses: dan-petty/github-workflows/.github/workflows/ansible.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
     with:
       lint-directory: ansible
@@ -171,7 +168,6 @@ jobs:
     name: Workflows
     permissions:
       contents: read
-    # yamllint disable-line rule:line-length
     uses: dan-petty/github-workflows/.github/workflows/lint.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
 
   # The scripts of infra that test its own files, with the tools of the devtools image. The call has
