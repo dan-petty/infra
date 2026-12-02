@@ -71,12 +71,6 @@ jobs:
           - *python
           - ansible/**
           - tests/test-ansible-collection.sh
-        renovate:
-          - *tools
-          - .github/renovate.json
-          - renovate/**
-          - tests/renovate/**
-          - tests/test-renovate-presets.sh
 
   private-data:
     name: Private-data guard
@@ -180,40 +174,19 @@ jobs:
     # yamllint disable-line rule:line-length
     uses: dan-petty/github-workflows/.github/workflows/lint.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
 
-  renovate:
-    name: Renovate presets
-    needs: changes
-    if: >-
-      !cancelled() && fromJSON(needs.changes.outputs.changes).renovate
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
+  # The scripts of infra that test its own files, with the tools of the devtools image. The call has
+  # no condition: each script takes seconds.
+  repository-checks:
+    name: Repository checks
     permissions:
       contents: read
-
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install mise
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
-        with:
-          version: "2026.12.0"
-          install: false
-          cache: false
-
-      - name: Install Node and jq
-        timeout-minutes: 3
-        run: mise install --locked node jq
-
-      # npx installs the Renovate release of the test. The lookup of the pins reads the GitHub API
-      # with the token of the job, which can only read (permissions: contents: read).
-      - name: Validate the presets and extract and look up the pins of the fixture
-        timeout-minutes: 6
-        env:
-          RENOVATE_GITHUB_COM_TOKEN: ${{ github.token }}
-        run: mise exec -- tests/test-renovate-presets.sh
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@0dbca72703cf99f62e6f1bc50d07ec8d7331ed14 # v0.6.0
+    with:
+      check-targets: |
+        tests/test-private-data-scan.sh 3
+        tests/test-renovate-presets.sh 2
+      timeout-minutes: 10
 
   # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
   # reports, and it fails when a needed job failed or was cancelled. Add each new check job to
@@ -228,7 +201,7 @@ jobs:
       - tofu
       - ansible
       - workflows
-      - renovate
+      - repository-checks
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
