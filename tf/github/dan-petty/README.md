@@ -54,16 +54,16 @@ Add an entry for a live repository in this order:
 
 The provider models no `code_quality` rule and no `code_coverage` rule. An update of the ruleset
 `main` drops each such rule that the live ruleset holds
-(integrations/terraform-provider-github#3664). So before the first apply that changes `main`, the
-owner moves these rules to a second ruleset `quality` in GitHub. The module does not manage
-`quality`, and the root imports no ID of it.
+(integrations/terraform-provider-github#3664). So `devops tf converge` first moves these rules to a
+second ruleset `quality`, as "Converge" says. The module does not manage `quality`, and the root
+imports no ID of it.
 
 The plan fails on the output `imports` when an entry holds a `release` and no `release_policy_id`.
 
-## The first plan of the owner
+## The first plan
 
 The entries hold the live values of 2026-12-03. The first plan, with an empty state and the empty
-rule kept, prints:
+rule kept, printed:
 
 ```text
 Plan: 44 to import, 0 to add, 1 to change, 0 to destroy.
@@ -71,86 +71,76 @@ Plan: 44 to import, 0 to add, 1 to change, 0 to destroy.
 
 That is 32 imports for the repository, its vulnerability alerts setting, its workflow permissions
 and its ruleset `main` of each of the eight entries, and 12 imports of the environment `release`,
-its branch policy and its variable of `devtools`, `infra`, `github-workflows` and `devops-cli`. If
-the owner already applied the entry `dotfiles` (#242), the plan prints `40 to import`.
+its branch policy and its variable of `devtools`, `infra`, `github-workflows` and `devops-cli`.
 
-The one change is the ruleset `main` of `danielpetty.com`. The live ruleset holds a rule of required
+The one change was the ruleset `main` of `danielpetty.com`. The live ruleset held a rule of required
 status checks with no check. The provider needs at least one check, so the module cannot write that
-rule, and the plan removes it (dan-petty/infra#382). Before the first apply, the owner chooses one
-way: delete the empty rule in GitHub (the plan then shows 0 to change), accept its removal in the
-first apply (1 to change), or wait for a fix of the provider (1 to change until the fix). The plan
-reads the vulnerability alerts setting of a repository only with a token of the owner. The entry
-`github-workflows` holds `vulnerability_alerts: false`, as the live setting.
+rule, and the plan removed it (dan-petty/infra#382). The first apply of `devops tf converge` on
+2026-12-03 imported 44 resources, changed 0 and left no drift. The empty rule is deleted, so a plan
+of the state now shows no change. The plan reads the vulnerability alerts setting of a repository
+only with a token of the owner. The entry `github-workflows` holds `vulnerability_alerts: false`, as
+the live setting.
 
 The module does not write the ruleset field `require_extra_approval_for_unattributed_changes`. The
 live value differs by repository: true for `devtools`, `infra`, `github-workflows` and
 `devcontainer-features`, and false for `dreamscaper`, `danielpetty.com` and `devops-cli`. The root
 cannot manage this field, and `devops tf drift` does not report it.
 
-## Steps of the owner
+## Converge
 
-Only a person runs these steps. Run each command from the root of a clone of this repository, with
-the variables of "Plan and apply by the owner" set.
+`devops tf converge tf/github/dan-petty` does the whole sequence in one command (ADR 0046 of
+dan-petty/devops-cli). An agent or a person runs it, after the owner merges the pull request that
+changes the root: the merge is the approval. The steps, in order:
 
-1. Move the rules `code_quality` and `code_coverage` out of the live ruleset `main` of each
-   repository, in this order: `devops-cli` (it holds both rules), `devcontainer-features`,
-   `dreamscaper`, `devtools`, `infra`, `github-workflows`, and `dotfiles` if #242 did not move its
-   rule. The provider has no block for either rule
-   (integrations/terraform-provider-github#3664), so an update of `main` would drop them. Open
-   `https://github.com/dan-petty/<repository>/settings/rules`, create a ruleset `quality` for the
-   default branch with the same rules, enforcement `active` and no bypass actor, then remove the two
-   rules from `main`. The entry `danielpetty.com` has neither rule. The module does not manage
-   `quality`.
-2. Decide dan-petty/infra#382 (the empty rule of `danielpetty.com`). The choice sets the counts of
-   step 3:
-   - Delete the empty rule in GitHub: expect `0 to change`.
-   - Keep the rule and accept its removal in the first apply: expect `1 to change`.
-   - Wait for a fix of the provider: the plan keeps `1 to change` until the fix, so do not apply
-     before it.
-3. Plan, and check the counts:
+1. Check the checkout. It is a clone of this repository on `main`, at `origin/main`, with a clean
+   tree. An ignored file other than `.terraform` makes the tree not clean, because OpenTofu reads
+   `terraform.tfvars`.
+2. Move the rules `code_quality` and `code_coverage` out of the live ruleset `main` of each
+   repository to a ruleset `quality`. The ruleset `quality` has the same branch condition,
+   enforcement `active` and no bypass actor, and it exists before `main` loses a rule. The old
+   `main` is saved first, outside the checkout. A repository without these rules is skipped.
+3. Run `tofu init`, and `tofu plan` with a saved plan file.
+4. Check the counts of the plan. The command stops before the apply when the plan adds or destroys
+   a resource, or changes anything but the removal of an empty rule of required status checks from
+   a ruleset `main`. An import is no change, so it passes.
+5. Apply that saved plan.
+6. Check the drift. The command fails when drift remains.
 
-   ```sh
-   plan_file="$(mktemp -t github-dan-petty.XXXXXX)"
-   devops tf plan tf/github/dan-petty --out "$plan_file"
-   ```
+Each step is safe to run twice, so a run that stopped can start again. A stop in steps 3 and 4
+leaves the move of step 2 done, and each rule stays in force. Run it from the root of the clone, with the
+variables of "Plan and apply" set:
 
-   Expect `44 to import, 0 to add, N to change, 0 to destroy`, where N is the count of step 2
-   (`40 to import` after #242). Stop and fix the entry when the plan shows another `to change`,
-   `to add` or `to destroy` count.
-4. Apply the saved plan, and delete it:
+```sh
+git switch main && git pull --ff-only
+devops tf converge tf/github/dan-petty --dry-run   # prints the requests, makes none
+devops tf converge tf/github/dan-petty
+```
 
-   ```sh
-   devops tf apply tf/github/dan-petty --plan-file "$plan_file"
-   rm -f "$plan_file"
-   ```
-
-5. Check the drift. The command exits 0 when no drift remains:
-
-   ```sh
-   devops tf drift tf/github/dan-petty
-   ```
+The command accepts this root only. A change that adds an entry runs through the same command after
+the merge. The first run of 2026-12-03 imported 44 resources, changed 0 and found no drift.
 
 ## The state
 
 The backend is `kubernetes`, with the namespace `tofu-state` and the suffix `github-dan-petty`.
-The state is in the cluster, so only a person who holds a kubeconfig of the cluster can plan or
-apply this root. CI runs `tofu init -backend=false`, so a check needs neither the cluster nor a
+The state is in the cluster, so only a caller that holds a kubeconfig of the cluster can plan or
+converge this root. CI runs `tofu init -backend=false`, so a check needs neither the cluster nor a
 token.
 
 No workflow plans or applies this root. The repository is public, so a fork pull request can start
 a workflow, and a workflow that held a cluster credential or a settings token would be a risk. The
 repository registers no runner scale set for that reason (the rule "Self-Hosted Actions Runners" of
-dan-petty/homelab). The owner runs the plan and the apply from a machine that reaches the cluster.
+dan-petty/homelab). A person or an agent runs `devops tf converge` from a machine that reaches the
+cluster.
 
-## Plan and apply by the owner
+## Plan and apply
 
-Only a person applies (AGENTS.md). The commands below are `devops tf` commands, which run `tofu`
-with no other logic. Run them from the root of a clone of this repository. Set the variables once:
+The commands below are `devops tf` commands, which run `tofu` with no other logic. Run them from the
+root of a clone of this repository. Set the variables once:
 
 ```sh
 export KUBE_CONFIG_PATH="$HOME/.kube/config"   # the kubeconfig that reaches the cluster
 export KUBE_CTX="<the context of the cluster>"
-export GITHUB_TOKEN="<a token of the owner with admin rights on each repository of the file>"
+export GITHUB_TOKEN="<a token with admin rights on each repository of the file>"
 devops tf init tf/github/dan-petty
 ```
 
@@ -161,15 +151,10 @@ it shows what you want:
 devops tf plan tf/github/dan-petty
 ```
 
-To apply, check out `main` after the merge, save the plan, read it, and apply that saved plan:
-
-```sh
-plan_file="$(mktemp -t github-dan-petty.XXXXXX)"
-devops tf plan tf/github/dan-petty --out "$plan_file"
-devops tf apply tf/github/dan-petty --plan-file "$plan_file"
-rm -f "$plan_file"
-devops tf drift tf/github/dan-petty   # exits 0 when no drift remains
-```
+Do not apply from a branch, and do not run `devops tf apply` on this root. The apply stays inside
+`devops tf converge`, which the merge approves (see "Converge"). It runs from `main` at
+`origin/main`, and `devops tf apply` and `devops tf destroy` still refuse an agent. To check the
+drift alone, run `devops tf drift tf/github/dan-petty`. The command exits 0 when no drift remains.
 
 A pull request that changes `repositories.yaml` gets no plan comment, because no workflow runs the
 plan.
@@ -188,6 +173,6 @@ a resource of a secret or a webhook appears under `tf/`. A person or a command s
 file of the entries, a file with known keys and a file with an unknown key, and it reads the IDs of
 the import blocks, with and without a `release`. Each run sets `import_existing` to false, because
 OpenTofu 1.13.11 crashes on an import block under a mock provider. So the import blocks get no
-offline run: `tofu validate` reads them, and the plan of the owner proves them against GitHub. The
+offline run: `tofu validate` reads them, and the plan of a run against GitHub proves them. The
 job `tofu` of `ci.yml` runs `tofu fmt`, tflint, `trivy config` and `tofu validate` on this folder
 (README.md, "Checks").
