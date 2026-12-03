@@ -1,5 +1,5 @@
 # Grafana Kubernetes Monitoring Helm values template (#78).
-# Chart: grafana/k8s-monitoring (4.6.1)
+# Chart: grafana/k8s-monitoring
 # Repo:  https://grafana.github.io/helm-charts
 #
 # Kubernetes Monitoring captures telemetry data from cluster resources and applications.
