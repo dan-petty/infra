@@ -18,7 +18,7 @@ permissions: {}
 jobs:
   pr-title:
     name: PR title
-    uses: dan-petty/github-workflows/.github/workflows/pr-title.yml@24182da92e500bf2ddc7182eb0595e43ed4412c7 # v0.8.9
+    uses: dan-petty/github-workflows/.github/workflows/pr-title.yml@2c3ceca293c83ac8a4692fdbb4a965355696ca7d # v0.8.12
     permissions:
       pull-requests: read # Read the title of the pull request.
     with:
