@@ -1,5 +1,5 @@
 # Gitea Helm Chart Values Template
-# Chart: gitea (12.7.0)
+# Chart: gitea
 # Repo:  oci://docker.gitea.com/charts
 
 gitea:

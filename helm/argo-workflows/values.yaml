@@ -1,5 +1,5 @@
 # Argo Workflows Helm Chart Values Template
-# Chart: argo-workflows (2.0.18)
+# Chart: argo-workflows
 # Repo:  oci://ghcr.io/argoproj/argo-helm
 
 server:

@@ -1,5 +1,5 @@
 # Traefik Helm values template (#16).
-# Chart: traefik (42.3.2)
+# Chart: traefik
 # Repo:  https://traefik.github.io/charts
 #
 # Traefik ingress controller. Configured with ClusterIP service type so external

@@ -1,5 +1,5 @@
 # Loki Helm values template.
-# Chart: loki (21.2.3)
+# Chart: loki
 # Repo:  https://grafana-community.github.io/helm-charts
 #
 # Loki log aggregation service in Monolithic deployment mode.
