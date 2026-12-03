@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/dan-petty/infra/compare/v0.34.0...v0.35.0) (2026-12-03)
+
+
+### Features
+
+* **tf:** import the other public repositories ([#385](https://github.com/dan-petty/infra/issues/385)) ([9abda74](https://github.com/dan-petty/infra/commit/9abda74a01d915a09329a063126269d5396b6744)), closes [#243](https://github.com/dan-petty/infra/issues/243)
+
 ## [0.34.0](https://github.com/dan-petty/infra/compare/v0.33.0...v0.34.0) (2026-12-03)
 
 
