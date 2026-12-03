@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: dan-petty/github-workflows/.github/workflows/changes.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/changes.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       filters: |
         tools: &tools
@@ -57,7 +57,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     secrets:
       PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 
@@ -69,7 +69,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       kustomize-roots: |
         k8s/tests/example
@@ -127,7 +127,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       helm-charts: helm/mattermost-operator/test-chart
       kube-linter-exclude: |
@@ -151,7 +151,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       helm-charts: helm/pyroscope/test-chart
       kube-linter-exclude: |
@@ -167,7 +167,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       directory: tf
       examples: |
@@ -183,7 +183,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       lint-directory: ansible
       collection-directory: ansible
@@ -193,7 +193,7 @@ jobs:
     name: Workflows
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/lint.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/lint.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
 
   # The scripts of infra that test its own files, with the tools of the devtools image. The call has
   # no condition: each script takes seconds.
@@ -202,7 +202,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b403019eb72ffa3345097408d073020043a50231 # v0.8.2
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@cd2c5801cd481d99e17cc482eb059ceb4611d0f7 # v0.8.4
     with:
       check-targets: |
         tests/test-private-data-scan.sh 3
