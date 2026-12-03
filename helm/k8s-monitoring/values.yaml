@@ -38,12 +38,14 @@ clusterMetrics:
         - kube_statefulset_labels
         - kube_horizontalpodautoscaler_labels
         - kube_service_info
+        - kube_service_spec_type
         - kube_ingress_info
         - kube_ingress_path
         - kube_namespace_created
         - kube_namespace_labels
         - kube_networkpolicy_labels
         - kube_endpoint_info
+        - kube_endpoint_address
         - kube_secret_info
         - kube_pod_container_status_running
         - kube_pod_status_qos_class
