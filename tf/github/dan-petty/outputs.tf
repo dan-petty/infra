@@ -16,6 +16,13 @@ output "unknown_keys" {
 }
 
 output "imports" {
-  description = "The IDs of the import blocks for each entry: the repository, and the ruleset main when the entry holds a ruleset_id."
+  description = "The IDs of the import blocks for each entry: the repository, the ruleset main when the entry holds a ruleset_id, and the environment release, its branch policy and its variable when the entry holds a release."
   value       = local.imports
+
+  # A failed precondition stops the plan: an entry with a release needs the ID of its live branch
+  # policy, which the provider needs for the import.
+  precondition {
+    condition     = alltrue([for name, import_ids in local.imports : import_ids.release == null ? true : import_ids.release.policy != null])
+    error_message = "An entry of ${var.repositories_file} holds a release and no release_policy_id. Read the ID with: devops gh api repos/<owner>/<repository>/environments/release/deployment-branch-policies"
+  }
 }

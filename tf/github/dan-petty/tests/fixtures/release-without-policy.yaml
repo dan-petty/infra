@@ -1,0 +1,5 @@
+# A fixture of tests/repositories.tftest.hcl: the entry has a release and no release_policy_id, so
+# the import of its branch policy has no ID.
+example-release:
+  release:
+    client_id: Iv1.0123456789abcdef

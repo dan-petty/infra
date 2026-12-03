@@ -1,7 +1,8 @@
 # The public repositories of the owner account. Each key is the name of a repository, and its value
 # holds the optional fields of the module tf/modules/github-repository (README.md of this folder).
 # An entry holds the live values that differ from the defaults of the module, and the field
-# ruleset_id, the ID of the live ruleset main, for the import blocks of main.tf.
+# ruleset_id, the ID of the live ruleset main, for the import blocks of main.tf. An entry with a
+# release also holds release_policy_id, the ID of the live branch policy of the environment release.
 dotfiles:
   description: Personal dotfiles, development environment configurations, and devcontainer bootstrapping
   visibility: public
@@ -11,3 +12,121 @@ dotfiles:
     - PR title / Semantic PR title
     - Workflows / Lint
   ruleset_id: 28085153
+devcontainer-features:
+  description: >-
+    A collection of Dev Container Features managed by Dev Container spec maintainers. See
+    https://github.com/devcontainers/feature-starter to publish your own
+  homepage_url: https://containers.dev/features
+  visibility: public
+  has_projects: true
+  required_checks:
+    - Analyze (actions)
+    - CodeQL
+    - PR title / Semantic PR title
+    - lint
+    - validate
+    - Feature tests
+  required_checks_any_source:
+    - Analyze (actions)
+    - CodeQL
+    - lint
+    - validate
+  ruleset_id: 27642978
+dreamscaper:
+  description: dreamscaper
+  visibility: public
+  has_projects: true
+  has_wiki: true
+  required_checks:
+    - PR title / Semantic PR title
+  ruleset_allowed_merge_methods:
+    - merge
+    - squash
+    - rebase
+  ruleset_id: 28085013
+devtools:
+  description: >-
+    Debian sid devtools container image: the tools of the devops-cli devcontainer and of the Service
+    Jobs that change git
+  visibility: public
+  has_projects: true
+  required_checks:
+    - Analyze (actions)
+    - Build, test and scan (linux/amd64)
+    - Build, test and scan (linux/arm64)
+    - CodeQL
+    - Find the release
+    - PR title / Semantic PR title
+    - Trivy
+  required_checks_any_source:
+    - Analyze (actions)
+    - CodeQL
+    - Find the release
+    - Trivy
+  release:
+    client_id: Iv23liBqXBzymk0DpbgV
+  release_policy_id: 67779195
+  ruleset_id: 27755504
+infra:
+  description: IaC templates
+  visibility: public
+  has_projects: true
+  has_wiki: true
+  required_checks:
+    - Analyze (actions)
+    - CI gate
+    - CodeQL
+    - PR title / Semantic PR title
+  required_checks_any_source:
+    - Analyze (actions)
+    - CodeQL
+  release:
+    client_id: Iv23liBqXBzymk0DpbgV
+  release_policy_id: 67778853
+  ruleset_id: 27802057
+github-workflows:
+  visibility: public
+  has_projects: true
+  has_wiki: true
+  vulnerability_alerts: false
+  release:
+    client_id: Iv23liBqXBzymk0DpbgV
+  release_policy_id: 68564107
+  ruleset_id: 28268030
+danielpetty.com:
+  description: danielpetty.com resources
+  visibility: public
+  has_projects: true
+  required_checks: []
+  ruleset_allowed_merge_methods:
+    - merge
+    - squash
+    - rebase
+  ruleset_do_not_enforce_on_create: false
+  code_scanning: false
+  ruleset_id: 28210754
+devops-cli:
+  description: >-
+    devops-cli is an enterprise-grade workstation CLI and agentic code analysis platform designed for
+    Site Reliability Engineers and DevOps Practitioners running inside VS Code Dev Containers
+  visibility: public
+  has_projects: true
+  has_discussions: true
+  required_checks:
+    - Static Analysis
+    - Tests & Coverage
+    - Semantic PR title
+  required_checks_any_source:
+    - Static Analysis
+    - Tests & Coverage
+    - Semantic PR title
+  ruleset_ref_include:
+    - refs/heads/main
+  ruleset_review_thread_resolution: true
+  ruleset_do_not_enforce_on_create: false
+  code_scanning_alerts_threshold: errors_and_warnings
+  code_scanning_security_alerts_threshold: medium_or_higher
+  release:
+    client_id: Iv23liBqXBzymk0DpbgV
+  release_policy_id: 64112149
+  ruleset_id: 21466414

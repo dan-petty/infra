@@ -40,14 +40,53 @@ run "imports_follow_the_entries" {
   }
 
   # Each entry imports its repository. An entry with a ruleset_id also imports its ruleset main,
-  # with the ID `<repository>:<ruleset_id>` that the provider reads.
+  # with the ID `<repository>:<ruleset_id>` that the provider reads. These entries have no release.
   assert {
     condition = jsonencode(output.imports) == jsonencode({
-      "example-one" = { repository = "example-one", ruleset = "example-one:123456" }
-      "example-two" = { repository = "example-two", ruleset = null }
+      "example-one" = { repository = "example-one", ruleset = "example-one:123456", release = null }
+      "example-two" = { repository = "example-two", ruleset = null, release = null }
     })
     error_message = "The output imports must hold the repository ID of each entry and the ruleset ID of an entry that names ruleset_id."
   }
+}
+
+run "release_imports_follow_the_entries" {
+  command = plan
+
+  variables {
+    repositories_file = "tests/fixtures/release.yaml"
+  }
+
+  # An entry with a release also imports its environment `<repository>:release`, its branch policy
+  # `<repository>:release:<release_policy_id>` and its variable
+  # `<repository>:release:RELEASE_APP_CLIENT_ID`. An entry with no release imports none of them.
+  assert {
+    condition = jsonencode(output.imports) == jsonencode({
+      "example-plain" = {
+        repository = "example-plain", ruleset = "example-plain:123457"
+        release    = null
+      }
+      "example-release" = {
+        repository = "example-release", ruleset = "example-release:123456"
+        release = {
+          environment = "example-release:release"
+          policy      = "example-release:release:654321"
+          variable    = "example-release:release:RELEASE_APP_CLIENT_ID"
+        }
+      }
+    })
+    error_message = "The output imports must hold the environment, the branch policy and the variable of an entry that has a release, and no release for an entry without one."
+  }
+}
+
+run "release_without_a_policy_id_fails_the_plan" {
+  command = plan
+
+  variables {
+    repositories_file = "tests/fixtures/release-without-policy.yaml"
+  }
+
+  expect_failures = [output.imports]
 }
 
 run "live_ruleset_fields_are_schema_keys" {
