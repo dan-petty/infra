@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/dan-petty/infra/compare/v0.33.0...v0.34.0) (2026-12-03)
+
+
+### Features
+
+* **tf:** write the live rulesets in the repository module ([#383](https://github.com/dan-petty/infra/issues/383)) ([7798b72](https://github.com/dan-petty/infra/commit/7798b72ab344c2624c61e54216b9e8cf00c21e1f)), closes [#381](https://github.com/dan-petty/infra/issues/381)
+
 ## [0.33.0](https://github.com/dan-petty/infra/compare/v0.32.0...v0.33.0) (2026-12-03)
 
 
