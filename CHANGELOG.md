@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/dan-petty/infra/compare/v0.31.1...v0.32.0) (2026-12-03)
+
+
+### Features
+
+* **tf:** add the root tf/github/dan-petty ([#372](https://github.com/dan-petty/infra/issues/372)) ([62ad855](https://github.com/dan-petty/infra/commit/62ad855b8a0128a2b8986d0a6481e83e14233640)), closes [#241](https://github.com/dan-petty/infra/issues/241)
+
 ## [0.31.1](https://github.com/dan-petty/infra/compare/v0.31.0...v0.31.1) (2026-12-02)
 
 
