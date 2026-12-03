@@ -9,7 +9,7 @@ is the configuration of that provider and has no code of its own.
 | `github_repository` | The merge settings, the features, the description, the visibility and secret scanning with push protection. `prevent_destroy` is on, `archive_on_destroy` is off, and `ignore_changes` skips the deprecated field `ignore_vulnerability_alerts_during_read`. |
 | `github_repository_vulnerability_alerts` | The alerts of a vulnerable dependency. |
 | `github_workflow_repository_permissions` | The permissions of the job token, and whether a workflow can approve a pull request. |
-| `github_repository_ruleset` `main` | The rules deletion, non fast-forward, pull request, required status checks and code scanning. The rule of the status checks exists only when `required_checks` has a check. |
+| `github_repository_ruleset` `main` | The rules deletion, non fast-forward, pull request, required status checks and code scanning. The rule of the status checks exists only when `required_checks` has a check. The rule of code scanning exists unless `code_scanning` is false. |
 | `github_repository_environment` `release` | The environment, its branch policy `main` and the variable `RELEASE_APP_CLIENT_ID`. They exist only when `settings.release` is set. |
 
 The ruleset has no `code_quality` rule and no `code_coverage` rule: the provider has no block for
@@ -34,6 +34,44 @@ module "github_repository" {
     release = {
       client_id = "Iv1.0123456789abcdef"
     }
+  }
+}
+```
+
+## Live rulesets
+
+The defaults write the baseline of `github/repository.yaml`. A repository whose live ruleset `main`
+differs from the baseline names the live values, so the first plan after an import shows no change
+(ADR 0041 of dan-petty/devops-cli). Each field below maps to one argument of the provider.
+
+| Field | Default | Provider argument |
+| --- | --- | --- |
+| `required_checks_any_source` | `[]` | A check in this list has no `integration_id` in `required_check`, so any source can report it. Each check must be in `required_checks`. |
+| `ruleset_ref_include` | `["~DEFAULT_BRANCH"]` | `conditions.ref_name.include` |
+| `ruleset_allowed_merge_methods` | the methods of the repository | `pull_request.allowed_merge_methods` |
+| `ruleset_review_thread_resolution` | `false` | `pull_request.required_review_thread_resolution` |
+| `ruleset_do_not_enforce_on_create` | `true` | `required_status_checks.do_not_enforce_on_create` |
+| `code_scanning` | `true` | `false` removes the rule `required_code_scanning` |
+| `code_scanning_alerts_threshold` | `errors` | `required_code_scanning_tool.alerts_threshold` |
+| `code_scanning_security_alerts_threshold` | `high_or_higher` | `required_code_scanning_tool.security_alerts_threshold` |
+| `homepage_url` | none | `github_repository.homepage_url` |
+
+The module cannot write a rule of required status checks with an empty list of checks: the provider
+needs at least one `required_check` (dan-petty/infra#382).
+
+```hcl
+module "github_repository" {
+  source = "git::https://github.com/dan-petty/infra.git//tf/modules/github-repository?ref=vX.Y.Z"
+
+  settings = {
+    name                             = "example-repository"
+    required_checks                  = ["Build", "CodeQL"]
+    required_checks_any_source       = ["CodeQL"]
+    ruleset_ref_include              = ["refs/heads/main"]
+    ruleset_allowed_merge_methods    = ["merge", "squash", "rebase"]
+    ruleset_review_thread_resolution = true
+    code_scanning_alerts_threshold   = "errors_and_warnings"
+    homepage_url                     = "https://example.com/"
   }
 }
 ```

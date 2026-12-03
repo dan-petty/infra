@@ -5,6 +5,8 @@ resource "github_repository" "this" {
   description = var.settings.description
   visibility  = var.settings.visibility
 
+  homepage_url = var.settings.homepage_url
+
   has_issues      = var.settings.has_issues
   has_projects    = var.settings.has_projects
   has_wiki        = var.settings.has_wiki
@@ -57,7 +59,7 @@ resource "github_repository_ruleset" "main" {
 
   conditions {
     ref_name {
-      include = ["~DEFAULT_BRANCH"]
+      include = var.settings.ruleset_ref_include
       exclude = []
     }
   }
@@ -67,23 +69,23 @@ resource "github_repository_ruleset" "main" {
     non_fast_forward = true
 
     pull_request {
-      allowed_merge_methods = compact([
+      allowed_merge_methods = coalesce(var.settings.ruleset_allowed_merge_methods, compact([
         var.settings.allow_squash_merge ? "squash" : "",
         var.settings.allow_merge_commit ? "merge" : "",
         var.settings.allow_rebase_merge ? "rebase" : "",
-      ])
+      ]))
       dismiss_stale_reviews_on_push     = false
       require_code_owner_review         = false
       require_last_push_approval        = false
       required_approving_review_count   = 0
-      required_review_thread_resolution = false
+      required_review_thread_resolution = var.settings.ruleset_review_thread_resolution
     }
 
     dynamic "required_status_checks" {
       for_each = length(var.settings.required_checks) > 0 ? [var.settings.required_checks] : []
 
       content {
-        do_not_enforce_on_create             = true
+        do_not_enforce_on_create             = var.settings.ruleset_do_not_enforce_on_create
         strict_required_status_checks_policy = false
 
         dynamic "required_check" {
@@ -91,17 +93,21 @@ resource "github_repository_ruleset" "main" {
 
           content {
             context        = required_check.value
-            integration_id = var.settings.required_check_integration_id
+            integration_id = contains(var.settings.required_checks_any_source, required_check.value) ? null : var.settings.required_check_integration_id
           }
         }
       }
     }
 
-    required_code_scanning {
-      required_code_scanning_tool {
-        tool                      = "CodeQL"
-        alerts_threshold          = "errors"
-        security_alerts_threshold = "high_or_higher"
+    dynamic "required_code_scanning" {
+      for_each = var.settings.code_scanning ? [1] : []
+
+      content {
+        required_code_scanning_tool {
+          tool                      = "CodeQL"
+          alerts_threshold          = var.settings.code_scanning_alerts_threshold
+          security_alerts_threshold = var.settings.code_scanning_security_alerts_threshold
+        }
       }
     }
   }
