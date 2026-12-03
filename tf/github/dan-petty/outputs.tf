@@ -14,3 +14,8 @@ output "unknown_keys" {
   description = "The keys of each entry that the schema does not name. The output repositories fails the plan when this value holds a key."
   value       = local.unknown_keys
 }
+
+output "imports" {
+  description = "The IDs of the import blocks for each entry: the repository, and the ruleset main when the entry holds a ruleset_id."
+  value       = local.imports
+}

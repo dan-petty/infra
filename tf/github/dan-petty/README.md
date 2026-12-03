@@ -3,7 +3,7 @@
 This root holds the GitHub settings of the public repositories of the owner account, as ADR 0041 of
 dan-petty/devops-cli says. Each entry of `repositories.yaml` calls the module
 `tf/modules/github-repository` by a relative path, so the root and the module change in one pull
-request. The file holds no entry yet.
+request. The file holds the entry `dotfiles`.
 
 ## The file of the entries
 
@@ -16,11 +16,40 @@ example-repository:
   visibility: public
 ```
 
+An entry also names `ruleset_id`, the ID of the live ruleset `main`. It is not a setting of the
+module: the root removes it before the call, and the import blocks read it.
+
 The output `repositories` has a precondition: when an entry holds a key that the module does not
 name, the plan fails and the message names the key. The conversion of an entry to the type of the
 module drops an unknown key without an error, so the precondition reads the raw value of the file.
 The list `allowed_keys` in `main.tf` holds the fields of the module. Add a field to it when the
 module gets one.
+
+## The import blocks
+
+`main.tf` holds `import` blocks with `for_each` over the entries, so the first apply of an entry
+changes no setting on GitHub. Each entry imports its repository, its vulnerability alerts setting
+and its workflow permissions with the ID `<repository>`. An entry with a `ruleset_id` also imports
+its ruleset `main` with the ID `<repository>:<ruleset_id>`. The plan of an import prints `N to
+import, 0 to add, 0 to change, 0 to destroy`. An import block for a resource that the state holds
+does nothing, so the blocks stay in the code, and a plan after a loss of the state imports again.
+
+Add an entry for a live repository in this order:
+
+1. Read the live values with `devops gh api repos/<owner>/<repository>`, and the ID of the ruleset
+   with `devops gh api repos/<owner>/<repository>/rulesets`.
+2. Write only the values that differ from the defaults of the module, and the `ruleset_id`.
+3. Run `devops tf plan tf/github/dan-petty`. A line that says `to change`, `to add` or `to destroy`
+   means that a value of the entry differs from the live value. Fix the entry, not GitHub.
+
+The provider models no `code_quality` rule and no `code_coverage` rule. An update of the ruleset
+`main` drops each such rule that the live ruleset holds
+(integrations/terraform-provider-github#3664). So before the first apply that changes `main`, the
+owner moves these rules to a second ruleset `quality` in GitHub. The module does not manage
+`quality`, and the root imports no ID of it.
+
+An entry with a `release` also needs imports of the environment `release`, its branch policy and
+its variable. Add them with the first entry that has a `release`.
 
 ## The state
 
@@ -76,5 +105,8 @@ a resource of a secret or a webhook appears under `tf/`. A person or a command s
 ## Checks
 
 `tests/test-tf-github-root.sh` runs `tofu test` in this folder with a mock provider. It plans the
-empty file, a file with known keys and a file with an unknown key. The job `tofu` of `ci.yml` runs
+file of the entries, a file with known keys and a file with an unknown key, and it reads the IDs of
+the import blocks. Each run sets `import_existing` to false, because OpenTofu 1.13.11 crashes on an
+import block under a mock provider. So the import blocks get no offline run: `tofu validate` reads
+them, and the plan of the owner proves them against GitHub. The job `tofu` of `ci.yml` runs
 `tofu fmt`, tflint, `trivy config` and `tofu validate` on this folder (README.md, "Checks").

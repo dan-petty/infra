@@ -1,5 +1,7 @@
-# A fixture of tests/repositories.tftest.hcl: two entries that name only keys of the schema.
+# A fixture of tests/repositories.tftest.hcl: two entries that name only keys of the schema. The
+# entry example-one holds the ID of its ruleset main, for the import. The entry example-two holds none.
 example-one:
   description: An example repository.
   visibility: public
+  ruleset_id: 123456
 example-two: {}

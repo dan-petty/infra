@@ -11,7 +11,9 @@ locals {
   entries = yamldecode(file("${path.module}/${var.repositories_file}"))
 
   # The fields of the variable settings of tf/modules/github-repository, except name: the key of the
-  # entry is the name. Add a field here when the module gets one.
+  # entry is the name. Add a field here when the module gets one. The field ruleset_id is not a
+  # setting: it holds the ID of the live ruleset main, for the import blocks below. The call of the
+  # module drops it.
   allowed_keys = [
     "allow_auto_merge",
     "allow_merge_commit",
@@ -29,6 +31,7 @@ locals {
     "release",
     "required_check_integration_id",
     "required_checks",
+    "ruleset_id",
     "secret_scanning",
     "secret_scanning_push_protection",
     "squash_merge_commit_message",
@@ -47,5 +50,50 @@ module "repository" {
   source   = "../../modules/github-repository"
   for_each = local.entries
 
-  settings = merge({ name = each.key }, each.value)
+  settings = merge({ name = each.key }, { for field, value in each.value : field => value if field != "ruleset_id" })
+}
+
+locals {
+  # The IDs that the import blocks read. Each entry imports its repository. An entry with a
+  # ruleset_id also imports its ruleset main, with the ID `<repository>:<ruleset_id>`.
+  imports = {
+    for name, entry in local.entries : name => {
+      repository = name
+      ruleset    = try(entry.ruleset_id, null) == null ? null : "${name}:${entry.ruleset_id}"
+    }
+  }
+}
+
+# The import blocks bring each live repository into the state with no change on GitHub. An import
+# block for a resource that the state holds does nothing, so the blocks stay in the code, and a
+# plan after a loss of the state imports again. An entry with a `release` also needs the imports of
+# its environment, its branch policy and its variable. Add them with the first entry that has one.
+# The variable import_existing is true by default. A test sets it to false, because OpenTofu 1.13.11
+# crashes on an import block under a mock provider (variables.tf).
+import {
+  for_each = var.import_existing ? local.imports : {}
+
+  to = module.repository[each.key].github_repository.this
+  id = each.value.repository
+}
+
+import {
+  for_each = var.import_existing ? local.imports : {}
+
+  to = module.repository[each.key].github_repository_vulnerability_alerts.this
+  id = each.value.repository
+}
+
+import {
+  for_each = var.import_existing ? local.imports : {}
+
+  to = module.repository[each.key].github_workflow_repository_permissions.this
+  id = each.value.repository
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids if import_ids.ruleset != null } : {}
+
+  to = module.repository[each.key].github_repository_ruleset.main
+  id = each.value.ruleset
 }
