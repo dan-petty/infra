@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.33.0](https://github.com/dan-petty/infra/compare/v0.32.0...v0.33.0) (2026-12-03)
+
+
+### Features
+
+* **tf:** import dan-petty/dotfiles into tf/github/dan-petty ([#377](https://github.com/dan-petty/infra/issues/377)) ([619cab6](https://github.com/dan-petty/infra/commit/619cab69fbf8e478a4712e07b395db276ca30c08))
+
+
+### Bug Fixes
+
+* **k8s:** keep the pause of a service Application ([#375](https://github.com/dan-petty/infra/issues/375)) ([f1881a3](https://github.com/dan-petty/infra/commit/f1881a3f78ea03908ceab2051bae8e63e90e62d8))
+* **tf:** stop Renovate from raising required_version ([#376](https://github.com/dan-petty/infra/issues/376)) ([bc53200](https://github.com/dan-petty/infra/commit/bc53200348fd74ea8f309065f1f0a945261f1cbc))
+
 ## [0.32.0](https://github.com/dan-petty/infra/compare/v0.31.1...v0.32.0) (2026-12-03)
 
 
