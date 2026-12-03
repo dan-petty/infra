@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/dan-petty/infra/compare/v0.35.1...v0.36.0) (2026-12-03)
+
+
+### Features
+
+* **helm:** keep the endpoint address series of KSM ([#394](https://github.com/dan-petty/infra/issues/394)) ([7db4c6b](https://github.com/dan-petty/infra/commit/7db4c6bd2cd45345e103d0f03edfb0f51b8f3dbb)), closes [#387](https://github.com/dan-petty/infra/issues/387)
+
 ## [0.35.1](https://github.com/dan-petty/infra/compare/v0.35.0...v0.35.1) (2026-12-03)
 
 
