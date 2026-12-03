@@ -1,5 +1,5 @@
 # CloudNativePG Helm Chart Values Template
-# Chart: cloudnative-pg (0.29.2)
+# Chart: cloudnative-pg
 # Repo:  https://cloudnative-pg.github.io/charts
 
 crds:
