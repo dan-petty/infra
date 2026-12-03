@@ -37,7 +37,7 @@ The role `common` SHALL stop `display-manager.service` only when `common_display
 - **THEN** the stop task skips
 
 #### Scenario: A host where the display manager runs
-- **WHEN** a person runs the role in check mode with `multi-user.target` and `common_display_manager_stop: true` on a host where `display-manager.service` is active
+- **WHEN** an agent runs the role in check mode with `multi-user.target` and `common_display_manager_stop: true` on a host where `display-manager.service` is active
 - **THEN** the live check shows the task "Stop the display manager" as changed
 
 ### Requirement: The argument check refuses a target that is not a choice
