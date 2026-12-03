@@ -40,7 +40,8 @@ Each ApplicationSet has a Git files generator over `k8s/services/*.yaml`, and th
   entry goes: the namespaces of the entry and the AppProject `<name>` in `argocd`.
 - `service-workloads` has `ignoreApplicationDifferences` for `/spec/source/kustomize/images`. Image
   Updater writes the digest of each image into this field, and the ApplicationSet does not write
-  over it.
+  over it. It has the same ignore for `/spec/syncPolicy/automated/enabled`. Thus a pause of a
+  generated Application (`enabled: false`) stays until a person turns automated sync on again.
 
 The AppProject of the chart has the on-deployed subscription of Argo CD Notifications. Thus the
 service Application has no subscription annotation.
