@@ -1,6 +1,6 @@
 ## Purpose
 
-The public repositories of the owner account are the entries of one OpenTofu root, which CI checks without a cluster and the owner plans and applies by hand, so a settings change is a reviewed change of a file.
+The public repositories of the owner account are the entries of one OpenTofu root, which CI checks without a cluster and `devops tf converge` applies from `main` after the owner merges, so a settings change is a reviewed change of a file.
 
 ## Requirements
 

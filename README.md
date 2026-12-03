@@ -27,7 +27,7 @@ The private-data guard of CI refuses each of these values ("Private-data guard")
 | `ansible/` | The Ansible collection `dan_petty.infra`: `galaxy.yml`, `roles/`, `playbooks/` and its `tests/`. |
 | `tf/modules/` | OpenTofu modules. |
 | `tf/examples/` | An example for each OpenTofu module. |
-| `tf/github/` | The OpenTofu roots of the GitHub settings of the owner account, which the owner plans and applies by hand ([README](tf/github/dan-petty/README.md)). |
+| `tf/github/` | The OpenTofu roots of the GitHub settings of the owner account, which `devops tf converge` applies from `main` after the owner merges a change ([README](tf/github/dan-petty/README.md)). |
 | `renovate/` | Renovate presets that other repositories extend. |
 | `docs/` | Documents that apply to more than one template. |
 | `.github/workflows/` | CI (`ci.yml`) and the callers of the reusable workflows of dan-petty/github-workflows: the title check (`pr-title-caller.yml`) and the releases (`release-caller.yml`). |

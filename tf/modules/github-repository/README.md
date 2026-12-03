@@ -13,7 +13,8 @@ is the configuration of that provider and has no code of its own.
 | `github_repository_environment` `release` | The environment, its branch policy `main` and the variable `RELEASE_APP_CLIENT_ID`. They exist only when `settings.release` is set. |
 
 The ruleset has no `code_quality` rule and no `code_coverage` rule: the provider has no block for
-either one (integrations/terraform-provider-github#3664). The module creates no secret and no
+either one (integrations/terraform-provider-github#3664). `devops tf converge` moves these rules to
+a second ruleset `quality` before it applies, and the module does not manage `quality`. The module creates no secret and no
 webhook, because the state would hold the secret value. A person or `devops repos onboard` sets the
 secret `RELEASE_APP_PRIVATE_KEY` of the environment `release`. The module does not replace
 `github/repository.yaml`, which stays the baseline of `devops repos onboard`.
@@ -57,7 +58,8 @@ differs from the baseline names the live values, so the first plan after an impo
 | `homepage_url` | none | `github_repository.homepage_url` |
 
 The module cannot write a rule of required status checks with an empty list of checks: the provider
-needs at least one `required_check` (dan-petty/infra#382).
+needs at least one `required_check` (dan-petty/infra#382). The live empty rule of `danielpetty.com`
+was deleted, so a plan removes no rule.
 
 ```hcl
 module "github_repository" {
