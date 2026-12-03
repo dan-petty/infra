@@ -12,8 +12,9 @@ locals {
 
   # The fields of the variable settings of tf/modules/github-repository, except name: the key of the
   # entry is the name. Add a field here when the module gets one. The field ruleset_id is not a
-  # setting: it holds the ID of the live ruleset main, for the import blocks below. The call of the
-  # module drops it.
+  # setting: it holds the ID of the live ruleset main, for the import blocks below. The field
+  # release_policy_id is not a setting either: it holds the ID of the live branch policy of the
+  # environment release. The call of the module drops both.
   allowed_keys = [
     "allow_auto_merge",
     "allow_merge_commit",
@@ -33,6 +34,7 @@ locals {
     "has_wiki",
     "homepage_url",
     "release",
+    "release_policy_id",
     "required_check_integration_id",
     "required_checks",
     "required_checks_any_source",
@@ -59,24 +61,32 @@ module "repository" {
   source   = "../../modules/github-repository"
   for_each = local.entries
 
-  settings = merge({ name = each.key }, { for field, value in each.value : field => value if field != "ruleset_id" })
+  settings = merge({ name = each.key }, { for field, value in each.value : field => value if !contains(["ruleset_id", "release_policy_id"], field) })
 }
 
 locals {
   # The IDs that the import blocks read. Each entry imports its repository. An entry with a
-  # ruleset_id also imports its ruleset main, with the ID `<repository>:<ruleset_id>`.
+  # ruleset_id also imports its ruleset main, with the ID `<repository>:<ruleset_id>`. An entry with
+  # a release also imports its environment, its branch policy and its variable. The ID of the
+  # branch policy is `<repository>:release:<release_policy_id>`, and a missing release_policy_id
+  # gives a null ID that the precondition of the output imports rejects.
   imports = {
     for name, entry in local.entries : name => {
       repository = name
       ruleset    = try(entry.ruleset_id, null) == null ? null : "${name}:${entry.ruleset_id}"
+      release = try(entry.release, null) == null ? null : {
+        environment = "${name}:release"
+        policy      = try(entry.release_policy_id, null) == null ? null : "${name}:release:${entry.release_policy_id}"
+        variable    = "${name}:release:RELEASE_APP_CLIENT_ID"
+      }
     }
   }
 }
 
 # The import blocks bring each live repository into the state with no change on GitHub. An import
 # block for a resource that the state holds does nothing, so the blocks stay in the code, and a
-# plan after a loss of the state imports again. An entry with a `release` also needs the imports of
-# its environment, its branch policy and its variable. Add them with the first entry that has one.
+# plan after a loss of the state imports again. An entry with a `release` also imports its
+# environment, its branch policy and its variable.
 # The variable import_existing is true by default. A test sets it to false, because OpenTofu 1.13.11
 # crashes on an import block under a mock provider (variables.tf).
 import {
@@ -105,4 +115,25 @@ import {
 
   to = module.repository[each.key].github_repository_ruleset.main
   id = each.value.ruleset
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.release if import_ids.release != null } : {}
+
+  to = module.repository[each.key].github_repository_environment.release[0]
+  id = each.value.environment
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.release if import_ids.release != null } : {}
+
+  to = module.repository[each.key].github_repository_environment_deployment_policy.release_main[0]
+  id = each.value.policy
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.release if import_ids.release != null } : {}
+
+  to = module.repository[each.key].github_actions_environment_variable.release_app_client_id[0]
+  id = each.value.variable
 }
