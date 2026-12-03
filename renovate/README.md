@@ -19,6 +19,11 @@ extends a preset in its `renovate.json`. infra itself extends them with the `loc
 }
 ```
 
+`base.json` turns off the update of `required_version` in each `.tf` file. The terraform manager reads
+the versions of hashicorp/terraform for this field, and the repositories run OpenTofu. A person moves
+the bound with the OpenTofu of the devtools image, and `tests/test-renovate-presets.sh` fails when a
+lower bound in `tf/modules` or `tf/examples` is above the pin of `tf/github/dan-petty`.
+
 `base.json` started from the rules of the devops-cli preset `.github/renovate/base.json` at
 devops-cli commit `4ff4b7c5d`.
 

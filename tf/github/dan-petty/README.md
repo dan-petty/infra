@@ -67,8 +67,9 @@ A pull request that changes `repositories.yaml` gets no plan comment, because no
 plan.
 
 The version of OpenTofu is in two places: `required_version` in `versions.tf`, and the devtools
-image of CI. Change both places in one pull request. Renovate does not update `required_version`
-here, because it reads the versions of Terraform, not of OpenTofu.
+image of CI. Change both places in one pull request. The preset `renovate/base.json` stops Renovate
+from updating `required_version`, because Renovate reads the versions of Terraform, not of OpenTofu.
+The lower bound of each file in `tf/modules` and `tf/examples` stays at or below this pin.
 
 The module creates no secret and no webhook, and `tests/test-tf-github-resources.sh` fails CI when
 a resource of a secret or a webhook appears under `tf/`. A person or a command sets a secret.
