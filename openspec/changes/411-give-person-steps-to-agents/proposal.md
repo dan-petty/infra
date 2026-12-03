@@ -7,13 +7,13 @@
 - Each in-scope statement names an agent, a command, a number or limit, a review and the action when the review fails. The files are `docs/service-repos.md`, `helm/README.md`, `ansible/roles/common/README.md`, `k8s/bases/valkey/README.md`, `renovate/README.md`, `renovate/base.json`, `github/repository.yaml`, the READMEs, `variables.tf`, `versions.tf` and the test comments under `tf/`, and the open changes 169, 175 and 239.
 - `openspec/config.yaml` equals the template of dan-petty/github-workflows, except the first line of context. The agent wrote that line from README.md in 224 characters.
 - The spec `tf-github-root` names the review of the plan before the merge and of the drift check after the run.
-- The specs `service-repos`, `k8s-research-bases`, `k8s-browser-base` and `common-default-target` name an agent as the actor of each live check, and the pause scenario names no actor.
+- The specs `service-repos`, `k8s-research-bases`, `k8s-browser-base`, `prometheus-rule-loader` and `common-default-target` name an agent as the actor of each live check, and the pause scenario names no actor.
 - Stays with a person: the merge of a pull request, a secret value that an agent would see, a new key that needs the login of a person at GitHub, the revoke of the old key, the 14-day limit of an ignore entry and the owner decision after it, and work on hardware.
 
 ## Capabilities
 - `tf-github-root` (modified): the README gives the review. Archive refuses a rename of a scenario, so the titles "The plan of a person ..." and "The README holds the steps of the owner" stay.
 - `service-repos` (modified): the actor of four live checks; the pause names no actor.
-- `k8s-research-bases`, `k8s-browser-base`, `common-default-target` (modified): the actor of a live check.
+- `k8s-research-bases`, `k8s-browser-base`, `prometheus-rule-loader`, `common-default-target` (modified): the actor of a live check.
 
 ## Impact
 - No file under `k8s/`, `charts/` or `ansible/` changes a rendered value or a task. Only comments and documents change, so each CI job that reads them passes with the same result.
