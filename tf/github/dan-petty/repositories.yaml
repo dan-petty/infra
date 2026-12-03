@@ -1,4 +1,13 @@
 # The public repositories of the owner account. Each key is the name of a repository, and its value
 # holds the optional fields of the module tf/modules/github-repository (README.md of this folder).
-# The file holds no entry yet.
-{}
+# An entry holds the live values that differ from the defaults of the module, and the field
+# ruleset_id, the ID of the live ruleset main, for the import blocks of main.tf.
+dotfiles:
+  description: Personal dotfiles, development environment configurations, and devcontainer bootstrapping
+  visibility: public
+  has_projects: true
+  has_wiki: true
+  required_checks:
+    - PR title / Semantic PR title
+    - Workflows / Lint
+  ruleset_id: 28085153
