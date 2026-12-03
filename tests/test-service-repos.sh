@@ -90,6 +90,12 @@ for set in service-tenants service-workloads; do
     '[.spec.syncPolicy.preserveResourcesOnDeletion, .spec.template.metadata.finalizers]' '[true, null]'
 done
 
+# A person pauses a generated Application with spec.syncPolicy.automated.enabled: false. The set
+# writes each field of its template back, unless the field is in the ignore list. Thus the list
+# holds the field of the pause, and the pause stays until a person turns it on again.
+expect "service-workloads: the set keeps the pause of automated sync of each Application" "$workloads" \
+  '[.spec.ignoreApplicationDifferences[].jsonPointers[]] | any_c(. == "/spec/syncPolicy/automated/enabled")' 'true'
+
 # Each set has one Git files generator with one file pattern, and the two sets read the entry files
 # of one folder. The test reads the folder and the pathParamPrefix from each set, as Argo CD does.
 generator_dir() { dirname "$(yq '.spec.generators[0].git.files[0].path' "$work/$1.yaml")"; }

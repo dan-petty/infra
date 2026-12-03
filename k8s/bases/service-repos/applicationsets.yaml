@@ -100,10 +100,13 @@ spec:
   syncPolicy:
     preserveResourcesOnDeletion: true
   # Image Updater writes the digest of each image into spec.source.kustomize.images of the
-  # Application (write-back method argocd). The set does not write that field back.
+  # Application (write-back method argocd). The set does not write that field back. A person pauses
+  # an Application with spec.syncPolicy.automated.enabled: false. The set does not write that field
+  # back either, so the pause stays until a person turns it on again.
   ignoreApplicationDifferences:
     - jsonPointers:
         - /spec/source/kustomize/images
+        - /spec/syncPolicy/automated/enabled
   # The service: the manifests of the entry in its own AppProject, which the tenant chart makes. The
   # destination is the first namespace of the entry. The label selects the Application for the
   # ImageUpdater service-repos. The AppProject of the tenant chart has the on-deployed subscription

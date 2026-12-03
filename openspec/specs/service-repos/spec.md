@@ -26,3 +26,14 @@ A service Application MUST show the new digest of a pushed tag in `spec.source.k
 #### Scenario: Live proof of one image update
 - **WHEN** after the sync a person records the digest in `spec.source.kustomize.images` of an entry with one image, pushes a new image to the tag that the entry names (for example `main`), and runs `kubectl -n argocd logs deploy/argocd-image-updater-controller | grep 'imageUpdater_name=service-repos' | grep images_considered` and `kubectl -n argocd get application <name> -o yaml`
 - **THEN** the log shows `images_considered=1` and the Application holds the new digest, which differs from the recorded one, in `spec.source.kustomize.images`
+
+### Requirement: Pause of automated sync holds
+The ApplicationSet `service-workloads` SHALL list `/spec/syncPolicy/automated/enabled` together with `/spec/source/kustomize/images` in the `jsonPointers` of its `ignoreApplicationDifferences`, so a pause of automated sync of a generated Application stays until a person turns it on again.
+
+#### Scenario: Rendered ignore list holds the pause pointer
+- **WHEN** a person runs `kustomize build k8s/bases/service-repos | yq 'select(.metadata.name == "service-workloads").spec.ignoreApplicationDifferences[].jsonPointers[]'`
+- **THEN** the output lists `/spec/source/kustomize/images` and `/spec/syncPolicy/automated/enabled`, and the command exits 0
+
+#### Scenario: Pause holds on the cluster
+- **WHEN** after the infra release that holds this change, the bump of the `?ref=` of the consumer and the Argo CD sync, a person sets `spec.syncPolicy.automated.enabled: false` on a generated Application of `service-workloads`, waits past the reconcile interval of the ApplicationSet, and runs `kubectl -n argocd get application <name> -o jsonpath='{.spec.syncPolicy.automated.enabled}'`
+- **THEN** the command shows `false`, and the value changes only when a person sets the field back to `true`
