@@ -50,6 +50,19 @@ run "imports_follow_the_entries" {
   }
 }
 
+run "live_ruleset_fields_are_schema_keys" {
+  command = plan
+
+  variables {
+    repositories_file = "tests/fixtures/live-ruleset.yaml"
+  }
+
+  assert {
+    condition     = length(output.unknown_keys) == 0
+    error_message = "The schema must name each field that lets the module write a live ruleset."
+  }
+}
+
 run "unknown_key_fails_the_plan" {
   command = plan
 

@@ -19,6 +19,22 @@ variable "settings" {
       list adds no rule. Each check comes from the integration required_check_integration_id.
     - required_check_integration_id: the ID of the integration that reports each check. 15368 is
       GitHub Actions.
+    - required_checks_any_source: the contexts of required_checks that have no integration_id, so any
+      source can report them. Each context must be in required_checks. The default is an empty list.
+    - ruleset_ref_include: the refs that the ruleset main includes. ~DEFAULT_BRANCH is the default
+      branch.
+    - ruleset_allowed_merge_methods: the merge methods that the pull request rule allows (merge,
+      squash, rebase). With no value, the rule allows the methods that the repository allows.
+    - ruleset_review_thread_resolution: whether the pull request rule requires each review thread to
+      be resolved.
+    - ruleset_do_not_enforce_on_create: whether the status checks rule lets a branch or a repository
+      be created when a check would stop it.
+    - code_scanning: whether the ruleset has the CodeQL rule.
+    - code_scanning_alerts_threshold: none, errors, errors_and_warnings or all.
+    - code_scanning_security_alerts_threshold: none, critical, high_or_higher, medium_or_higher or
+      all.
+    - homepage_url: the URL of the page that describes the project. With no value, the module sets
+      none.
     - release: when set, the module creates the environment release with the branch policy main
       and the variable RELEASE_APP_CLIENT_ID, which holds the client ID of the release App. The
       module creates no secret: a person or a command sets RELEASE_APP_PRIVATE_KEY.
@@ -46,6 +62,17 @@ variable "settings" {
     can_approve_pull_request_reviews = optional(bool, false)
     required_checks                  = optional(list(string), ["CI gate", "PR title / Semantic PR title"])
     required_check_integration_id    = optional(number, 15368)
+    required_checks_any_source       = optional(list(string), [])
+    ruleset_ref_include              = optional(list(string), ["~DEFAULT_BRANCH"])
+    ruleset_allowed_merge_methods    = optional(list(string))
+    ruleset_review_thread_resolution = optional(bool, false)
+    ruleset_do_not_enforce_on_create = optional(bool, true)
+    code_scanning                    = optional(bool, true)
+
+    code_scanning_alerts_threshold          = optional(string, "errors")
+    code_scanning_security_alerts_threshold = optional(string, "high_or_higher")
+
+    homepage_url = optional(string)
     release = optional(object({
       client_id = string
     }))
@@ -79,5 +106,30 @@ variable "settings" {
   validation {
     condition     = length(distinct(var.settings.required_checks)) == length(var.settings.required_checks)
     error_message = "settings.required_checks must not repeat a check."
+  }
+
+  validation {
+    condition     = alltrue([for check in var.settings.required_checks_any_source : contains(var.settings.required_checks, check)])
+    error_message = "settings.required_checks_any_source must name only checks of settings.required_checks."
+  }
+
+  validation {
+    condition     = length(var.settings.ruleset_ref_include) > 0
+    error_message = "settings.ruleset_ref_include must name at least one ref."
+  }
+
+  validation {
+    condition     = var.settings.ruleset_allowed_merge_methods == null ? true : length(var.settings.ruleset_allowed_merge_methods) > 0 && alltrue([for method in var.settings.ruleset_allowed_merge_methods : contains(["merge", "squash", "rebase"], method)])
+    error_message = "settings.ruleset_allowed_merge_methods must name at least one of merge, squash and rebase."
+  }
+
+  validation {
+    condition     = contains(["none", "errors", "errors_and_warnings", "all"], var.settings.code_scanning_alerts_threshold)
+    error_message = "settings.code_scanning_alerts_threshold must be none, errors, errors_and_warnings or all."
+  }
+
+  validation {
+    condition     = contains(["none", "critical", "high_or_higher", "medium_or_higher", "all"], var.settings.code_scanning_security_alerts_threshold)
+    error_message = "settings.code_scanning_security_alerts_threshold must be none, critical, high_or_higher, medium_or_higher or all."
   }
 }
