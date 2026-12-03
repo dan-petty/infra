@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.1](https://github.com/dan-petty/infra/compare/v0.35.0...v0.35.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **spec:** split the long requirement of github-repository-module ([#391](https://github.com/dan-petty/infra/issues/391)) ([44eca21](https://github.com/dan-petty/infra/commit/44eca211633625bfbe0e897949cd434ff91c88c0))
+
 ## [0.35.0](https://github.com/dan-petty/infra/compare/v0.34.0...v0.35.0) (2026-12-03)
 
 
