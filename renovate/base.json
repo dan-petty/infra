@@ -92,6 +92,12 @@
       "groupName": "devcontainer features"
     },
     {
+      "description": "The terraform manager reads the versions of hashicorp/terraform for required_version, but the repositories run OpenTofu. The bound moves by hand with the OpenTofu of the devtools image.",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_version"],
+      "enabled": false
+    },
+    {
       "matchDatasources": ["terraform-provider"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "opentofu providers"

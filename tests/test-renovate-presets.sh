@@ -198,5 +198,39 @@ else
   failures=$((failures + 1))
 fi
 
+# The terraform manager reads the versions of hashicorp/terraform for required_version, but the
+# repositories run OpenTofu (#373). So a rule of base.json turns off the terraform manager for the
+# dependency type required_version, in each file, with no other condition. The root
+# tf/github/dan-petty pins the version of OpenTofu of the CI image, and each lower bound of
+# tf/modules and tf/examples stays at or below that pin, so the bound names an OpenTofu release.
+cases=$((cases + 1))
+if jq -e '
+  any(.packageRules[]; .enabled == false
+    and ((.matchManagers // []) | index("terraform") != null)
+    and ((.matchDepTypes // []) | index("required_version") != null)
+    and (keys - ["description", "enabled", "matchManagers", "matchDepTypes"] == []))
+' "$root/renovate/base.json" >/dev/null 2>&1; then
+  echo "ok   renovate/base.json: Renovate leaves required_version to the version of OpenTofu"
+else
+  echo "FAIL renovate/base.json: Renovate raises required_version with the versions of hashicorp/terraform"
+  failures=$((failures + 1))
+fi
+
+cases=$((cases + 1))
+pin="$(sed -nE 's/^[[:space:]]*required_version = "([0-9.]+)"$/\1/p' "$root/tf/github/dan-petty/versions.tf")"
+above=""
+for file in "$root"/tf/modules/*/versions.tf "$root"/tf/examples/*/versions.tf; do
+  bound="$(sed -nE 's/^[[:space:]]*required_version = ">= ([0-9.]+)"$/\1/p' "$file")"
+  if [[ -z "$bound" || -z "$pin" || "$(printf '%s\n%s\n' "$bound" "$pin" | sort -V | head -n 1)" != "$bound" ]]; then
+    above="$above ${file#"$root"/}"
+  fi
+done
+if [[ -z "$above" ]]; then
+  echo "ok   tf/: each lower bound of required_version is at or below the OpenTofu pin $pin of tf/github/dan-petty"
+else
+  echo "FAIL tf/: the lower bound of required_version is missing or above the OpenTofu pin ${pin:-?} in:$above"
+  failures=$((failures + 1))
+fi
+
 echo "$((cases - failures)) of $cases cases passed"
 [ "$failures" -eq 0 ]
