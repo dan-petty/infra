@@ -2,7 +2,8 @@
 # Tests of the Renovate preset renovate/base.json and renovate/k8s.json, which read each file with jq.
 # Run it from the repository root: tests/test-renovate-presets.sh. Each case checks a relation
 # between the rules of the presets: which rule gives the topic of a title, and which rule or manager
-# leaves a file to another owner. No case compares a setting to its value.
+# leaves a file to another owner, and what a pattern of a custom manager captures from a line. No case
+# compares a setting to its value.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -83,6 +84,32 @@ if jq -e '
   echo "ok   renovate/k8s.json: the group infra leaves the copier update out"
 else
   echo "FAIL renovate/k8s.json: the group infra takes the copier update"
+  failures=$((failures + 1))
+fi
+
+# The custom manager of renovate/k8s.json reads the PostgreSQL image of a CloudNativePG Cluster
+# (spec.imageName). An image that carries a digest (image:tag@sha256:...) must give the digest as
+# currentDigest, so that Renovate reads the pin that the file holds and does not plan a new pin
+# (dan-petty/homelab#838). The case runs the pattern on a line with a digest, on a line without a
+# digest, and on a deeper field that the pattern must leave alone.
+cases=$((cases + 1))
+digest="sha256:$(printf 'a%.0s' {1..64})"
+if jq -e --arg digest "$digest" '
+  [.customManagers[].matchStrings[] | select(contains("imageName"))] as $patterns
+  | ($patterns | length) == 1
+  | . and ($patterns[0] as $pattern
+    | ("\n  imageName: ghcr.io/cloudnative-pg/postgresql:17.5@" + $digest + "\n" | capture($pattern)) as $pinned
+    | ("\n  imageName: ghcr.io/cloudnative-pg/postgresql:17.5\n" | capture($pattern)) as $plain
+    | $pinned.depName == "ghcr.io/cloudnative-pg/postgresql"
+      and $pinned.currentValue == "17.5"
+      and $pinned.currentDigest == $digest
+      and $plain.currentValue == "17.5"
+      and $plain.currentDigest == null
+      and ([("\n    imageName: postgres:17\n" | capture($pattern))] | length) == 0)
+' "$root/renovate/k8s.json" >/dev/null 2>&1; then
+  echo "ok   renovate/k8s.json: the imageName pattern captures the digest of a pinned image"
+else
+  echo "FAIL renovate/k8s.json: the imageName pattern leaves the digest of a pinned image out of currentDigest"
   failures=$((failures + 1))
 fi
 
