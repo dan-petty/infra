@@ -1,0 +1,4 @@
+# The public repositories of the owner account. Each key is the name of a repository, and its value
+# holds the optional fields of the module tf/modules/github-repository (README.md of this folder).
+# The file holds no entry yet.
+{}

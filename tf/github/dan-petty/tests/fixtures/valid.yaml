@@ -1,0 +1,5 @@
+# A fixture of tests/repositories.tftest.hcl: two entries that name only keys of the schema.
+example-one:
+  description: An example repository.
+  visibility: public
+example-two: {}
