@@ -59,8 +59,11 @@ Set it for each host or group in the inventory of the consumer:
 The role writes the link `/etc/systemd/system/default.target`, the same link that
 `systemctl set-default` writes. `systemctl get-default` shows the new target at once, and the
 target takes effect at the next boot. The role does not reboot the host and does not run
-`systemctl isolate`. A person decides when to reboot the host, or runs
-`sudo systemctl isolate multi-user.target`.
+`systemctl isolate`. An agent reboots the host with
+`devops infra node reboot` at the agent access level `full`, 1 host at a time (SECURITY.md of
+dan-petty/devops-cli, "Infra Repos"). A second agent checks the node with `devops infra status`
+after the run and posts one comment. When that check fails, the agent stops and comments the
+evidence.
 
 The role stops a running display manager only when `common_display_manager_stop` is `true` and
 `common_default_target` is `multi-user.target`. The stop ends each local desktop session of the

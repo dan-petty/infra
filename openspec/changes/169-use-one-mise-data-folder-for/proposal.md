@@ -11,7 +11,7 @@
 - Add one sentence to the Pre-commit hooks section of `README.md`, after `README.md:315:After `uv sync --frozen`, run `.venv/bin/pre-commit install` once in each clone. The hooks of`, saying that the gitleaks hook finds each tool in the default mise data folder and needs no variable.
 - Leave `.pre-commit-config.yaml` unchanged: its gitleaks entry runs `mise exec` with no data folder variable, so the hook finds the tools in the default mise data folder once the README sets no variable.
 - The change has no spec delta: it edits one document, `README.md`, and changes no command, option, workflow, manifest or service behavior.
-- Prove the edit with the negative search `! git grep -n MISE_DATA_DIR README.md` and with the manual live check of group 2: in a new shell `mise install --locked`, then `mise ls --missing` prints nothing, and `.venv/bin/pre-commit run gitleaks` passes.
+- Prove the edit with the negative search `! git grep -n MISE_DATA_DIR README.md` and with the live check of group 2, which an agent runs: in a new shell `mise install --locked`, then `mise ls --missing` prints nothing, and `.venv/bin/pre-commit run gitleaks` passes.
 - The change fits one pull request.
 
 ## Capabilities
@@ -47,7 +47,7 @@ None.
 - The body holds no person-written list under `## Acceptance criteria` before the refine block; the `### Acceptance criteria` heading of the refine block holds two `### Requirement` blocks and no list item, so `criteria` stays empty while group 2 delivers the quoted live check.
 - First checks against the real system: in a new shell run `test -z "${MISE_DATA_DIR-}"`, then `! git grep -n MISE_DATA_DIR README.md` from the repository root, then `mise install --locked`, then `mise ls --missing`, which must print nothing, then `.venv/bin/pre-commit run gitleaks`, which must pass.
 - Preconditions of those calls: `mise install --locked` needs a checkout of the repository and a network; `mise ls --missing` needs a checkout of the repository; `.venv/bin/pre-commit run gitleaks` needs a checkout of the repository and the `.venv` that `uv sync --frozen` writes.
-- Runner capability: `mise` appears in neither the image tools nor the excluded tools of the context, so it is `NOT_IN_RUNNER`; the live check is a manual step of group 2 on a workstation with a checkout and a network, and the pod of the job has a read-only root and no network.
+- Runner capability: `mise` appears in neither the image tools nor the excluded tools of the context, so it is `NOT_IN_RUNNER`; an agent runs the live check of group 2 on a host with a checkout and a network, and the pod of the job has a read-only root and no network.
 - Runner capability of the verify of group 1: `git` is in the image tools of the context, and `! git grep -n MISE_DATA_DIR README.md` reads the checkout only, so it runs in the pod with a read-only root and no network.
 - The verify of group 1 exits 0 only when `README.md` holds no hit; today it exits 1 on the hit at line 270, so it fails before the edit and passes after it.
 - The plan relies on no numeric constant of the staged tree, so `constant_claims` is empty; the one pinned version it names is the gitleaks pin of `mise.toml:9:gitleaks = "8.30.1"`.

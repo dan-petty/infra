@@ -1,7 +1,8 @@
 # The root of the public repositories of the owner account (ADR 0041 of dan-petty/devops-cli). It
 # pins OpenTofu and the provider to exact versions, as the root of a consumer does (the module
-# declares a lower bound only). The state is in the namespace tofu-state of the cluster. The owner
-# runs the plan and the apply by hand with the kubeconfig of the owner (README.md of this folder).
+# declares a lower bound only). The state is in the namespace tofu-state of the cluster. An agent
+# plans with `devops tf plan` and applies with `devops tf converge` and a kubeconfig that reaches the
+# cluster (README.md of this folder).
 # CI runs `tofu init -backend=false`, so a check needs no cluster.
 terraform {
   required_version = "1.13.11"

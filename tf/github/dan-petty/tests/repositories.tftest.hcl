@@ -5,7 +5,7 @@ mock_provider "github" {}
 
 # Each run sets import_existing to false: OpenTofu 1.13.11 crashes on an import block under a mock
 # provider. The import blocks get no offline run. The checks `tofu validate` and tflint read them, and
-# the plan of the owner proves them against GitHub (README.md).
+# the plan of `devops tf converge` proves them against GitHub (README.md).
 variables {
   import_existing = false
 }

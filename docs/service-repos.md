@@ -36,12 +36,17 @@ Each ApplicationSet has a Git files generator over `k8s/services/*.yaml`, and th
 - `syncPolicy.preserveResourcesOnDeletion: true`. When an entry goes, Argo CD deletes its two
   Applications and keeps their resources. With this option, Argo CD adds no resources finalizer to
   the Applications, and the templates have none: a finalizer in the template deletes the resources
-  with the Application. To remove the resources of a service, a person deletes them after the
-  entry goes: the namespaces of the entry and the AppProject `<name>` in `argocd`.
+  with the Application. To remove the resources of a service, an agent deletes them after the
+  entry goes: the namespaces of the entry and the AppProject `<name>` in `argocd`. It deletes 1
+  object at a time with `kubectl delete`, after it compares at least 2 options against "Cleanup
+  after a migration" in the Agent Steps of SECURITY.md of dan-petty/devops-cli and writes the choice
+  in the item, and after a backup that a read succeeds from for a namespace that holds a volume or
+  a claim. A second agent checks with `kubectl get` that the object is gone and posts one comment;
+  when that review fails, the agent stops and comments the evidence.
 - `service-workloads` has `ignoreApplicationDifferences` for `/spec/source/kustomize/images`. Image
   Updater writes the digest of each image into this field, and the ApplicationSet does not write
   over it. It has the same ignore for `/spec/syncPolicy/automated/enabled`. Thus a pause of a
-  generated Application (`enabled: false`) stays until a person turns automated sync on again.
+  generated Application (`enabled: false`) stays until the field is set back to `true`.
 
 The AppProject of the chart has the on-deployed subscription of Argo CD Notifications. Thus the
 service Application has no subscription annotation.

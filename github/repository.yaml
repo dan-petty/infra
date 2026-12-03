@@ -72,7 +72,9 @@ rulesets:
       # so a new check job needs no change of the ruleset. The integration 15368 is GitHub Actions.
       # The command also adds each check that passed on the template pull request
       # (devops-cli#6773, decision D3). It keeps a required check of the live ruleset that still
-      # passes, so a person removes an old check from the live ruleset.
+      # passes, so an agent removes an old check from the entry of the repository in
+      # tf/github/dan-petty/repositories.yaml, and a second agent compares the plan of
+      # `devops tf plan` with the entry in one comment.
       - type: required_status_checks
         parameters:
           do_not_enforce_on_create: true
