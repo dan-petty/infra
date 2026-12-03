@@ -37,7 +37,7 @@ variable "settings" {
       none.
     - release: when set, the module creates the environment release with the branch policy main
       and the variable RELEASE_APP_CLIENT_ID, which holds the client ID of the release App. The
-      module creates no secret: a person or a command sets RELEASE_APP_PRIVATE_KEY.
+      module creates no secret: an agent sets RELEASE_APP_PRIVATE_KEY with devops repos onboard.
   EOT
   type = object({
     name                             = string

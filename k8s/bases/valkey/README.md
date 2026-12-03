@@ -132,5 +132,6 @@ official chart [valkey-io/valkey-helm](https://github.com/valkey-io/valkey-helm)
 
 Result: the chart covers the workload, the exporter, persistence and ACL users, and it has more
 (replicas, Sentinel and TLS). It does not fit the consumers now, because a Kustomize root cannot
-render it. The chart fits only after a later change that the owner approves turns on
-`--enable-helm` in Argo CD. Then keep its NetworkPolicy off and add policies of one type.
+render it. The chart fits only after a later change turns on `--enable-helm` in Argo CD. Before
+that change, an agent compares at least 2 options (this chart and the Kustomize base) against the
+Argo CD documentation and writes the choice and the source in the item. Then keep its NetworkPolicy off and add policies of one type.
