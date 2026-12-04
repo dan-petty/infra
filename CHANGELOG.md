@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.1](https://github.com/dan-petty/infra/compare/v0.36.0...v0.36.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **deps:** pin k8s image digests only when tagged ([#422](https://github.com/dan-petty/infra/issues/422)) ([409ba49](https://github.com/dan-petty/infra/commit/409ba494b17ed856488c1451bd79bc9fb0f62fe0))
+
 ## [0.36.0](https://github.com/dan-petty/infra/compare/v0.35.1...v0.36.0) (2026-12-03)
 
 
