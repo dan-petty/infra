@@ -259,5 +259,52 @@ else
   failures=$((failures + 1))
 fi
 
+# A Kustomize base or component under k8s/ can leave its Deployment image untagged and set the
+# tag and digest in images: of kustomization.yaml. Without a tag filter, pinDigests on kubernetes
+# pins :latest digests onto those untagged Deployment lines (#421). So every rule of
+# renovate/k8s.json that enables pinDigests for kubernetes must restrict matchCurrentValue to
+# non-empty tags, and every Deployment whose kustomization.yaml sets images: keeps its image field
+# untagged and unpinned.
+cases=$((cases + 1))
+if jq -e '
+  [.packageRules[]
+    | select(.pinDigests == true and ((.matchManagers // []) | index("kubernetes") != null))] as $rules
+  | ($rules | length) > 0
+    and all($rules[]; (.matchCurrentValue // null) as $m
+      | ($m | if type == "array" then . else [$m] end) as $patterns
+      | ($patterns | length) > 0
+        and any($patterns[]; type == "string" and startswith("/") and (. as $p | "1.25" | test($p[1:-1])))
+        and all($patterns[]; type == "string" and startswith("/") and (. as $p | "" | test($p[1:-1]) | not)))
+' "$root/renovate/k8s.json" >/dev/null 2>&1; then
+  echo "ok   renovate/k8s.json: pinDigests on kubernetes matches tagged images and skips untagged ones"
+else
+  echo "FAIL renovate/k8s.json: pinDigests on kubernetes can match untagged images"
+  failures=$((failures + 1))
+fi
+
+cases=$((cases + 1))
+pinned_deployments=""
+for kust in "$root"/k8s/bases/*/kustomization.yaml "$root"/k8s/components/*/kustomization.yaml; do
+  dir="$(dirname "$kust")"
+  deploy="$dir/deployment.yaml"
+  [[ -f "$deploy" ]] || continue
+  if yq -e '(.images // []) | length > 0' "$kust" >/dev/null 2>&1; then
+    while IFS= read -r image; do
+      [[ -n "$image" ]] || continue
+      name_tail="${image##*/}"
+      if [[ "$image" == *@* || "$name_tail" == *:* ]]; then
+        pinned_deployments="$pinned_deployments ${deploy#"$root"/}"
+        break
+      fi
+    done < <(yq -r '((.spec.template.spec.initContainers // [])[], (.spec.template.spec.containers // [])[]) | .image // ""' "$deploy")
+  fi
+done
+if [[ -z "$pinned_deployments" ]]; then
+  echo "ok   k8s/: each Deployment whose kustomization.yaml sets images: keeps image untagged and unpinned"
+else
+  echo "FAIL k8s/: a Deployment whose kustomization.yaml sets images: carries a tag or digest in:$pinned_deployments"
+  failures=$((failures + 1))
+fi
+
 echo "$((cases - failures)) of $cases cases passed"
 [ "$failures" -eq 0 ]
