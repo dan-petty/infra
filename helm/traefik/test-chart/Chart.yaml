@@ -3,5 +3,5 @@ name: test-chart
 version: 0.1.0
 dependencies:
   - name: traefik
-    version: 43.0.0
+    version: 43.0.1
     repository: https://traefik.github.io/charts
