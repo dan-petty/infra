@@ -106,7 +106,7 @@ root: the merge is the approval. The steps, in order:
 5. Apply that saved plan.
 6. Check the drift. The command fails when drift remains.
 
-Each step is safe to run twice, so a run that stopped can start again, at most 2 times. A stop in
+Each step is safe to run twice, so a run that stopped can start again once (1 retry, then stop). A stop in
 steps 3 and 4 leaves the move of step 2 done, and each rule stays in force. Run it from the root of
 the clone, with the variables of "Plan and apply" set:
 

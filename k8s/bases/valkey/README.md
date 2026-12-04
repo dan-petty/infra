@@ -132,6 +132,20 @@ official chart [valkey-io/valkey-helm](https://github.com/valkey-io/valkey-helm)
 
 Result: the chart covers the workload, the exporter, persistence and ACL users, and it has more
 (replicas, Sentinel and TLS). It does not fit the consumers now, because a Kustomize root cannot
-render it. The chart fits only after a later change turns on `--enable-helm` in Argo CD. Before
-that change, an agent compares at least 2 options (this chart and the Kustomize base) against the
-Argo CD documentation and writes the choice and the source in the item. Then keep its NetworkPolicy off and add policies of one type.
+render it. The chart fits only after a later change turns on `--enable-helm` in Argo CD. That
+change is a cluster-wide setting, so an agent does it in this order:
+
+1. Compare at least 2 options (this chart and the Kustomize base) against the Argo CD
+   documentation. Write the choice and the source in the item.
+2. If the choice is the chart, set `configs.cm."kustomize.buildOptions"` to `--enable-helm` in
+   `helm/argo-cd/values.yaml`, and open the pull request. A person merges it, because infra is
+   outside homelab.
+3. After the merge, run `devops k8s deploy-stack --stack infra --dry-run`, read the output, then run
+   `devops k8s deploy-stack --stack infra`. If the run fails, retry it once, then stop and comment
+   the evidence on the item.
+4. A second agent in a separate session runs
+   `kubectl get configmap argocd-cm -n argocd -o jsonpath='{.data.kustomize\.buildOptions}'`. It
+   posts one comment: `--enable-helm` is present, and every Application of the cluster is still
+   Healthy in `devops argo cd applications list`.
+
+Then keep its NetworkPolicy off and add policies of one type.
