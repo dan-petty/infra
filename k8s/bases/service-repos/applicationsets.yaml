@@ -100,9 +100,9 @@ spec:
   syncPolicy:
     preserveResourcesOnDeletion: true
   # Image Updater writes the digest of each image into spec.source.kustomize.images of the
-  # Application (write-back method argocd). The set does not write that field back. A person pauses
-  # an Application with spec.syncPolicy.automated.enabled: false. The set does not write that field
-  # back either, so the pause stays until a person turns it on again.
+  # Application (write-back method argocd). The set does not write that field back. A pause of
+  # an Application is spec.syncPolicy.automated.enabled: false. The set does not write that field
+  # back either, so the pause stays until the field is set back to true.
   ignoreApplicationDifferences:
     - jsonPointers:
         - /spec/source/kustomize/images

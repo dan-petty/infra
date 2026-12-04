@@ -7,7 +7,7 @@ extends a preset in its `renovate.json`. infra itself extends them with the `loc
 | Preset | Content | Extend it with |
 | --- | --- | --- |
 | `base.json` | The groups, the labels, the reviewers, the commit messages, the vulnerability alerts and the automerge of each update after all checks pass. It keeps the Renovate defaults of `schedule`, `prHourlyLimit`, `prConcurrentLimit`, `rebaseWhen` and `updateNotScheduled` ("Schedule and limits"), so Renovate rebases an open pull request that is behind `main`, also outside the schedule, and the checks run again. An open pull request thus merges on any day, and only when it is not behind `main`. The copier update of the repository template of dan-petty/github-workflows has one branch, with the newest release, and owns the pins of the callers that the template renders ("Copier update"). Renovate leaves each caller of a workflow of infra and each copier render of infra alone ("Move to dan-petty/github-workflows"). | `github>dan-petty/infra//renovate/base` |
-| `k8s.json` | The managers of the Kubernetes manifests under `k8s/`: the kubernetes manager on each manifest, the argocd manager on each Application under `k8s/argocd/`, the helm-values manager on each values file and a custom manager for the `spec.imageName` image of a CloudNativePG Cluster. An Argo CD git source that tracks `main` gets no update. A package rule gives the Ansible collection of infra the lookup name `dan-petty/infra`. All pins of infra move in one pull request. | `github>dan-petty/infra//renovate/k8s` |
+| `k8s.json` | The managers of the Kubernetes manifests under `k8s/`: the kubernetes manager on each manifest, the argocd manager on each Application under `k8s/argocd/`, the helm-values manager on each values file and a custom manager for the `spec.imageName` image of a CloudNativePG Cluster. That manager reads the digest of an image that carries one, so Renovate sees the pin that the file holds. The kubernetes, helm-values and argocd managers write the digest of an image next to its tag (`pinDigests`). An Argo CD git source that tracks `main` gets no update. A package rule gives the Ansible collection of infra the lookup name `dan-petty/infra`. All pins of infra move in one pull request. | `github>dan-petty/infra//renovate/k8s` |
 
 ```json
 {
@@ -20,8 +20,8 @@ extends a preset in its `renovate.json`. infra itself extends them with the `loc
 ```
 
 `base.json` turns off the update of `required_version` in each `.tf` file. The terraform manager reads
-the versions of hashicorp/terraform for this field, and the repositories run OpenTofu. A person moves
-the bound with the OpenTofu of the devtools image, and `tests/test-renovate-presets.sh` fails when a
+the versions of hashicorp/terraform for this field, and the repositories run OpenTofu. An agent moves
+the bound in the pull request that moves the OpenTofu of the devtools image, and `tests/test-renovate-presets.sh` fails when a
 lower bound in `tf/modules` or `tf/examples` is above the pin of `tf/github/dan-petty`.
 
 `base.json` started from the rules of the devops-cli preset `.github/renovate/base.json` at

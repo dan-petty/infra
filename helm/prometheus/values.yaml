@@ -1,5 +1,5 @@
 # Prometheus Server Helm values template (#78).
-# Chart: prometheus-community/prometheus (29.47.2)
+# Chart: prometheus-community/prometheus
 # Repo:  https://prometheus-community.github.io/helm-charts
 #
 # Prometheus monitors Kubernetes cluster resources and applications.

@@ -1,5 +1,5 @@
 # Barman Cloud Plugin Helm Chart Values Template
-# Chart: plugin-barman-cloud (0.9.0)
+# Chart: plugin-barman-cloud
 # Repo:  https://cloudnative-pg.github.io/charts
 
 commonAnnotations:

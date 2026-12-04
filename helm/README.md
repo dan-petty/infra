@@ -98,8 +98,10 @@ kube-linter has no ignore file. The shared workflow `k8s-validate.yml` runs it w
 each name to `kube-linter --exclude`. The job `k8s-validate` of CI turns off no check. The test
 charts of the two upstream charts below run in their own jobs, so a turned-off check covers only
 that chart. The reason of each exclusion is in a comment of `ci.yml` next to the exclusion. An
-exclusion has no expiry date: a person removes it when the upstream chart gets the fields, and the
-strict call then checks the chart again.
+exclusion has no expiry date. On each bump of an upstream chart, an agent runs the strict call
+without the exclusion of that chart. When it exits 0, the agent removes the exclusion in the same
+pull request, and a second agent checks the pull request in one comment. When that review fails, the
+agent retries once, then stops and comments the evidence.
 
 | Job | Excluded check | Reason |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 # cert-manager Helm values template (#16).
-# Chart: jetstack/cert-manager (v1.21.3)
+# Chart: jetstack/cert-manager
 # Repo:  https://charts.jetstack.io
 #
 # cert-manager issues TLS certificates. The chart's pods meet Pod Security restricted:

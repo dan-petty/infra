@@ -50,7 +50,7 @@ spec:
       initContainers:
         - name: install
           # The tag and the digest are in images: of kustomization.yaml.
-          image: mcr.microsoft.com/playwright
+          image: mcr.microsoft.com/playwright@sha256:02810c978d5396bf382ab6015c25ad6bed9e39f4a41c5b9c829e9fea439274e2
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -88,7 +88,7 @@ spec:
               ephemeral-storage: 512Mi
       containers:
         - name: browser
-          image: mcr.microsoft.com/playwright
+          image: mcr.microsoft.com/playwright@sha256:02810c978d5396bf382ab6015c25ad6bed9e39f4a41c5b9c829e9fea439274e2
           imagePullPolicy: IfNotPresent
           # The server has no login: the ingress rule of networkpolicy.yaml controls who gets a
           # browser. A path of --path is no secret, because the server gives it at GET /json.

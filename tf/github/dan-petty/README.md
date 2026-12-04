@@ -89,8 +89,8 @@ cannot manage this field, and `devops tf drift` does not report it.
 ## Converge
 
 `devops tf converge tf/github/dan-petty` does the whole sequence in one command (ADR 0046 of
-dan-petty/devops-cli). An agent or a person runs it, after the owner merges the pull request that
-changes the root: the merge is the approval. The steps, in order:
+dan-petty/devops-cli). An agent runs it, after the owner merges the pull request that changes the
+root: the merge is the approval. The steps, in order:
 
 1. Check the checkout. It is a clone of this repository on `main`, at `origin/main`, with a clean
    tree. An ignored file other than `.terraform` makes the tree not clean, because OpenTofu reads
@@ -106,9 +106,9 @@ changes the root: the merge is the approval. The steps, in order:
 5. Apply that saved plan.
 6. Check the drift. The command fails when drift remains.
 
-Each step is safe to run twice, so a run that stopped can start again. A stop in steps 3 and 4
-leaves the move of step 2 done, and each rule stays in force. Run it from the root of the clone, with the
-variables of "Plan and apply" set:
+Each step is safe to run twice, so a run that stopped can start again once (1 retry, then stop). A stop in
+steps 3 and 4 leaves the move of step 2 done, and each rule stays in force. Run it from the root of
+the clone, with the variables of "Plan and apply" set:
 
 ```sh
 git switch main && git pull --ff-only
@@ -117,7 +117,11 @@ devops tf converge tf/github/dan-petty
 ```
 
 The command accepts this root only. A change that adds an entry runs through the same command after
-the merge. The first run of 2026-12-03 imported 44 resources, changed 0 and found no drift.
+the merge. The agent writes the result of `--dry-run` in the issue before the run. After the run, a
+second agent runs `devops tf drift tf/github/dan-petty` and checks that it exits 0. It posts one
+comment that compares the result with the acceptance criteria. When a step or that review fails, the
+agent stops and comments the evidence. A change that the command refuses stays unapplied: the agent
+does not run `devops tf apply`. The first run of 2026-12-03 imported 44 resources, changed 0 and found no drift.
 
 ## The state
 
@@ -129,7 +133,7 @@ token.
 No workflow plans or applies this root. The repository is public, so a fork pull request can start
 a workflow, and a workflow that held a cluster credential or a settings token would be a risk. The
 repository registers no runner scale set for that reason (the rule "Self-Hosted Actions Runners" of
-dan-petty/homelab). A person or an agent runs `devops tf converge` from a machine that reaches the
+dan-petty/homelab). An agent runs `devops tf converge` from a machine that reaches the
 cluster.
 
 ## Plan and apply
@@ -144,8 +148,9 @@ export GITHUB_TOKEN="<a token with admin rights on each repository of the file>"
 devops tf init tf/github/dan-petty
 ```
 
-To review a change, check out its branch and run the plan. Read it, and merge the pull request when
-it shows what you want:
+To review a change, an agent checks out its branch and runs the plan. A second agent compares the
+plan with the entry change in one comment. The owner merges the pull request when the plan shows
+what the change needs:
 
 ```sh
 devops tf plan tf/github/dan-petty
@@ -165,7 +170,14 @@ from updating `required_version`, because Renovate reads the versions of Terrafo
 The lower bound of each file in `tf/modules` and `tf/examples` stays at or below this pin.
 
 The module creates no secret and no webhook, and `tests/test-tf-github-resources.sh` fails CI when
-a resource of a secret or a webhook appears under `tf/`. A person or a command sets a secret.
+a resource of a secret or a webhook appears under `tf/`. An agent sets the secret `RELEASE_APP_PRIVATE_KEY` of the environment `release`
+with `devops repos onboard dan-petty/<repository> --plan`, then `--confirm`. Row 6 seals the stored
+key by reference and prints 0 characters of it. A second agent runs the plan again with `--only 6`
+and posts one comment when row 6 reads present. A new key of the GitHub App needs the login of a
+person at GitHub. So a person makes it and stores it with `devops config set`. Then the agent adds
+`--rotate-release-key` to seal it, and the person revokes the old key after one read with the new
+key succeeds. A key that someone printed, pasted or committed stays with a person, because an agent
+would see the value.
 
 ## Checks
 

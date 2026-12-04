@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The guard of ADR 0041: no direct github_* secret or webhook resource under tf/. A person or a
-# command sets a secret, and OpenTofu never holds the value in its state. Run it from the repository
+# The guard of ADR 0041: no direct github_* secret or webhook resource under tf/. An agent
+# sets a secret with devops repos onboard, and OpenTofu never holds the value in its state. Run it from the repository
 # root: tests/test-tf-github-resources.sh.
 set -euo pipefail
 

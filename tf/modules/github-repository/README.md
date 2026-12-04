@@ -15,8 +15,9 @@ is the configuration of that provider and has no code of its own.
 The ruleset has no `code_quality` rule and no `code_coverage` rule: the provider has no block for
 either one (integrations/terraform-provider-github#3664). `devops tf converge` moves these rules to
 a second ruleset `quality` before it applies, and the module does not manage `quality`. The module creates no secret and no
-webhook, because the state would hold the secret value. A person or `devops repos onboard` sets the
-secret `RELEASE_APP_PRIVATE_KEY` of the environment `release`. The module does not replace
+webhook, because the state would hold the secret value. An agent sets the
+secret `RELEASE_APP_PRIVATE_KEY` of the environment `release` with `devops repos onboard`, with the
+limit and the review that the README of `tf/github/dan-petty` gives. The module does not replace
 `github/repository.yaml`, which stays the baseline of `devops repos onboard`.
 
 ## Consumers

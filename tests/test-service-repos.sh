@@ -90,9 +90,9 @@ for set in service-tenants service-workloads; do
     '[.spec.syncPolicy.preserveResourcesOnDeletion, .spec.template.metadata.finalizers]' '[true, null]'
 done
 
-# A person pauses a generated Application with spec.syncPolicy.automated.enabled: false. The set
+# A pause of a generated Application is spec.syncPolicy.automated.enabled: false. The set
 # writes each field of its template back, unless the field is in the ignore list. Thus the list
-# holds the field of the pause, and the pause stays until a person turns it on again.
+# holds the field of the pause, and the pause stays until the field is set back to true.
 expect "service-workloads: the set keeps the pause of automated sync of each Application" "$workloads" \
   '[.spec.ignoreApplicationDifferences[].jsonPointers[]] | any_c(. == "/spec/syncPolicy/automated/enabled")' 'true'
 
