@@ -78,10 +78,10 @@ server:
       resources:
         requests:
           cpu: 10m
-          memory: 32Mi
+          memory: 64Mi
         limits:
           cpu: 100m
-          memory: 128Mi
+          memory: 256Mi
       volumeMounts:
         - name: dynamic-rules
           mountPath: /etc/prometheus/rules/services/dynamic
