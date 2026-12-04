@@ -9,9 +9,7 @@
 schema: spec-driven
 
 context: |
-  Product: the shared infrastructure templates of the dan-petty repositories (Kustomize bases, Helm values,
-  Ansible roles, OpenTofu modules, Renovate presets) and the checks that test them; public, so it holds no
-  private data.
+  Product: <one line: what this repository makes, for whom, and its main constraints>.
   One roadmap item is one GitHub issue, one change named <issue>-<slug>, for example 12-health-check, and one
   pull request into main that closes the issue. An issue too large for one pull request becomes sub-issues,
   each with its own change.
