@@ -14,7 +14,7 @@ spec:
       containers:
         - name: exporter
           # The tag and the digest are in images: of kustomization.yaml.
-          image: ghcr.io/oliver006/redis_exporter
+          image: ghcr.io/oliver006/redis_exporter@sha256:2c0cdc2452096b5af460d870e72fa6ee2ebb971780f443a616885685d2c0ebad
           imagePullPolicy: IfNotPresent
           env:
             - name: REDIS_ADDR

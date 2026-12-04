@@ -40,7 +40,7 @@ spec:
         # password, the script writes `''`: SearXNG then turns `/metrics` off, and search works.
         - name: render-settings
           # The tag and the digest are in images: of kustomization.yaml.
-          image: docker.io/searxng/searxng
+          image: docker.io/searxng/searxng@sha256:86536739a79dcc0dfd2d5be129b241333ed0a3134cf393959957ab4f3b3c065d
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -88,7 +88,7 @@ spec:
       containers:
         - name: searxng
           # The tag and the digest are in images: of kustomization.yaml.
-          image: docker.io/searxng/searxng
+          image: docker.io/searxng/searxng@sha256:86536739a79dcc0dfd2d5be129b241333ed0a3134cf393959957ab4f3b3c065d
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

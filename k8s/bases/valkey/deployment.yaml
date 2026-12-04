@@ -37,7 +37,7 @@ spec:
       containers:
         - name: valkey
           # The tag and the digest are in images: of kustomization.yaml.
-          image: docker.io/valkey/valkey
+          image: docker.io/valkey/valkey@sha256:169567d6288e5f08aa141847c0c3e0864a32e727682ca6f052a20567c7103ef8
           imagePullPolicy: IfNotPresent
           # The script writes the password into a config file on the memory volume /run/valkey, not
           # onto the command line, where the process list shows it. That file includes valkey.conf

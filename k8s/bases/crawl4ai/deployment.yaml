@@ -50,7 +50,7 @@ spec:
       containers:
         - name: crawl4ai
           # The tag and the digest are in images: of kustomization.yaml.
-          image: docker.io/unclecode/crawl4ai
+          image: docker.io/unclecode/crawl4ai@sha256:4603d7c4d69769673dfa1214fa9abbcac2a874d4d9af07d784782af528b65c68
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
