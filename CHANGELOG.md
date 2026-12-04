@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.2](https://github.com/dan-petty/infra/compare/v0.36.1...v0.36.2) (2026-12-04)
+
+
+### Bug Fixes
+
+* **helm:** double the Prometheus rule-loader memory limit ([#433](https://github.com/dan-petty/infra/issues/433)) ([c7fbe9b](https://github.com/dan-petty/infra/commit/c7fbe9be68e3d1078f956734596dce621f528b90))
+
 ## [0.36.1](https://github.com/dan-petty/infra/compare/v0.36.0...v0.36.1) (2026-12-04)
 
 
