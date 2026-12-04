@@ -27,8 +27,9 @@
       "addLabels": ["scope/infra"]
     },
     {
-      "description": "A tag can move in a registry, so two pulls of one tag can give two images. The managers of the manifests under k8s/ write the digest of an image next to its tag. The base preset sets pinDigests for github-actions and dockerfile only.",
+      "description": "A tag can move in a registry, so two pulls of one tag can give two images. The managers of the manifests under k8s/ write the digest of an image next to its tag, only when the dependency already carries a tag or version (matchCurrentValue). An untagged image in a Kustomize base takes its tag and digest from images: of kustomization.yaml and stays unpinned in the manifest. The base preset sets pinDigests for github-actions and dockerfile only.",
       "matchManagers": ["kubernetes", "helm-values", "argocd"],
+      "matchCurrentValue": "/.+/",
       "pinDigests": true
     },
     {
