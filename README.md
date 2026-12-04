@@ -103,6 +103,7 @@ the caller too. The next version comes from the types:
 | A breaking change: `!` after the type, or a `BREAKING CHANGE:` footer | The next major version. Renovate opens a major update as a separate pull request. |
 | `feat` | The next minor version |
 | `fix`, `perf` or `revert` | The next patch version |
+| `fix(deps)` update of an image under `k8s/bases/` | The next patch version |
 | `build`, `chore`, `ci`, `docs`, `refactor`, `style` or `test` | No release of its own |
 
 A change of a template input that a consumer must follow is a breaking change.
