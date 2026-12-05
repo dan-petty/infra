@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.36.3](https://github.com/dan-petty/infra/compare/v0.36.2...v0.36.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update valkey/valkey Docker digest to 89a978d ([#440](https://github.com/dan-petty/infra/issues/440)) ([ec1ea38](https://github.com/dan-petty/infra/commit/ec1ea38f603785bcfab483743fbf3a637f8f4a3f))
+* release a base image bump so consumers can take it ([#431](https://github.com/dan-petty/infra/issues/431)) ([6930377](https://github.com/dan-petty/infra/commit/6930377d509bc6d72d97b8c5d98bfcb7ea97413c))
+
 ## [0.36.2](https://github.com/dan-petty/infra/compare/v0.36.1...v0.36.2) (2026-12-04)
 
 
