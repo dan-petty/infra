@@ -16,7 +16,7 @@ permissions: {}
 jobs:
   release:
     name: Release
-    uses: dan-petty/github-workflows/.github/workflows/release.yml@70e14e7300b0a0531aed3f8cf2a602743d38a87e # v0.8.16
+    uses: dan-petty/github-workflows/.github/workflows/release.yml@ff021e022bd92155f551b8831db3500da5a4d445 # v0.8.17
     permissions: {}
     # The job of release.yml runs in the environment release, so it gets the value of the secret of
     # that environment.
