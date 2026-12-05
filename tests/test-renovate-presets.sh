@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Tests of the Renovate preset renovate/base.json and renovate/k8s.json, which read each file with jq.
 # Run it from the repository root: tests/test-renovate-presets.sh. Each case checks a relation
-# between the rules of the presets: which rule gives the topic of a title, and which rule or manager
-# leaves a file to another owner, and what a pattern of a custom manager captures from a line. No case
-# compares a setting to its value.
+# between the rules of the presets: which rule gives the topic of a title, which rule gives a file the
+# prefix of the vulnerability rule, which rule or manager leaves a file to another owner, and what a
+# pattern of a custom manager captures from a line. No case compares a setting to its value.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -84,6 +84,28 @@ if jq -e '
   echo "ok   renovate/k8s.json: the group infra leaves the copier update out"
 else
   echo "FAIL renovate/k8s.json: the group infra takes the copier update"
+  failures=$((failures + 1))
+fi
+
+# A digest or tag bump of an image under k8s/bases/ is a chore(deps) commit, and the Releases table of
+# README.md gives a chore commit no release of its own (#417). So a consumer that pins a release tag
+# waits for another fix or feat commit to take the new image. A package rule of renovate/k8s.json gives
+# each update of a file under k8s/bases/ the prefix of the vulnerability rule of renovate/base.json, so
+# release-please gives the merge the next patch version. The case reads the last rule that sets a prefix
+# and matches a file of k8s/bases/, as Renovate gives a setting to the last rule that matches.
+cases=$((cases + 1))
+if jq -e --slurpfile base "$root/renovate/base.json" '
+  .packageRules as $rules
+  | [range(0; $rules | length)
+    | select($rules[.].commitMessagePrefix != null)
+    | select(any(($rules[.].matchFileNames // [])[];
+        . as $p | "k8s/bases/cloudflared/kustomization.yaml" | test($p | gsub("\\*\\*"; ".*"))))] as $matches
+  | ($matches | length) > 0
+    and $rules[$matches | max].commitMessagePrefix == $base[0].vulnerabilityAlerts.commitMessagePrefix
+' "$root/renovate/k8s.json" >/dev/null 2>&1; then
+  echo "ok   renovate/k8s.json: a base image update takes the fix prefix of the vulnerability rule"
+else
+  echo "FAIL renovate/k8s.json: a base image update takes the fix prefix of the vulnerability rule"
   failures=$((failures + 1))
 fi
 

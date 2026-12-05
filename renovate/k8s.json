@@ -33,6 +33,18 @@
       "pinDigests": true
     },
     {
+      "description": "A digest or tag bump of an image under k8s/bases/ must give the release that holds it (#417). The base preset sets chore(deps) as the prefix of each dependency update, and the Releases table of README.md gives a chore commit no release of its own, so a consumer that pins a release tag waits for another fix or feat commit to take the new image. This rule gives each update of a file under k8s/bases/ the prefix of the vulnerability rule of the base preset, so release-please gives the merge the next patch version.",
+      "matchFileNames": ["k8s/bases/**"],
+      "commitMessagePrefix": "fix(deps):"
+    },
+    {
+      "description": "A branch takes the config of its first update (generateBranchConfig), so in the group container images of the base preset a base image can take the chore(deps) prefix of an image outside k8s/bases/. The Docker minor, patch and digest updates of k8s/bases/ get a group of their own, so each update of the branch carries the fix(deps) prefix of the rule above.",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["k8s/bases/**"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "k8s base images"
+    },
+    {
       "description": "Renovate reads an Application source with no chart as a git dependency. An environment that tracks the branch main stays on main, so Renovate leaves such a source alone. A source at a release tag, such as a pin of dan-petty/infra, gets its updates.",
       "matchManagers": ["argocd"],
       "matchDatasources": ["git-tags"],
