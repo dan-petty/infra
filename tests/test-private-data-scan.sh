@@ -74,6 +74,8 @@ expect 0 public-100 "server: $(ip 100 128 0 1)"
 expect 0 version-string "version: 1.$(ip 10 0 0 1)"
 expect 0 rfc5737 "servers: $(ip 192 0 2 10), $(ip 198 51 100 7) and $(ip 203 0 113 0)/24"
 expect 0 k3s-service-cidr "service-cidr: $(ip 10 43 0 0)/16"
+expect 0 aks-pod-cidr "pod-cidr: $(ip 10 244 0 0)/16"
+expect 1 aks-pod-address "pod: $(ip 10 244 1 5)"
 expect 0 rfc-blocks "except: [$(ip 10 0 0 0)/8, $(ip 172 16 0 0)/12, $(ip 192 168 0 0)/16, $(ip 100 64 0 0)/10, $(ip 169 254 0 0)/16]"
 
 # Names of a local network.

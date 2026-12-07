@@ -82,11 +82,14 @@ module "aks" {
     authorized_ip_ranges = var.api_server_authorized_ip_ranges
   }
 
-  # Azure CNI and a standard load balancer, as in the devops-cli stub. The Service CIDR and the DNS
-  # address are the defaults of AKS.
+  # Azure CNI Overlay powered by Cilium and a standard load balancer. The AKS default pod CIDR
+  # (10.244.0.0/16), the Service CIDR and the DNS address are the defaults of AKS.
   network_profile = {
-    network_plugin    = "azure"
-    load_balancer_sku = "standard"
+    network_plugin      = "azure"
+    network_plugin_mode = "overlay"
+    network_dataplane   = "cilium"
+    network_policy      = "cilium"
+    load_balancer_sku   = "standard"
   }
 
   # The role assignment of the identity on the subnet must exist before the cluster starts.

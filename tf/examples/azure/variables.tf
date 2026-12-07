@@ -51,7 +51,7 @@ variable "vnet_address_space" {
 }
 
 variable "subnet_address_prefix" {
-  description = "The address prefix of the subnet of the nodes and the pods."
+  description = "The address prefix of the subnet, which holds the node addresses only."
   type        = string
 }
 
