@@ -92,6 +92,10 @@ module "gke" {
     }
   ]
 
+  # GKE Dataplane V2 always enforces the Kubernetes NetworkPolicy objects of the workloads (trivy
+  # GCP-0056). It replaces the legacy Calico dataplane, so network_policy stays at its default false.
+  datapath_provider = "ADVANCED_DATAPATH"
+
   node_pools = [
     {
       name               = "${var.cluster_name}-node-pool"

@@ -66,6 +66,15 @@ environment, so the name, the region and the network have no default.
 - The cluster gets the EKS add-ons `vpc-cni`, `kube-proxy` and `coredns`, at the newest version for
   its Kubernetes version. `vpc-cni` comes before the node group, so the nodes become Ready. The
   stub got these add-ons from EKS itself, but the EKS module 21.x does not bootstrap them.
+- The `vpc-cni` add-on sets `configuration_values = jsonencode({ enableNetworkPolicy = "true" })`, so
+  the network policy agent of the Amazon VPC CNI enforces the Kubernetes NetworkPolicy objects of the
+  workloads with eBPF. The agent runs in its standard mode, so a new Pod allows its traffic until its
+  policies are programmed: the module sets no `NETWORK_POLICY_ENFORCING_MODE`, and the strict mode
+  stays a choice of the consumer. The add-on takes the newest version, which meets the minimum
+  `v1.14.0-eksbuild.3` of the agent, and the agent needs Linux kernel 5.10 on each node, the kernel of
+  the latest EKS optimized Amazon Linux and Bottlerocket AMIs. The agent uses the ports 8162 and 8163
+  of each node for its metrics and its health probes. On a cluster of an earlier release, AWS updates
+  the add-on in place (`aws eks update-addon`), and each `aws-node` Pod gets a second container.
 - The EKS module adds a KMS key for the encryption of the Secrets, and a CloudWatch log group for
   all five log types of the control plane (`api`, `audit`, `authenticator`, `controllerManager` and
   `scheduler`). The VPC module sends the VPC flow logs of all traffic to a CloudWatch log group, with
