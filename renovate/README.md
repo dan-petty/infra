@@ -69,10 +69,11 @@ The copier manager reads `.copier-answers.yml` of a repository that the template
 request runs `copier update`. Three rules of `base.json` keep template updates clean (#225, #343):
 
 - The github-actions manager leaves the pin of dan-petty/github-workflows in
-  `.github/workflows/pr-title.yml` and `.github/workflows/release.yml`, the callers that the
-  template renders (`enabled: false` with `matchFileNames`). The copier update moves them with the
-  other files of the template. A caller in another file, such as one of `k8s-validate.yml`, gets its
-  updates on one branch (`separateMinorPatch: false`).
+  `.github/workflows/labels.yml`, `.github/workflows/pr-title.yml` and
+  `.github/workflows/release.yml`, the callers that the template renders (`enabled: false` with
+  `matchFileNames`). The copier update moves them with the other files of the template. A caller in
+  another file, such as one of `k8s-validate.yml`, gets its updates on one branch
+  (`separateMinorPatch: false`).
 - The copier manager has one branch: `separateMajorMinor: false` puts each new release into one
   bucket, so Renovate proposes only the newest release, and `separateMinorPatch: false` keeps the
   minor number out of the branch name of a patch update. With the split, a repository at `v0.24.1`
@@ -95,7 +96,7 @@ copier manager for each form of the name of infra, in each file. A repository mo
 1. Write `_src_path: https://github.com/dan-petty/github-workflows.git` into
    `.copier-answers.yml`, then run `copier recopy --skip-answered --defaults --overwrite --vcs-ref
    vX.Y.Z` with a release tag of dan-petty/github-workflows. Copier renders the callers
-   `pr-title.yml` and `release.yml` at the commit of that tag, and keeps the answers.
+   `labels.yml`, `pr-title.yml` and `release.yml` at the commit of that tag, and keeps the answers.
 2. Each other caller, such as one of `k8s-validate.yml`, changes `dan-petty/infra` to
    `dan-petty/github-workflows` in its `uses:` line, at the commit of the same tag. Renovate then
    moves the pin.
