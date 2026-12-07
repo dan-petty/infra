@@ -27,9 +27,17 @@
       "addLabels": ["scope/infra"]
     },
     {
-      "description": "A tag can move in a registry, so two pulls of one tag can give two images. The managers of the manifests under k8s/ write the digest of an image next to its tag, only when the dependency already carries a tag or version (matchCurrentValue). An untagged image in a Kustomize base takes its tag and digest from images: of kustomization.yaml and stays unpinned in the manifest. The base preset sets pinDigests for github-actions and dockerfile only.",
-      "matchManagers": ["kubernetes", "helm-values", "argocd"],
+      "description": "A tag can move in a registry, so two pulls of one tag can give two images. The kubernetes and helm-values managers of the manifests under k8s/ write the digest of an image next to its tag, only when the dependency already carries a tag or version (matchCurrentValue). An untagged image in a Kustomize base takes its tag and digest from images: of kustomization.yaml and stays unpinned in the manifest. The base preset sets pinDigests for github-actions and dockerfile only.",
+      "matchManagers": ["kubernetes", "helm-values"],
       "matchCurrentValue": "/.+/",
+      "pinDigests": true
+    },
+    {
+      "description": "A tag can move in a registry, so two pulls of one tag can give two images. The argocd manager writes a digest only for an entry of kustomize.images, the one argocd dependency that carries a replaceString. A git source (datasource git-tags) and an OCI Helm chart (datasource docker) have no field for a digest, so a pin of one fails in auto-replace (update failure, #458). Thus the datasource and the replaceString select the one dependency that can hold a pin.",
+      "matchManagers": ["argocd"],
+      "matchDatasources": ["docker"],
+      "matchCurrentValue": "/.+/",
+      "matchJsonata": ["$exists(replaceString)"],
       "pinDigests": true
     },
     {
