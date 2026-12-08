@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.0](https://github.com/dan-petty/infra/compare/v0.37.0...v0.38.0) (2026-12-08)
+
+
+### Features
+
+* **k8s:** standardize monitoring scrape component and grafana sidecar ([#486](https://github.com/dan-petty/infra/issues/486)) ([01408d3](https://github.com/dan-petty/infra/commit/01408d3b55764d05e9034d212debfdbed7345456)), closes [#485](https://github.com/dan-petty/infra/issues/485)
+
 ## [0.37.0](https://github.com/dan-petty/infra/compare/v0.36.9...v0.37.0) (2026-12-08)
 
 
