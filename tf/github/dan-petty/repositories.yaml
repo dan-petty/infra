@@ -27,10 +27,7 @@ devcontainer-features:
     - validate
     - Feature tests
   required_checks_any_source:
-    - Analyze (actions)
     - CodeQL
-    - lint
-    - validate
   ruleset_id: 27642978
 dreamscaper:
   description: dreamscaper
@@ -50,17 +47,11 @@ devtools:
   has_projects: true
   required_checks:
     - Analyze (actions)
-    - Build, test and scan (linux/amd64)
-    - Build, test and scan (linux/arm64)
+    - CI gate
     - CodeQL
-    - Find the release
     - PR title / Semantic PR title
-    - Trivy
   required_checks_any_source:
-    - Analyze (actions)
     - CodeQL
-    - Find the release
-    - Trivy
   release:
     client_id: Iv23liBqXBzymk0DpbgV
   release_policy_id: 67779195
@@ -76,7 +67,6 @@ infra:
     - CodeQL
     - PR title / Semantic PR title
   required_checks_any_source:
-    - Analyze (actions)
     - CodeQL
   release:
     client_id: Iv23liBqXBzymk0DpbgV
@@ -95,13 +85,11 @@ danielpetty.com:
   description: danielpetty.com resources
   visibility: public
   has_projects: true
-  required_checks: []
   ruleset_allowed_merge_methods:
     - merge
     - squash
     - rebase
   ruleset_do_not_enforce_on_create: false
-  code_scanning: false
   ruleset_id: 28210754
 devops-cli:
   description: >-
@@ -114,10 +102,6 @@ devops-cli:
     - Static Analysis
     - Tests & Coverage
     - Semantic PR title
-  required_checks_any_source:
-    - Static Analysis
-    - Tests & Coverage
-    - Semantic PR title
   ruleset_ref_include:
     - refs/heads/main
   ruleset_review_thread_resolution: true
@@ -127,4 +111,16 @@ devops-cli:
   release:
     client_id: Iv23liBqXBzymk0DpbgV
   release_policy_id: 64112149
+  pages:
+    build_type: workflow
+    source:
+      branch: main
+      path: /docs
+  github_pages: true
+  github_pages_policy_id: 59384566
+  collaborators:
+    - username: dan-petty
+      permission: admin
+    - username: dan-petty-bot
+      permission: push
   ruleset_id: 21466414

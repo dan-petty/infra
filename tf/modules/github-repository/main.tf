@@ -34,7 +34,8 @@ resource "github_repository" "this" {
   lifecycle {
     prevent_destroy = true
     # The provider reads this deprecated field and reports a change that the module cannot set.
-    ignore_changes = [ignore_vulnerability_alerts_during_read]
+    # The module manages GitHub Pages through github_repository_pages, not the deprecated block.
+    ignore_changes = [ignore_vulnerability_alerts_during_read, pages]
   }
 }
 
@@ -142,4 +143,59 @@ resource "github_actions_environment_variable" "release_app_client_id" {
   environment   = github_repository_environment.release[0].environment
   variable_name = "RELEASE_APP_CLIENT_ID"
   value         = var.settings.release.client_id
+}
+
+resource "github_repository_pages" "this" {
+  count = var.settings.pages == null ? 0 : 1
+
+  repository     = github_repository.this.name
+  build_type     = var.settings.pages.build_type
+  cname          = var.settings.pages.cname
+  https_enforced = var.settings.pages.https_enforced
+
+  dynamic "source" {
+    for_each = var.settings.pages.source == null ? [] : [var.settings.pages.source]
+
+    content {
+      branch = source.value.branch
+      path   = source.value.path
+    }
+  }
+}
+
+# Only the branch main deploys to the environment github-pages.
+resource "github_repository_environment" "github_pages" {
+  count = coalesce(var.settings.github_pages, false) ? 1 : 0
+
+  repository  = github_repository.this.name
+  environment = "github-pages"
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "github_pages_main" {
+  count = coalesce(var.settings.github_pages, false) ? 1 : 0
+
+  repository     = github_repository.this.name
+  environment    = github_repository_environment.github_pages[0].environment
+  branch_pattern = "main"
+}
+
+# Authoritative set of direct user collaborators; any unlisted collaborator is removed.
+resource "github_repository_collaborators" "this" {
+  count = var.settings.collaborators == null ? 0 : 1
+
+  repository = github_repository.this.name
+
+  dynamic "user" {
+    for_each = var.settings.collaborators
+
+    content {
+      username   = user.value.username
+      permission = user.value.permission
+    }
+  }
 }

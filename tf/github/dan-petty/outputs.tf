@@ -16,7 +16,7 @@ output "unknown_keys" {
 }
 
 output "imports" {
-  description = "The IDs of the import blocks for each entry: the repository, the ruleset main when the entry holds a ruleset_id, and the environment release, its branch policy and its variable when the entry holds a release."
+  description = "The IDs of the import blocks for each entry: the repository, the ruleset main when the entry holds a ruleset_id, the environment release with its branch policy and variable when the entry holds a release, and the Pages site, github-pages environment with its branch policy and collaborators when set."
   value       = local.imports
 
   # A failed precondition stops the plan: an entry with a release needs the ID of its live branch
@@ -25,4 +25,14 @@ output "imports" {
     condition     = alltrue([for name, import_ids in local.imports : import_ids.release == null ? true : import_ids.release.policy != null])
     error_message = "An entry of ${var.repositories_file} holds a release and no release_policy_id. Read the ID with: devops gh api repos/<owner>/<repository>/environments/release/deployment-branch-policies"
   }
+
+  precondition {
+    condition     = alltrue([for name, import_ids in local.imports : import_ids.github_pages == null ? true : import_ids.github_pages.policy != null])
+    error_message = "An entry of ${var.repositories_file} holds github_pages and no github_pages_policy_id. Read the ID with: devops gh api repos/<owner>/<repository>/environments/github-pages/deployment-branch-policies"
+  }
+}
+
+output "devops_cli_quality_rules" {
+  description = "Active quality rule types on devops-cli main read from the GitHub branch rules endpoint."
+  value       = sort([for rule in jsondecode(data.github_rest_api.devops_cli_main_rules.body) : rule.type if contains(["code_quality", "code_coverage"], rule.type)])
 }

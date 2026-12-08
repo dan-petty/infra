@@ -38,6 +38,12 @@ variable "settings" {
     - release: when set, the module creates the environment release with the branch policy main
       and the variable RELEASE_APP_CLIENT_ID, which holds the client ID of the release App. The
       module creates no secret: an agent sets RELEASE_APP_PRIVATE_KEY with devops repos onboard.
+    - pages: when set, the module creates the GitHub Pages site with build_type, optional cname
+      and https_enforced, and optional source (branch and path).
+    - github_pages: when true, the module creates the environment github-pages with the branch
+      policy main.
+    - collaborators: when set, the module manages the authoritative direct user collaborators with
+      username and permission (pull, triage, push, maintain, admin).
   EOT
   type = object({
     name                             = string
@@ -76,6 +82,20 @@ variable "settings" {
     release = optional(object({
       client_id = string
     }))
+    pages = optional(object({
+      build_type     = optional(string)
+      cname          = optional(string)
+      https_enforced = optional(bool)
+      source = optional(object({
+        branch = string
+        path   = optional(string, "/")
+      }))
+    }))
+    github_pages = optional(bool)
+    collaborators = optional(list(object({
+      username   = string
+      permission = string
+    })))
   })
 
   validation {
@@ -131,5 +151,25 @@ variable "settings" {
   validation {
     condition     = contains(["none", "critical", "high_or_higher", "medium_or_higher", "all"], var.settings.code_scanning_security_alerts_threshold)
     error_message = "settings.code_scanning_security_alerts_threshold must be none, critical, high_or_higher, medium_or_higher or all."
+  }
+
+  validation {
+    condition     = var.settings.pages == null ? true : (var.settings.pages.build_type == null ? true : contains(["legacy", "workflow"], var.settings.pages.build_type))
+    error_message = "settings.pages.build_type must be legacy or workflow."
+  }
+
+  validation {
+    condition     = var.settings.pages == null ? true : (var.settings.pages.source == null ? true : contains(["/", "/docs"], var.settings.pages.source.path))
+    error_message = "settings.pages.source.path must be / or /docs."
+  }
+
+  validation {
+    condition     = var.settings.collaborators == null ? true : alltrue([for collaborator in var.settings.collaborators : contains(["pull", "triage", "push", "maintain", "admin"], collaborator.permission)])
+    error_message = "Each collaborator permission must be pull, triage, push, maintain or admin."
+  }
+
+  validation {
+    condition     = var.settings.collaborators == null ? true : length(distinct([for collaborator in var.settings.collaborators : collaborator.username])) == length(var.settings.collaborators)
+    error_message = "settings.collaborators must not repeat a username."
   }
 }

@@ -11,10 +11,9 @@ locals {
   entries = yamldecode(file("${path.module}/${var.repositories_file}"))
 
   # The fields of the variable settings of tf/modules/github-repository, except name: the key of the
-  # entry is the name. Add a field here when the module gets one. The field ruleset_id is not a
-  # setting: it holds the ID of the live ruleset main, for the import blocks below. The field
-  # release_policy_id is not a setting either: it holds the ID of the live branch policy of the
-  # environment release. The call of the module drops both.
+  # entry is the name. Add a field here when the module gets one. The fields ruleset_id,
+  # release_policy_id and github_pages_policy_id are not settings: they hold the live IDs for the
+  # import blocks below, and the call of the module drops them.
   allowed_keys = [
     "allow_auto_merge",
     "allow_merge_commit",
@@ -25,14 +24,18 @@ locals {
     "code_scanning",
     "code_scanning_alerts_threshold",
     "code_scanning_security_alerts_threshold",
+    "collaborators",
     "default_workflow_permissions",
     "delete_branch_on_merge",
     "description",
+    "github_pages",
+    "github_pages_policy_id",
     "has_discussions",
     "has_issues",
     "has_projects",
     "has_wiki",
     "homepage_url",
+    "pages",
     "release",
     "release_policy_id",
     "required_check_integration_id",
@@ -61,7 +64,7 @@ module "repository" {
   source   = "../../modules/github-repository"
   for_each = local.entries
 
-  settings = merge({ name = each.key }, { for field, value in each.value : field => value if !contains(["ruleset_id", "release_policy_id"], field) })
+  settings = merge({ name = each.key }, { for field, value in each.value : field => value if !contains(["ruleset_id", "release_policy_id", "github_pages_policy_id"], field) })
 }
 
 locals {
@@ -79,6 +82,12 @@ locals {
         policy      = try(entry.release_policy_id, null) == null ? null : "${name}:release:${entry.release_policy_id}"
         variable    = "${name}:release:RELEASE_APP_CLIENT_ID"
       }
+      pages = try(entry.pages, null) == null ? null : name
+      github_pages = coalesce(try(entry.github_pages, null), false) ? {
+        environment = "${name}:github-pages"
+        policy      = try(entry.github_pages_policy_id, null) == null ? null : "${name}:github-pages:${entry.github_pages_policy_id}"
+      } : null
+      collaborators = try(entry.collaborators, null) == null ? null : name
     }
   }
 }
@@ -136,4 +145,48 @@ import {
 
   to = module.repository[each.key].github_actions_environment_variable.release_app_client_id[0]
   id = each.value.variable
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.pages if import_ids.pages != null } : {}
+
+  to = module.repository[each.key].github_repository_pages.this[0]
+  id = each.value
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.github_pages if import_ids.github_pages != null } : {}
+
+  to = module.repository[each.key].github_repository_environment.github_pages[0]
+  id = each.value.environment
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.github_pages if import_ids.github_pages != null } : {}
+
+  to = module.repository[each.key].github_repository_environment_deployment_policy.github_pages_main[0]
+  id = each.value.policy
+}
+
+import {
+  for_each = var.import_existing ? { for name, import_ids in local.imports : name => import_ids.collaborators if import_ids.collaborators != null } : {}
+
+  to = module.repository[each.key].github_repository_collaborators.this[0]
+  id = each.value
+}
+
+# Read active rules on main of devops-cli so a deleted or inactive quality ruleset fails the plan.
+# The provider has no block for code_quality or code_coverage (integrations/terraform-provider-github#3664).
+data "github_rest_api" "devops_cli_main_rules" {
+  endpoint = "repos/dan-petty/devops-cli/rules/branches/main?per_page=100"
+
+  lifecycle {
+    postcondition {
+      condition = alltrue([
+        contains([for rule in jsondecode(self.body) : rule.type], "code_quality"),
+        contains([for rule in jsondecode(self.body) : rule.type], "code_coverage"),
+      ])
+      error_message = "Active branch rules of dan-petty/devops-cli main must hold both code_quality and code_coverage."
+    }
+  }
 }

@@ -11,6 +11,9 @@ is the configuration of that provider and has no code of its own.
 | `github_workflow_repository_permissions` | The permissions of the job token, and whether a workflow can approve a pull request. |
 | `github_repository_ruleset` `main` | The rules deletion, non fast-forward, pull request, required status checks and code scanning. The rule of the status checks exists only when `required_checks` has a check. The rule of code scanning exists unless `code_scanning` is false. |
 | `github_repository_environment` `release` | The environment, its branch policy `main` and the variable `RELEASE_APP_CLIENT_ID`. They exist only when `settings.release` is set. |
+| `github_repository_pages` | The GitHub Pages site (`build_type`, `cname`, `https_enforced`, `source`). It exists only when `settings.pages` is set. |
+| `github_repository_environment` `github_pages` | The `github-pages` environment and its branch policy `main`. They exist only when `settings.github_pages` is true. |
+| `github_repository_collaborators` | The authoritative set of direct user collaborators (`username` and `permission`). It exists only when `settings.collaborators` is set. |
 
 The ruleset has no `code_quality` rule and no `code_coverage` rule: the provider has no block for
 either one (integrations/terraform-provider-github#3664). `devops tf converge` moves these rules to
@@ -57,6 +60,9 @@ differs from the baseline names the live values, so the first plan after an impo
 | `code_scanning_alerts_threshold` | `errors` | `required_code_scanning_tool.alerts_threshold` |
 | `code_scanning_security_alerts_threshold` | `high_or_higher` | `required_code_scanning_tool.security_alerts_threshold` |
 | `homepage_url` | none | `github_repository.homepage_url` |
+| `pages` | none | `github_repository_pages` (`build_type`, `cname`, `https_enforced`, `source`) |
+| `github_pages` | none | `true` creates `github-pages` environment and branch policy `main` |
+| `collaborators` | none | `github_repository_collaborators` (`user` blocks with `username` and `permission`) |
 
 The module cannot write a rule of required status checks with an empty list of checks: the provider
 needs at least one `required_check` (dan-petty/infra#382). The live empty rule of `danielpetty.com`
