@@ -9,17 +9,24 @@ Kind: data. Reads: `tf/github/dan-petty/repositories.yaml`, `tf/modules/github-r
 - [x] 1.2 Check that the change holds one file.
   - Verification: `$ git diff --name-only origin/main -- tf/` prints `tf/github/dan-petty/repositories.yaml` only.
 
-## 2. Run the checks of the jobs that read the file
+## 2. Correct step 4 of the converge in the README
+
+Kind: docs. Reads: `src/devops_cli/tf/converge.py` of devops-cli, `tf/github/dan-petty/README.md`. Changes: `tf/github/dan-petty/README.md`.
+
+- [x] 2.1 In `tf/github/dan-petty/README.md`, replace the rule of the counts check in step 4 of the sequence of `devops tf converge` with the rule of the command: it stops on a destroy, a replace, or a create or update of a resource type outside `github_repository`, `github_repository_ruleset` and `github_repository_vulnerability_alerts`.
+  - Verification: `$ git grep -n "removal of an empty rule" -- tf/github/dan-petty/README.md` prints nothing.
+
+## 3. Run the checks of the jobs that read the file
 
 Kind: other. Reads: `README.md` ("Checks"), `.github/workflows/ci.yml`, `.yamllint.yaml`. Changes: none.
 
-- [x] 2.1 Run the checks of the job Workflows on the changed file, and the private-data guard.
+- [x] 3.1 Run the checks of the job Workflows on the changed file, and the private-data guard.
   - Verification: `$ yamllint --strict tf/github/dan-petty/repositories.yaml` exits 0.
   - Verification: `$ pre-commit run --files tf/github/dan-petty/repositories.yaml` exits 0.
   - Verification: `$ scripts/private-data-scan.sh dir .` exits 0.
-- [x] 2.2 Run the check of the job Repository checks.
+- [x] 3.2 Run the check of the job Repository checks.
   - Verification: `$ tests/test-tf-github-root.sh` prints `Success! 7 passed, 0 failed.`
-- [x] 2.3 Run the commands of the job OpenTofu for the root.
+- [x] 3.3 Run the commands of the job OpenTofu for the root.
   - Verification: `$ tofu fmt -check -recursive tf/` exits 0.
   - Verification: `$ tflint --recursive --config "$PWD/.tflint.hcl"` exits 0.
   - Verification: `$ trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' tf/github/dan-petty` reports no finding.

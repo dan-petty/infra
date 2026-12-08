@@ -9,13 +9,12 @@ The root `tf/github/dan-petty` calls the module `tf/modules/github-repository` f
 **Goals:**
 
 - The entry `dreamscaper` holds no `required_checks`, so the module default `["CI gate", "PR title / Semantic PR title"]` with integration 15368 reaches the ruleset `main` of dan-petty/dreamscaper.
-- The pull request changes one file and two lines, and the plan of `devops tf converge tf/github/dan-petty` changes one resource, adds none and destroys none.
+- The pull request changes two lines of data and one step of a README, and the plan of `devops tf converge tf/github/dan-petty` changes one resource, adds none and destroys none.
 
 **Non-Goals:**
 
 - No change of the module `tf/modules/github-repository`, of its default, or of the other seven entries.
 - No change of the rule `code_quality` of the live ruleset `main`: the converge moves it to the ruleset `quality` (ADR 0041 section 3), and dan-petty/devops-cli#7497 deletes the onboard check that reports it as missing.
-- No correction of `tf/github/dan-petty/README.md:103-105`, which states the older rule of the counts check (see Risks).
 
 ## Decisions
 
@@ -37,4 +36,4 @@ The root `tf/github/dan-petty` calls the module `tf/modules/github-repository` f
 
 - A pull request of dan-petty/dreamscaper that is open at the converge reports no `CI gate`, so GitHub holds it until a new head arrives. → The post-merge step checks each open pull request first, and stops and comments the evidence when one reports no `CI gate`; giving it a new head is not part of this change.
 - The live ruleset of dan-petty/dreamscaper is unconfirmed (proposal, Feasibility): this run holds no credential for that repository. → The post-merge `devops gh api` read answers it, and a value that differs from the acceptance criteria stops the review instead of hiding in a plan count.
-- `tf/github/dan-petty/README.md:103-105` states the older rule of the counts check ("changes anything but the removal of an empty rule of required status checks"). devops-cli 0.305.3 allows an `update` of a `github_repository_ruleset` (`devops_cli/tf/converge.py:17-18`, `devops_cli/config/constants.py:2760-2762`), so the converge applies this change. The README stays as it is, because the acceptance criterion keeps the pull request to one file.
+- `tf/github/dan-petty/README.md:103-105` stated the older rule of the counts check ("changes anything but the removal of an empty rule of required status checks"), which contradicts the apply of this change. devops-cli 0.305.3 allows an `update` of a `github_repository_ruleset` (`devops_cli/tf/converge.py:17-18`, `devops_cli/config/constants.py:2760-2762`), so the converge applies this change. This pull request corrects that step in the same change, because a document that a change makes misleading is fixed with it.
