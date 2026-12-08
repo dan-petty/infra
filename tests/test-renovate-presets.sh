@@ -136,12 +136,12 @@ else
 fi
 
 # The repository template of dan-petty/github-workflows renders the callers
-# .github/workflows/pr-title.yml and .github/workflows/release.yml (templates/repository/ of its
-# tag v0.1.0), and the copier update moves their pin with the other files of the template (#225).
-# So a rule of base.json turns off the github-actions manager for the pin of
-# dan-petty/github-workflows in each of these files: each pin has one owner. Two owners make the
-# copier update conflict.
-callers='[".github/workflows/pr-title.yml", ".github/workflows/release.yml"]'
+# .github/workflows/labels.yml (dan-petty/github-workflows#165), .github/workflows/pr-title.yml and
+# .github/workflows/release.yml (templates/repository/ of its tag v0.1.0), and the copier update
+# moves their pins with the other files of the template. So a rule of base.json turns off the
+# github-actions manager for the pin of dan-petty/github-workflows in each of these files: each pin
+# has one owner. Two owners make the copier update conflict (#225, #447).
+callers='[".github/workflows/labels.yml", ".github/workflows/pr-title.yml", ".github/workflows/release.yml"]'
 cases=$((cases + 1))
 if jq -e --argjson callers "$callers" '
   any(.packageRules[]; .enabled == false

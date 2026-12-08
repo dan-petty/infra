@@ -64,11 +64,12 @@ A caller of a reusable workflow pins `<sha>`, the commit of the tag (`git rev-pa
 with the tag in a comment: the github-actions manager of Renovate writes this form for a digest pin
 (`pinDigests` of [renovate/base.json](renovate/base.json)), and a repository with a supply-chain
 rule refuses a bare tag. Each pin has one owner. The template of dan-petty/github-workflows renders
-the callers `.github/workflows/pr-title.yml` and `.github/workflows/release.yml` of a repository,
-and the copier update of the template moves their pins. Renovate moves each other pin. infra holds
-no render of the template: its callers in `ci.yml`, `pr-title-caller.yml` and `release-caller.yml`
-are its own files, and Renovate moves their pins. A release of infra holds no workflow and no
-template, so Renovate leaves a caller of a workflow of infra and a copier render of infra alone
+the callers `.github/workflows/labels.yml`, `.github/workflows/pr-title.yml` and
+`.github/workflows/release.yml` of a repository, and the copier update of the template moves their
+pins. Renovate moves each other pin. infra holds no render of the template: its callers in `ci.yml`,
+`pr-title-caller.yml` and `release-caller.yml` are its own files, and Renovate moves their pins. A
+release of infra holds no workflow and no template, so Renovate leaves a caller of a workflow of
+infra and a copier render of infra alone
 ([renovate/README.md](renovate/README.md#move-to-dan-pettygithub-workflows)).
 
 ## Releases

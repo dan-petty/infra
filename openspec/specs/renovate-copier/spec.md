@@ -14,11 +14,11 @@ The shared Renovate presets SHALL NOT put a copier update into the group `infra`
 - **THEN** the case of the group infra passes: each rule that sets the group `infra` has `!copier` in `matchManagers`
 
 ### Requirement: Renovate leaves the template callers to the copier update
-The shared Renovate presets SHALL turn off the github-actions manager for the pin of `dan-petty/github-workflows` in each caller that its repository template renders (`.github/workflows/pr-title.yml` and `.github/workflows/release.yml`). A pin of dan-petty/github-workflows in another workflow SHALL keep its updates.
+The shared Renovate presets SHALL turn off the github-actions manager for the pin of `dan-petty/github-workflows` in each caller that its repository template renders (`.github/workflows/labels.yml`, `.github/workflows/pr-title.yml` and `.github/workflows/release.yml`). A pin of dan-petty/github-workflows in another workflow SHALL keep its updates.
 
 #### Scenario: The preset names each caller of the template
 - **WHEN** `tests/test-renovate-presets.sh` runs
-- **THEN** the case passes that a rule of `renovate/base.json` with `enabled: false` matches the manager github-actions, the package `dan-petty/github-workflows`, `.github/workflows/pr-title.yml` and `.github/workflows/release.yml`
+- **THEN** the case passes that a rule of `renovate/base.json` with `enabled: false` matches the manager github-actions, the package `dan-petty/github-workflows`, `.github/workflows/labels.yml`, `.github/workflows/pr-title.yml` and `.github/workflows/release.yml`
 
 ### Requirement: The copier update has one branch with the newest release
 The shared Renovate presets SHALL give the copier manager `separateMajorMinor: false`, `separateMinorPatch: false`, and the weekly schedule `* * * * 1`, so that each repository gets at most one weekly copier update to the newest release of the template without opening a second pull request on every mid-week workflow release.
