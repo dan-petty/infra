@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.7](https://github.com/dan-petty/infra/compare/v0.36.6...v0.36.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** leave the template caller labels.yml to copier ([#457](https://github.com/dan-petty/infra/issues/457)) ([73c5a1b](https://github.com/dan-petty/infra/commit/73c5a1b8bc10742254b9b643a4bbd789e7352d30))
+
 ## [0.36.6](https://github.com/dan-petty/infra/compare/v0.36.5...v0.36.6) (2026-12-08)
 
 
