@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.5](https://github.com/dan-petty/infra/compare/v0.36.4...v0.36.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** stop digest pins that the argocd manager cannot write ([#460](https://github.com/dan-petty/infra/issues/460)) ([486ab3e](https://github.com/dan-petty/infra/commit/486ab3e7a9ab9d43c29b6f95586f41ed294202ca))
+
 ## [0.36.4](https://github.com/dan-petty/infra/compare/v0.36.3...v0.36.4) (2026-12-07)
 
 
