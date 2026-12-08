@@ -1,0 +1,8 @@
+# Upstream mattermost-operator chart omits probes, update strategy, ServiceAccount namespace,
+# and Deployment resources with no values fields to set them (dan-petty/infra#56).
+no-liveness-probe
+no-readiness-probe
+no-rolling-update-strategy
+non-existent-service-account
+unset-cpu-requirements
+unset-memory-requirements

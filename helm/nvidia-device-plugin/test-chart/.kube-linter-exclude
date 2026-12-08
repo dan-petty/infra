@@ -1,0 +1,11 @@
+# Upstream nvidia-device-plugin and bundled NFD DaemonSets require host GPU device mounts,
+# hostPID for MPS, and privileged access, and omit upstream probes (dan-petty/infra#478).
+host-pid
+no-liveness-probe
+no-read-only-root-fs
+no-readiness-probe
+no-rolling-update-strategy
+privilege-escalation-container
+privileged-container
+run-as-non-root
+sensitive-host-mounts
