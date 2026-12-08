@@ -1,7 +1,13 @@
 # The offline test of the root. mock_provider "github" gives each computed attribute a value, so the
 # runs plan the root with no GitHub token and no network. Run it with `tofu test` in this folder
 # (tests/test-tf-github-root.sh does it).
-mock_provider "github" {}
+mock_provider "github" {
+  mock_data "github_rest_api" {
+    defaults = {
+      body = "[{\"type\":\"code_quality\",\"ruleset_id\":28634383},{\"type\":\"code_coverage\",\"ruleset_id\":28634383}]"
+    }
+  }
+}
 
 # Each run sets import_existing to false: OpenTofu 1.13.11 crashes on an import block under a mock
 # provider. The import blocks get no offline run. The checks `tofu validate` and tflint read them, and
@@ -194,4 +200,17 @@ run "github_pages_without_a_policy_id_fails_the_plan" {
   }
 
   expect_failures = [output.imports]
+}
+
+run "missing_code_coverage_rule_fails_the_plan" {
+  command = plan
+
+  override_data {
+    target = data.github_rest_api.devops_cli_main_rules
+    values = {
+      body = "[{\"type\":\"code_quality\",\"ruleset_id\":28634383}]"
+    }
+  }
+
+  expect_failures = [data.github_rest_api.devops_cli_main_rules]
 }

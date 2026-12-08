@@ -174,3 +174,19 @@ import {
   to = module.repository[each.key].github_repository_collaborators.this[0]
   id = each.value
 }
+
+# Read active rules on main of devops-cli so a deleted or inactive quality ruleset fails the plan.
+# The provider has no block for code_quality or code_coverage (integrations/terraform-provider-github#3664).
+data "github_rest_api" "devops_cli_main_rules" {
+  endpoint = "repos/dan-petty/devops-cli/rules/branches/main?per_page=100"
+
+  lifecycle {
+    postcondition {
+      condition = alltrue([
+        contains([for rule in jsondecode(self.body) : rule.type], "code_quality"),
+        contains([for rule in jsondecode(self.body) : rule.type], "code_coverage"),
+      ])
+      error_message = "Active branch rules of dan-petty/devops-cli main must hold both code_quality and code_coverage."
+    }
+  }
+}

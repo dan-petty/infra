@@ -31,3 +31,8 @@ output "imports" {
     error_message = "An entry of ${var.repositories_file} holds github_pages and no github_pages_policy_id. Read the ID with: devops gh api repos/<owner>/<repository>/environments/github-pages/deployment-branch-policies"
   }
 }
+
+output "devops_cli_quality_rules" {
+  description = "Active quality rule types on devops-cli main read from the GitHub branch rules endpoint."
+  value       = sort([for rule in jsondecode(data.github_rest_api.devops_cli_main_rules.body) : rule.type if contains(["code_quality", "code_coverage"], rule.type)])
+}

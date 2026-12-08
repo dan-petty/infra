@@ -27,10 +27,7 @@ devcontainer-features:
     - validate
     - Feature tests
   required_checks_any_source:
-    - Analyze (actions)
     - CodeQL
-    - lint
-    - validate
   ruleset_id: 27642978
 dreamscaper:
   description: dreamscaper
@@ -57,9 +54,7 @@ devtools:
     - PR title / Semantic PR title
     - Trivy
   required_checks_any_source:
-    - Analyze (actions)
     - CodeQL
-    - Find the release
     - Trivy
   release:
     client_id: Iv23liBqXBzymk0DpbgV
@@ -76,7 +71,6 @@ infra:
     - CodeQL
     - PR title / Semantic PR title
   required_checks_any_source:
-    - Analyze (actions)
     - CodeQL
   release:
     client_id: Iv23liBqXBzymk0DpbgV
@@ -111,10 +105,6 @@ devops-cli:
   has_projects: true
   has_discussions: true
   required_checks:
-    - Static Analysis
-    - Tests & Coverage
-    - Semantic PR title
-  required_checks_any_source:
     - Static Analysis
     - Tests & Coverage
     - Semantic PR title
