@@ -1,0 +1,55 @@
+# Descheduler Helm values template.
+# Chart: descheduler
+# Repo:  https://kubernetes-sigs.github.io/descheduler/
+#
+# Runs as a bounded CronJob cleaning up Failed/Terminated pods left behind by graceful node
+# shutdowns, with Pod Security restricted defaults and baseline resources.
+
+kind: CronJob
+schedule: "*/10 * * * *"
+startingDeadlineSeconds: 300
+successfulJobsHistoryLimit: 1
+failedJobsHistoryLimit: 1
+ttlSecondsAfterFinished: 3600
+activeDeadlineSeconds: 300
+
+cronJobAnnotations:
+  ignore-check.kube-linter.io/job-ttl-seconds-after-finished: >-
+    CronJob-created Jobs retain a finite TTL via ttlSecondsAfterFinished.
+  ignore-check.kube-linter.io/no-readiness-probe: A Job serves no traffic.
+
+priorityClassName: ""
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+deschedulerPolicy:
+  profiles:
+    - name: node-shutdown
+      pluginConfig:
+        - name: DefaultEvictor
+          args:
+            podProtections:
+              defaultDisabled:
+                - PodsWithLocalStorage
+                - SystemCriticalPods
+        - name: RemoveFailedPods
+          args:
+            reasons:
+              - Terminated
+            excludeOwnerKinds:
+              - Job
+      plugins:
+        deschedule:
+          enabled:
+            - RemoveFailedPods

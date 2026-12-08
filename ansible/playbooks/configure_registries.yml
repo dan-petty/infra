@@ -1,0 +1,63 @@
+---
+# configure_registries.yml — Write /etc/rancher/k3s/registries.yaml on each K3s node and restart
+# K3s serially while waiting for Ready.
+- name: Configure K3s Container Registry Mirrors
+  hosts: "{{ target_hosts }}"
+  become: true
+  gather_facts: false
+  serial: 1
+  any_errors_fatal: true
+  vars:
+    k3s_api_host: "{{ groups[k3s_server_group | default('k3s_server')][0] }}"
+    k3s_node_name: "{{ inventory_hostname | splitext | first }}"
+
+  tasks:
+    - name: Ensure /etc/rancher/k3s directory exists
+      ansible.builtin.file:
+        path: /etc/rancher/k3s
+        state: directory
+        mode: "0755"
+
+    - name: Install python3-kubernetes on the K3s server
+      ansible.builtin.apt:
+        name: python3-kubernetes
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      check_mode: false
+      delegate_to: "{{ k3s_api_host }}"
+      run_once: true
+
+    - name: Deploy registries.yaml configuration
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/registries.yaml
+        mode: "0644"
+        content: |
+          # Written by dan_petty.infra.configure_registries from k3s_registry_mirrors. Do not edit.
+          {{ {'mirrors': k3s_registry_mirrors} | to_nice_yaml(indent=2) }}
+      notify:
+        - Restart the K3s node service to load registries.yaml
+        - Wait for the node to report Ready in Kubernetes
+
+  handlers:
+    - name: Restart the K3s node service to load registries.yaml
+      ansible.builtin.systemd:
+        name: "{{ devops_infra_node_service }}"
+        state: restarted
+
+    - name: Wait for the node to report Ready in Kubernetes
+      kubernetes.core.k8s_info:
+        kubeconfig: /etc/rancher/k3s/k3s.yaml
+        kind: Node
+        name: "{{ k3s_node_name }}"
+        wait: true
+        wait_condition:
+          type: Ready
+          status: "True"
+        wait_sleep: 5
+        wait_timeout: 60
+      delegate_to: "{{ k3s_api_host }}"
+      register: k3s_node_ready
+      until: k3s_node_ready.resources | default([]) | length > 0
+      retries: 5
+      delay: 5

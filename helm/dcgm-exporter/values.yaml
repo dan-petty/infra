@@ -1,0 +1,71 @@
+# NVIDIA DCGM Exporter Helm values template.
+# Chart: dcgm-exporter
+# Repo:  https://nvidia.github.io/dcgm-exporter/helm-charts
+#
+# Runs on NVIDIA GPU nodes with read-only root filesystem, dropped capabilities (plus SYS_ADMIN
+# for datacenter GPU hardware counters), writable /var/log and /tmp emptyDir mounts, and baseline
+# resources. Consumers set image.tag, customMetrics, and serviceMonitor overrides.
+
+runtimeClassName: nvidia
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: feature.node.kubernetes.io/pci-10de.present
+              operator: In
+              values: ["true"]
+        - matchExpressions:
+            - key: feature.node.kubernetes.io/cpu-model.vendor_id
+              operator: In
+              values: ["NVIDIA"]
+        - matchExpressions:
+            - key: nvidia.com/gpu.present
+              operator: In
+              values: ["true"]
+
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+securityContext:
+  runAsNonRoot: false
+  runAsUser: 0
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: ["ALL"]
+    add: ["SYS_ADMIN"]
+  readOnlyRootFilesystem: true
+
+extraConfigMapVolumes:
+  - name: hostengine-log
+    emptyDir:
+      sizeLimit: 256Mi
+  - name: tmp
+    emptyDir:
+      sizeLimit: 64Mi
+
+extraVolumeMounts:
+  - name: hostengine-log
+    mountPath: /var/log
+  - name: tmp
+    mountPath: /tmp
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 512Mi
+  limits:
+    cpu: 200m
+    memory: 768Mi
+
+rollingUpdate:
+  maxUnavailable: "50%"
+
+serviceMonitor:
+  enabled: false

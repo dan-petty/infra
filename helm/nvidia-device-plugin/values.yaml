@@ -1,0 +1,32 @@
+# NVIDIA Device Plugin Helm values template.
+# Chart: nvidia-device-plugin
+# Repo:  https://nvidia.github.io/k8s-device-plugin
+#
+# Enables GPU Feature Discovery (with NFD subchart), explicit RollingUpdate on nfd-worker,
+# standard GPU tolerations, and baseline resources. Consumers set time-slicing config as needed.
+
+deviceDiscoveryStrategy: auto
+runtimeClassName: nvidia
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+tolerations:
+  - key: nvidia.com/gpu
+    operator: Exists
+    effect: NoSchedule
+  - key: CriticalAddonsOnly
+    operator: Exists
+
+gfd:
+  enabled: true
+
+nfd:
+  worker:
+    updateStrategy:
+      type: RollingUpdate

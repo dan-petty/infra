@@ -224,3 +224,109 @@ misconfigurations:
       The Mattermost operator configures networking resources for installations; the owner
       accepted this HIGH judgment on 2026-11-23 for 30 days (dan-petty/infra#56)
     expired_at: 2026-12-23
+  # The SeaweedFS operator manages Services and Ingresses for SeaweedFS clusters in its namespace.
+  - id: KSV-0056
+    paths:
+      - "*-helm-seaweedfs-operator/*/Role-seaweedfs-operator-manager-role.yaml"
+    statement: >-
+      The SeaweedFS operator configures Services and Ingresses for SeaweedFS clusters; HIGH-only
+      3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # The trivy-operator ConfigMap holds boolean feature flags whose names contain the word SECRET.
+  - id: KSV-0109
+    paths:
+      - "*-helm-trivy-operator/*/ConfigMap-trivy-operator-config.yaml"
+    statement: >-
+      The trivy-operator ConfigMap holds boolean feature flags whose key names contain SECRET, not
+      secret values; HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # DCGM Exporter requires CAP_SYS_ADMIN to collect NVIDIA GPU profiling metrics via NVML.
+  - id: KSV-0005
+    paths:
+      - "*-helm-dcgm-exporter/*/DaemonSet-dcgm-exporter.yaml"
+    statement: >-
+      DCGM Exporter requires CAP_SYS_ADMIN for NVML GPU telemetry collection; HIGH-only 3-day
+      judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # DCGM Exporter runs with default security context to read GPU device telemetry on the node.
+  - id: KSV-0118
+    paths:
+      - "*-helm-dcgm-exporter/*/DaemonSet-dcgm-exporter.yaml"
+    statement: >-
+      DCGM Exporter uses the upstream node-level security context for GPU telemetry access;
+      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # kured requires host PID namespace to invoke nsenter against host PID 1 for controlled reboots.
+  - id: KSV-0010
+    paths:
+      - "*-helm-kured/*/DaemonSet-kured.yaml"
+    statement: >-
+      kured requires host PID namespace to enter PID 1 and trigger host reboots; HIGH-only 3-day
+      judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # kured requires a privileged container to enter the host mount and PID namespaces for reboot.
+  - id: KSV-0017
+    paths:
+      - "*-helm-kured/*/DaemonSet-kured.yaml"
+    statement: >-
+      kured requires a privileged container to run nsenter on the host for controlled reboots;
+      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # kured runs with default security context for host reboot privileges.
+  - id: KSV-0118
+    paths:
+      - "*-helm-kured/*/DaemonSet-kured.yaml"
+    statement: >-
+      kured runs as privileged host daemon to perform node reboots; HIGH-only 3-day judgment
+      pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # NVIDIA MPS control daemon requires host PID namespace to coordinate GPU MPS processes.
+  - id: KSV-0010
+    paths:
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
+    statement: >-
+      NVIDIA MPS control daemon requires host PID namespace to manage GPU MPS servers; HIGH-only
+      3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # NVIDIA device plugin and GFD DaemonSets write device state and feature files on the node.
+  - id: KSV-0014
+    paths:
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-gpu-feature-discovery.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin.yaml"
+    statement: >-
+      NVIDIA device plugin DaemonSets require writable root filesystems per upstream chart;
+      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # NVIDIA GFD and MPS DaemonSets require privileged GPU device access on the node.
+  - id: KSV-0017
+    paths:
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-gpu-feature-discovery.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
+    statement: >-
+      NVIDIA GFD and MPS DaemonSets require privileged access to inspect GPU devices; HIGH-only
+      3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # Upstream nvidia-device-plugin and NFD subchart workloads omit explicit default security contexts.
+  - id: KSV-0118
+    paths:
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-gpu-feature-discovery.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-node-feature-discovery-worker.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin.yaml"
+      - "*-helm-nvidia-device-plugin/*/Deployment-nvidia-device-plugin-node-feature-discovery-gc.yaml"
+      - "*-helm-nvidia-device-plugin/*/Deployment-nvidia-device-plugin-node-feature-discovery-master.yaml"
+      - "*-helm-nvidia-device-plugin/*/Job-nvidia-device-plugin-node-feature-discovery-prune.yaml"
+    statement: >-
+      Upstream nvidia-device-plugin and bundled NFD subchart use upstream security contexts;
+      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11
+  # NVIDIA GFD and NFD worker DaemonSets mount host directories to detect hardware features.
+  - id: KSV-0121
+    paths:
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-gpu-feature-discovery.yaml"
+      - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-node-feature-discovery-worker.yaml"
+    statement: >-
+      NVIDIA GFD and NFD worker mount host paths to detect GPU and node hardware features;
+      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
+    expired_at: 2026-12-11

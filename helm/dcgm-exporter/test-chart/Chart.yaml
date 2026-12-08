@@ -1,0 +1,7 @@
+apiVersion: v2
+name: test-chart
+version: 0.1.0
+dependencies:
+  - name: dcgm-exporter
+    version: "*"
+    repository: https://nvidia.github.io/dcgm-exporter/helm-charts

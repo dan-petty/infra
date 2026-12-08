@@ -1,0 +1,5 @@
+renovate:
+  cronjob:
+    schedule: "0 0 * * 1"
+  renovate:
+    config: '{"platform": "github"}'

@@ -1,0 +1,67 @@
+# Self-Hosted Renovate CronJob Helm values template.
+# Chart: renovate
+# Repo:  https://renovatebot.github.io/helm-charts
+#
+# Sets bounded CronJob defaults, Pod Security restricted contexts, read-only root filesystem,
+# dedicated non-privileged ServiceAccount with token automount disabled, and baseline resources.
+# Consumers set schedule, image pin, config, initContainers, extraContainers, and volumes.
+
+fullnameOverride: renovate
+
+cronjob:
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: "Forbid"
+  startingDeadlineSeconds: 600
+  activeDeadlineSeconds: 3000
+  ttlSecondsAfterFinished: 86400
+  jobBackoffLimit: 0
+  jobRestartPolicy: Never
+  annotations:
+    ignore-check.kube-linter.io/job-ttl-seconds-after-finished: >-
+      CronJob-created Jobs retain a finite TTL via ttlSecondsAfterFinished.
+    ignore-check.kube-linter.io/no-liveness-probe: >-
+      A Job runs to completion and activeDeadlineSeconds bounds hangs.
+    ignore-check.kube-linter.io/no-readiness-probe: A Job serves no traffic.
+
+pod:
+  annotations:
+    ignore-check.kube-linter.io/job-ttl-seconds-after-finished: >-
+      CronJob-created Jobs retain a finite TTL via ttlSecondsAfterFinished.
+    ignore-check.kube-linter.io/no-liveness-probe: >-
+      A Job runs to completion and activeDeadlineSeconds bounds hangs.
+    ignore-check.kube-linter.io/no-readiness-probe: A Job serves no traffic.
+
+renovate:
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop:
+        - ALL
+  persistence:
+    cache:
+      enabled: false
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+
+automountServiceAccountToken: false
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 12021
+  runAsGroup: 12021
+  fsGroup: 12021
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+    ephemeral-storage: 1Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+    ephemeral-storage: 12Gi

@@ -1,0 +1,23 @@
+# Kured (Kubernetes Reboot Daemon) Helm values template.
+# Chart: kured
+# Repo:  https://kubereboot.github.io/charts
+#
+# Sets safe serial node-reboot defaults (concurrency 1, drain timeout, lock release delay) and
+# baseline resources. Consumers set maintenance window times, blockingPodSelector, and
+# prometheusUrl / alertFilterRegexp.
+
+configuration:
+  timeZone: UTC
+  period: 15m
+  concurrency: 1
+  lockReleaseDelay: 30m
+  drainTimeout: 30m
+  alertFilterMatchOnly: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

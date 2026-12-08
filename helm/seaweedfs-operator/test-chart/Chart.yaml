@@ -1,0 +1,7 @@
+apiVersion: v2
+name: test-chart
+version: 0.1.0
+dependencies:
+  - name: seaweedfs-operator
+    version: "*"
+    repository: https://seaweedfs.github.io/seaweedfs-operator

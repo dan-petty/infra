@@ -1,0 +1,58 @@
+# Qdrant Vector Database Helm values template.
+# Chart: qdrant
+# Repo:  https://qdrant.github.io/qdrant-helm
+#
+# Disables telemetry, sets ClusterIP service, startup/liveness probes, Pod Security restricted
+# contexts with read-only root filesystem, and baseline resources. Consumers set API key env vars,
+# persistence storageClass/size, node affinity, and ServiceMonitor credentials.
+
+replicaCount: 1
+
+config:
+  telemetry_disabled: true
+  storage:
+    performance:
+      max_search_threads: 2
+
+service:
+  type: ClusterIP
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 1536Mi
+  limits:
+    memory: 3Gi
+
+startupProbe:
+  enabled: true
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 60
+
+livenessProbe:
+  enabled: true
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+containerSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  allowPrivilegeEscalation: false
+  privileged: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+
+updateVolumeFsOwnership: false
