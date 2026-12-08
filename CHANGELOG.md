@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.9](https://github.com/dan-petty/infra/compare/v0.36.8...v0.36.9) (2026-12-08)
+
+
+### Bug Fixes
+
+* **security:** enforce network policy with Cilium in the azure-aks module ([#450](https://github.com/dan-petty/infra/issues/450)) ([1d58312](https://github.com/dan-petty/infra/commit/1d583120346aee646f0c11346eb239ef05a6b813))
+
 ## [0.36.8](https://github.com/dan-petty/infra/compare/v0.36.7...v0.36.8) (2026-12-08)
 
 
