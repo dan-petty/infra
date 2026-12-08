@@ -58,6 +58,8 @@ jobs:
       contents: read
     # yamllint disable-line rule:line-length
     uses: dan-petty/github-workflows/.github/workflows/private-data.yml@11f4c28b119996416f893d45db72d1950ccf4b9a # v0.8.20
+    with:
+      gitleaks-config: .gitleaks.toml
     secrets:
       PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 

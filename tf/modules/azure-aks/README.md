@@ -55,7 +55,7 @@ environment, so the names, the region, the network and the authorized ranges hav
 | `min_node_count` | `2` | `min_count` of the autoscaler. |
 | `max_node_count` | `5` | `max_count` of the autoscaler. |
 | `vnet_address_space` | none | `address_space` of the virtual network. |
-| `subnet_address_prefix` | none | The address prefix of the subnet of the nodes and the Pods. |
+| `subnet_address_prefix` | none | The address prefix of the subnet, which holds the node addresses only. |
 | `api_server_authorized_ip_ranges` | none, at least one range | `authorized_ip_ranges` of the API server. |
 | `tags` | `{}` | `tags` of each resource. |
 
@@ -71,7 +71,21 @@ devops-cli stub. `cluster_endpoint` is `https://<fqdn>:443`, the host of the kub
 - Only `api_server_authorized_ip_ranges` can connect to the API server (trivy AZU-0041,
   dan-petty/devops-cli#5767). The input has no default, so the repository holds no address of an
   operator.
-- The cluster uses Azure CNI and a standard load balancer. The Service CIDR and the DNS address
-  are the defaults of AKS, the values that the stub set.
+- The cluster uses Azure CNI Overlay (`network_plugin = "azure"`,
+  `network_plugin_mode = "overlay"`) with the Cilium data plane (`network_dataplane = "cilium"`),
+  the Cilium network policy (`network_policy = "cilium"`) and a standard load balancer. Pods get
+  their addresses from the AKS default pod CIDR `10.244.0.0/16`, which must not overlap
+  `vnet_address_space`. The Service CIDR and the DNS address are the defaults of AKS, the values
+  that the stub set.
+- Trivy cannot read the `azapi_resource` of the AKS cluster, so no AKS rule of trivy (including
+  AZU-0041 and AZU-0043) checks this module.
 - Each Azure Verified Module gets `enable_telemetry = false`, so no module sends usage data to
   Microsoft.
+
+## Upgrade of an existing cluster
+
+A cluster that an earlier release of the module made cannot move from Azure CNI Node Subnet with
+no network policy to Azure CNI Overlay powered by Cilium in one `tofu apply`. AKS changes the IPAM
+mode and the data plane in two separate operations; the change to overlay cannot be reversed, and
+each change reimages the node pools
+([AKS CNI upgrade documentation](https://learn.microsoft.com/en-us/azure/aks/update-azure-cni)).
