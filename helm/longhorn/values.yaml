@@ -1,0 +1,41 @@
+# Longhorn Replicated Block Storage Helm values template.
+# Chart: longhorn
+# Repo:  https://charts.longhorn.io
+#
+# Disables preUpgradeChecker hook for Argo CD compatibility, keeps local-path as default class,
+# retains released volumes, restricts storage components to nodes labelled with
+# node.longhorn.io/create-default-disk=true, enforces strict replica anti-affinity, and disables
+# telemetry and upgrade checks. Consumers set cluster-specific replica counts.
+
+preUpgradeChecker:
+  jobEnabled: false
+
+persistence:
+  defaultClass: false
+  reclaimPolicy: Retain
+
+defaultSettings:
+  createDefaultDiskLabeledNodes: true
+  defaultDataPath: /var/lib/longhorn
+  replicaSoftAntiAffinity: false
+  nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+  nodeDrainPolicy: block-for-eviction-if-contains-last-replica
+  systemManagedComponentsNodeSelector: "node.longhorn.io/create-default-disk:true"
+  allowCollectingLonghornUsageMetrics: false
+  upgradeChecker: false
+
+longhornManager:
+  nodeSelector:
+    node.longhorn.io/create-default-disk: "true"
+
+longhornDriver:
+  nodeSelector:
+    node.longhorn.io/create-default-disk: "true"
+
+longhornGlobalManager:
+  nodeSelector:
+    node.longhorn.io/create-default-disk: "true"
+
+longhornUI:
+  nodeSelector:
+    node.longhorn.io/create-default-disk: "true"

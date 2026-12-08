@@ -229,65 +229,66 @@ misconfigurations:
     paths:
       - "*-helm-seaweedfs-operator/*/Role-seaweedfs-operator-manager-role.yaml"
     statement: >-
-      The SeaweedFS operator configures Services and Ingresses for SeaweedFS clusters; HIGH-only
-      3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      The SeaweedFS operator configures Services and Ingresses for SeaweedFS clusters; the owner
+      accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # The trivy-operator ConfigMap holds boolean feature flags whose names contain the word SECRET.
   - id: KSV-0109
     paths:
       - "*-helm-trivy-operator/*/ConfigMap-trivy-operator-config.yaml"
     statement: >-
       The trivy-operator ConfigMap holds boolean feature flags whose key names contain SECRET, not
-      secret values; HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      secret values; the owner accepted this HIGH judgment on 2026-12-08 for 30 days
+      (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # DCGM Exporter requires CAP_SYS_ADMIN to collect NVIDIA GPU profiling metrics via NVML.
   - id: KSV-0005
     paths:
       - "*-helm-dcgm-exporter/*/DaemonSet-dcgm-exporter.yaml"
     statement: >-
-      DCGM Exporter requires CAP_SYS_ADMIN for NVML GPU telemetry collection; HIGH-only 3-day
-      judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      DCGM Exporter requires CAP_SYS_ADMIN for NVML GPU telemetry collection; the owner accepted
+      this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # DCGM Exporter runs with default security context to read GPU device telemetry on the node.
   - id: KSV-0118
     paths:
       - "*-helm-dcgm-exporter/*/DaemonSet-dcgm-exporter.yaml"
     statement: >-
-      DCGM Exporter uses the upstream node-level security context for GPU telemetry access;
-      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      DCGM Exporter uses the upstream node-level security context for GPU telemetry access; the
+      owner accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # kured requires host PID namespace to invoke nsenter against host PID 1 for controlled reboots.
   - id: KSV-0010
     paths:
       - "*-helm-kured/*/DaemonSet-kured.yaml"
     statement: >-
-      kured requires host PID namespace to enter PID 1 and trigger host reboots; HIGH-only 3-day
-      judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      kured requires host PID namespace to enter PID 1 and trigger host reboots; the owner accepted
+      this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # kured requires a privileged container to enter the host mount and PID namespaces for reboot.
   - id: KSV-0017
     paths:
       - "*-helm-kured/*/DaemonSet-kured.yaml"
     statement: >-
-      kured requires a privileged container to run nsenter on the host for controlled reboots;
-      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      kured requires a privileged container to run nsenter on the host for controlled reboots; the
+      owner accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # kured runs with default security context for host reboot privileges.
   - id: KSV-0118
     paths:
       - "*-helm-kured/*/DaemonSet-kured.yaml"
     statement: >-
-      kured runs as privileged host daemon to perform node reboots; HIGH-only 3-day judgment
-      pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      kured runs as privileged host daemon to perform node reboots; the owner accepted this HIGH
+      judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # NVIDIA MPS control daemon requires host PID namespace to coordinate GPU MPS processes.
   - id: KSV-0010
     paths:
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
     statement: >-
-      NVIDIA MPS control daemon requires host PID namespace to manage GPU MPS servers; HIGH-only
-      3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      NVIDIA MPS control daemon requires host PID namespace to manage GPU MPS servers; the owner
+      accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # NVIDIA device plugin and GFD DaemonSets write device state and feature files on the node.
   - id: KSV-0014
     paths:
@@ -295,18 +296,18 @@ misconfigurations:
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin.yaml"
     statement: >-
-      NVIDIA device plugin DaemonSets require writable root filesystems per upstream chart;
-      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      NVIDIA device plugin DaemonSets require writable root filesystems per upstream chart; the
+      owner accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # NVIDIA GFD and MPS DaemonSets require privileged GPU device access on the node.
   - id: KSV-0017
     paths:
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-gpu-feature-discovery.yaml"
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-mps-control-daemon.yaml"
     statement: >-
-      NVIDIA GFD and MPS DaemonSets require privileged access to inspect GPU devices; HIGH-only
-      3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      NVIDIA GFD and MPS DaemonSets require privileged access to inspect GPU devices; the owner
+      accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # Upstream nvidia-device-plugin and NFD subchart workloads omit explicit default security contexts.
   - id: KSV-0118
     paths:
@@ -318,15 +319,115 @@ misconfigurations:
       - "*-helm-nvidia-device-plugin/*/Deployment-nvidia-device-plugin-node-feature-discovery-master.yaml"
       - "*-helm-nvidia-device-plugin/*/Job-nvidia-device-plugin-node-feature-discovery-prune.yaml"
     statement: >-
-      Upstream nvidia-device-plugin and bundled NFD subchart use upstream security contexts;
-      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      Upstream nvidia-device-plugin and bundled NFD subchart use upstream security contexts; the
+      owner accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
   # NVIDIA GFD and NFD worker DaemonSets mount host directories to detect hardware features.
   - id: KSV-0121
     paths:
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-gpu-feature-discovery.yaml"
       - "*-helm-nvidia-device-plugin/*/DaemonSet-nvidia-device-plugin-node-feature-discovery-worker.yaml"
     statement: >-
-      NVIDIA GFD and NFD worker mount host paths to detect GPU and node hardware features;
-      HIGH-only 3-day judgment pending owner expiry extension (dan-petty/infra#478)
-    expired_at: 2026-12-11
+      NVIDIA GFD and NFD worker mount host paths to detect GPU and node hardware features; the
+      owner accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # K8up manager reads backup repository credentials and encryption keys from Secrets.
+  - id: KSV-0041
+    paths:
+      - "*-helm-k8up/ClusterRole-k8up-manager.yaml"
+    statement: >-
+      K8up manager reads backup repository Secrets across scheduled namespaces; the owner accepted
+      this CRITICAL judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # K8up aggregated edit and view ClusterRoles grant wildcard resource access on k8up.io CRDs.
+  - id: KSV-0046
+    paths:
+      - "*-helm-k8up/ClusterRole-k8up-edit.yaml"
+      - "*-helm-k8up/ClusterRole-k8up-view.yaml"
+    statement: >-
+      K8up aggregated edit and view ClusterRoles cover k8up.io custom resources; the owner accepted
+      this CRITICAL judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # K8up executor runs pre-backup commands inside target application pods via pods/exec.
+  - id: KSV-0053
+    paths:
+      - "*-helm-k8up/ClusterRole-k8up-executor.yaml"
+    statement: >-
+      K8up executor runs backup commands inside annotated pods via pods/exec; the owner accepted
+      this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn CSI and manager ClusterRoles read backup target and volume encryption Secrets.
+  - id: KSV-0041
+    paths:
+      - "*-helm-longhorn/ClusterRole-longhorn-csi-secret-role.yaml"
+      - "*-helm-longhorn/ClusterRole-longhorn-role.yaml"
+    statement: >-
+      Longhorn manager and CSI provisioner read backup and encryption Secrets; the owner accepted
+      this CRITICAL judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn manager ClusterRole and Role reconcile longhorn.io custom resources with wildcard verbs.
+  - id: KSV-0045
+    paths:
+      - "*-helm-longhorn/ClusterRole-longhorn-role.yaml"
+      - "*-helm-longhorn/*/Role-longhorn.yaml"
+    statement: >-
+      Longhorn manager reconciles longhorn.io custom resources with wildcard verbs; the owner
+      accepted this CRITICAL judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn namespace Role manages instance-manager and engine pods in longhorn-system.
+  - id: KSV-0050
+    paths:
+      - "*-helm-longhorn/*/Role-longhorn.yaml"
+    statement: >-
+      Longhorn manager creates and manages instance-manager pods in longhorn-system; the owner
+      accepted this CRITICAL judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn manager manages mutating and validating admission webhooks for volume CRDs.
+  - id: KSV-0114
+    paths:
+      - "*-helm-longhorn/ClusterRole-longhorn-role.yaml"
+    statement: >-
+      Longhorn manager manages mutating and validating webhook configurations for volume CRDs; the
+      owner accepted this CRITICAL judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn upstream workloads write runtime state on their container filesystems.
+  - id: KSV-0014
+    paths:
+      - "*-helm-longhorn/*/DaemonSet-longhorn-manager.yaml"
+      - "*-helm-longhorn/*/Deployment-longhorn-driver-deployer.yaml"
+      - "*-helm-longhorn/*/Deployment-longhorn-global-manager.yaml"
+      - "*-helm-longhorn/*/Deployment-longhorn-ui.yaml"
+      - "*-helm-longhorn/*/Job-longhorn-post-upgrade.yaml"
+      - "*-helm-longhorn/*/Job-longhorn-uninstall.yaml"
+    statement: >-
+      Longhorn upstream components require writable root filesystems per upstream chart; the owner
+      accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn manager DaemonSet requires privileged mode to attach host iSCSI block devices.
+  - id: KSV-0017
+    paths:
+      - "*-helm-longhorn/*/DaemonSet-longhorn-manager.yaml"
+    statement: >-
+      Longhorn manager requires privileged host access to attach iSCSI block devices; the owner
+      accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn namespace Role manages internal Services for instance managers and engines.
+  - id: KSV-0056
+    paths:
+      - "*-helm-longhorn/*/Role-longhorn.yaml"
+    statement: >-
+      Longhorn manager configures Services in longhorn-system for storage engines; the owner
+      accepted this HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
+  # Longhorn upstream workloads use upstream default security contexts.
+  - id: KSV-0118
+    paths:
+      - "*-helm-longhorn/*/DaemonSet-longhorn-manager.yaml"
+      - "*-helm-longhorn/*/Deployment-longhorn-global-manager.yaml"
+      - "*-helm-longhorn/*/Deployment-longhorn-ui.yaml"
+      - "*-helm-longhorn/*/Job-longhorn-post-upgrade.yaml"
+      - "*-helm-longhorn/*/Job-longhorn-uninstall.yaml"
+    statement: >-
+      Longhorn upstream workloads use upstream default security contexts; the owner accepted this
+      HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
+    expired_at: 2027-01-07
