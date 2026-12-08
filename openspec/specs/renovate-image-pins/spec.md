@@ -7,7 +7,7 @@ The shared Renovate preset `renovate/k8s.json` writes the digest of an image nex
 ## Requirements
 
 ### Requirement: The Kubernetes managers pin the digest of an image
-`renovate/k8s.json` SHALL set `pinDigests` for the managers `kubernetes`, `helm-values` and `argocd` with one package rule restricted by `matchCurrentValue` so only dependencies with a non-empty tag or version receive digest pins. A tag stays next to its digest, and untagged base images whose tag and digest live in `kustomization.yaml` remain untagged and unpinned in the manifest.
+`renovate/k8s.json` SHALL set `pinDigests` for `kubernetes` and `helm-values` with one package rule restricted by `matchCurrentValue`, so only a tagged dependency receives a pin, and for `argocd` with a second rule restricted to the `docker` datasource and to a dependency that carries a `replaceString`, so only a `kustomize.images` entry receives one. A tag stays next to its digest, and untagged base images whose tag and digest live in `kustomization.yaml` stay untagged and unpinned.
 
 #### Scenario: A tagged manifest gets a digest pin
 - **WHEN** a lookup dry run of Renovate (`RENOVATE_DRY_RUN=lookup renovate --platform=local`) runs on a manifest under `k8s/` with `image: nginx:1.25` and the rules of `renovate/k8s.json`
@@ -16,6 +16,10 @@ The shared Renovate preset `renovate/k8s.json` writes the digest of an image nex
 #### Scenario: An untagged manifest gets no digest pin
 - **WHEN** a lookup dry run of Renovate (`RENOVATE_DRY_RUN=lookup renovate --platform=local`) runs on a manifest under `k8s/` with an untagged `image: docker.io/valkey/valkey` and the rules of `renovate/k8s.json`
 - **THEN** it plans no update for `docker.io/valkey/valkey`
+
+#### Scenario: An Argo CD dependency with no field for a digest gets no pin
+- **WHEN** a lookup dry run of Renovate (`RENOVATE_DRY_RUN=lookup renovate --platform=local`) runs on an Argo CD Application whose `spec.sources` hold a git source at `v0.36.3`, an OCI Helm chart at `0.15.1` and a `kustomize.images` entry `nginx=nginx:1.25`, with the rules of `renovate/k8s.json`
+- **THEN** it plans one `pinDigest` update for the entry `nginx`, and none for the git source and the OCI Helm chart
 
 #### Scenario: The preset stays valid
 - **WHEN** `renovate-config-validator --strict renovate/k8s.json` runs
