@@ -81,6 +81,10 @@ stub. The GKE module marks the endpoint as sensitive, so `cluster_endpoint` is s
 - The nodes are private (trivy GCP-0059): they have no public address. The API endpoint stays
   public. A Cloud router and a Cloud NAT (`<cluster_name>-router`, `<cluster_name>-nat`) give the
   nodes egress.
+- The cluster uses GKE Dataplane V2 (`datapath_provider = "ADVANCED_DATAPATH"`), which always enforces
+  the Kubernetes NetworkPolicy objects of the workloads (trivy GCP-0056). `network_policy` stays at its
+  default `false`: the upstream submodule `safer-cluster` sets the same pair, because Dataplane V2 and
+  the Calico network policy add-on conflict.
 
 ## Upgrade of an existing cluster
 
@@ -89,3 +93,10 @@ of the cluster and of its node pool. The provider can replace the node pool, whi
 recreates each node, and can replace the cluster. Read the plan of `tofu plan` before `tofu apply`.
 The resource addresses stay the same, because the submodule `private-cluster` replaces the root
 module under the same name.
+
+GKE Dataplane V2 can only be set when GKE creates a cluster, and `datapath_provider` is `ForceNew` in
+the Google provider. The first release with this setting therefore replaces a cluster that an earlier
+release of the module made, and its node pool with it. The module default is `deletion_protection =
+true`, so `tofu apply` stops with "Cannot destroy cluster because deletion_protection is set to
+true" until the consumer sets `deletion_protection = false`; the apply then replaces the cluster,
+and the workloads come back from the manifests of the consumer.
