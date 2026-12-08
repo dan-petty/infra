@@ -1,7 +1,20 @@
+<<<<<<< before updating
 # Labels the roadmap jobs read and apply in this repository (devops-cli ADR 0001).
 # Intake reads the type/ labels from this file; sync them with: devops gh labels sync
 # Add this repository's own scope/ labels below. The PR title check accepts the scopes that
 # .github/workflows/pr-title-caller.yml lists, so add the name of a new scope/ label there too.
+=======
+# The labels of this repository only. `devops repos onboard` adds each label that is missing on
+# GitHub. The workflow labels, such as type/* and status/*, come from devops-cli. Intake gives an
+# issue the scope/* label of its Conventional Commit scope. The Copier answer `scopes` gives both
+# these scope/* labels and the list of scopes of the PR title check, which the template writes into
+# .github/workflows/pr-title.yml; the check reads no labels file. It also accepts ci, deps, docs,
+# main and spec in every repository, with or without a label. Each scope/* label is gray (DCDCD6),
+# as in devops-cli. The template writes this file from the answers scopes, scope_descriptions and
+# extra_labels: change a scope, its description or a label of this repository that is not a scope
+# with `copier update --data scopes=<scopes>`, `--data scope_descriptions=<mapping>` or
+# `--data extra_labels=<mapping>`, not here.
+>>>>>>> after updating
 
 # ── Type labels: intake assigns one of these (type/epic aside) ────────────────
 - name: "type/feature"
