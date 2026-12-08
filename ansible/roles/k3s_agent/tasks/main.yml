@@ -4,7 +4,9 @@
     that:
       - k3s_agent_version | length > 0
       - k3s_agent_server_url | length > 0
-    fail_msg: Set k3s_agent_version (or k3s_version) and k3s_agent_server_url (or k3s_server_url) before running dan_petty.infra.k3s_agent.
+    fail_msg: >-
+      Set k3s_agent_version (or k3s_version) and k3s_agent_server_url (or k3s_server_url)
+      before running dan_petty.infra.k3s_agent.
 
 - name: Create Rancher K3s configuration directory on agent
   ansible.builtin.file:
@@ -67,5 +69,7 @@
 - name: Ensure k3s-agent systemd service is started and enabled
   ansible.builtin.systemd:
     name: k3s-agent
-    state: "{{ 'restarted' if (k3s_agent_config.changed or k3s_agent_env.changed or k3s_agent_kubelet_config_result.changed) else 'started' }}"
+    state: >-
+      {{ 'restarted' if (k3s_agent_config.changed or k3s_agent_env.changed
+      or k3s_agent_kubelet_config_result.changed) else 'started' }}
     enabled: true

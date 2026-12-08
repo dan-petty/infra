@@ -61,7 +61,9 @@
 - name: Ensure K3s server systemd service is started and enabled
   ansible.builtin.systemd:
     name: k3s
-    state: "{{ 'restarted' if (k3s_server_config.changed or k3s_server_kubelet_config_result.changed or k3s_server_audit_policy.changed) else 'started' }}"
+    state: >-
+      {{ 'restarted' if (k3s_server_config.changed or k3s_server_kubelet_config_result.changed
+      or k3s_server_audit_policy.changed) else 'started' }}
     enabled: true
 
 - name: Install python3-kubernetes on K3s server

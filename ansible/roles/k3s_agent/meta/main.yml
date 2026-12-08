@@ -1,7 +1,7 @@
 ---
 galaxy_info:
   author: dan-petty
-  description: Provision and join a K3s worker agent node to a K3s server without persisting the join token in systemd env files.
+  description: Provision and join a K3s worker agent node without persisting join tokens in systemd env files.
   license: MIT
   min_ansible_version: "2.20"
   platforms:
