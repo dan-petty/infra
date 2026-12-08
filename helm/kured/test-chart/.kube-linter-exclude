@@ -1,0 +1,6 @@
+# Upstream kured DaemonSet requires hostPID and privileged mode to invoke nsenter on PID 1 for
+# controlled node reboots (dan-petty/infra#478).
+host-pid
+privilege-escalation-container
+privileged-container
+run-as-non-root

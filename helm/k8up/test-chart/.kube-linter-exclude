@@ -1,0 +1,7 @@
+# Upstream k8up chart omits probes and update strategy on its operator Deployment and passes
+# configuration env vars and cleanup hook Job without TTL (dan-petty/infra#481).
+env-var-secret
+job-ttl-seconds-after-finished
+no-liveness-probe
+no-readiness-probe
+no-rolling-update-strategy

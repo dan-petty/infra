@@ -1,0 +1,3 @@
+# Upstream trivy-operator chart exposes no update strategy value for its Deployment and
+# built-in Trivy server StatefulSet (dan-petty/infra#478).
+no-rolling-update-strategy

@@ -115,31 +115,30 @@ entry admits only its finding on its object.
 
 ## kube-linter judgments
 
-kube-linter has no ignore file. The shared workflow `k8s-validate.yml` runs it with the shared
-`.kube-linter.yaml` and turns off a check only through its input `kube-linter-exclude`, which gives
-each name to `kube-linter --exclude`. The job `k8s-validate` of CI turns off no check. The test
-charts of the upstream charts below run in their own jobs, so a turned-off check covers only
-that chart. The reason of each exclusion is in a comment of `ci.yml` next to the exclusion. An
-exclusion has no expiry date. On each bump of an upstream chart, an agent runs the strict call
-without the exclusion of that chart. When it exits 0, the agent removes the exclusion in the same
-pull request, and a second agent checks the pull request in one comment. When that review fails, the
-agent retries once, then stops and comments the evidence.
+kube-linter has no native ignore file. The shared workflow `k8s-validate.yml` runs it with the
+shared `.kube-linter.yaml` and reads an optional `.kube-linter-exclude` file inside a Helm chart
+directory (`helm/<chart>/test-chart/.kube-linter-exclude`). Each non-comment line gives one check
+name to `kube-linter --exclude` for that chart only. All other charts run in the same `k8s-validate`
+job with no exclusions. The reason for each exclusion is documented in comments inside the
+`.kube-linter-exclude` file and in the table below. An exclusion has no expiry date. On each bump of
+an upstream chart, an agent tests the chart without its `.kube-linter-exclude` entries and removes
+any check that no longer triggers.
 
-| Job | Excluded check | Reason |
+| Chart | Excluded check | Reason |
 | --- | --- | --- |
-| `k8s-validate-mattermost-operator` | `no-liveness-probe` | Upstream deployment template omits liveness probe. |
-| `k8s-validate-mattermost-operator` | `no-readiness-probe` | Upstream deployment template omits readiness probe. |
-| `k8s-validate-mattermost-operator` | `no-rolling-update-strategy` | Upstream deployment template omits update strategy. |
-| `k8s-validate-mattermost-operator` | `non-existent-service-account` | Upstream serviceaccount template omits namespace. |
-| `k8s-validate-mattermost-operator` | `unset-cpu-requirements` | Upstream deployment template hardcodes no resources. |
-| `k8s-validate-mattermost-operator` | `unset-memory-requirements` | Upstream deployment template hardcodes no resources. |
-| `k8s-validate-pyroscope` | `no-liveness-probe` | Upstream statefulset template omits liveness probe. |
-| `k8s-validate-pyroscope` | `no-rolling-update-strategy` | Upstream statefulset template omits update strategy. |
-| `k8s-validate-actions-runner-controller` | `liveness-port`, `readiness-port`, `no-rolling-update-strategy` | Upstream controller deployment binds probes on `:8081` without a containerPort and exposes no update strategy value. |
-| `k8s-validate-seaweedfs-operator` | `no-rolling-update-strategy` | Upstream deployment template exposes no update strategy value. |
-| `k8s-validate-trivy-operator` | `no-rolling-update-strategy` | Upstream deployment and server statefulset templates expose no update strategy value. |
-| `k8s-validate-dcgm-exporter` | `privilege-escalation-container`, `run-as-non-root` | Upstream GPU exporter DaemonSet runs as root with `SYS_ADMIN` for NVML telemetry. |
-| `k8s-validate-kured` | `host-pid`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root` | Upstream reboot DaemonSet requires hostPID and privileged mode to invoke `nsenter` on PID 1. |
-| `k8s-validate-nvidia-device-plugin` | `host-pid`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `sensitive-host-mounts` | Upstream GPU device plugin and bundled NFD DaemonSets require host GPU mounts and privileged access, and omit upstream probes. |
-| `k8s-validate-k8up` | `env-var-secret`, `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-readiness-probe`, `no-rolling-update-strategy` | Upstream operator Deployment omits probes and update strategy; cleanup hook Job omits TTL. |
-| `k8s-validate-longhorn` | `dangling-service`, `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `unset-cpu-requirements`, `unset-memory-requirements` | Upstream storage DaemonSets and Deployments require privileged host iSCSI access and omit probes, read-only root filesystems, and resource limits. |
+| `mattermost-operator` | `no-liveness-probe` | Upstream deployment template omits liveness probe. |
+| `mattermost-operator` | `no-readiness-probe` | Upstream deployment template omits readiness probe. |
+| `mattermost-operator` | `no-rolling-update-strategy` | Upstream deployment template omits update strategy. |
+| `mattermost-operator` | `non-existent-service-account` | Upstream serviceaccount template omits namespace. |
+| `mattermost-operator` | `unset-cpu-requirements` | Upstream deployment template hardcodes no resources. |
+| `mattermost-operator` | `unset-memory-requirements` | Upstream deployment template hardcodes no resources. |
+| `pyroscope` | `no-liveness-probe` | Upstream statefulset template omits liveness probe. |
+| `pyroscope` | `no-rolling-update-strategy` | Upstream statefulset template omits update strategy. |
+| `actions-runner-controller` | `liveness-port`, `readiness-port`, `no-rolling-update-strategy` | Upstream controller deployment binds probes on `:8081` without a containerPort and exposes no update strategy value. |
+| `seaweedfs-operator` | `no-rolling-update-strategy` | Upstream deployment template exposes no update strategy value. |
+| `trivy-operator` | `no-rolling-update-strategy` | Upstream deployment and server statefulset templates expose no update strategy value. |
+| `dcgm-exporter` | `privilege-escalation-container`, `run-as-non-root` | Upstream GPU exporter DaemonSet runs as root with `SYS_ADMIN` for NVML telemetry. |
+| `kured` | `host-pid`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root` | Upstream reboot DaemonSet requires hostPID and privileged mode to invoke `nsenter` on PID 1. |
+| `nvidia-device-plugin` | `host-pid`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `sensitive-host-mounts` | Upstream GPU device plugin and bundled NFD DaemonSets require host GPU mounts and privileged access, and omit upstream probes. |
+| `k8up` | `env-var-secret`, `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-readiness-probe`, `no-rolling-update-strategy` | Upstream operator Deployment omits probes and update strategy; cleanup hook Job omits TTL. |
+| `longhorn` | `dangling-service`, `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `unset-cpu-requirements`, `unset-memory-requirements` | Upstream storage DaemonSets and Deployments require privileged host iSCSI access and omit probes, read-only root filesystems, and resource limits. |

@@ -1,0 +1,3 @@
+# Upstream seaweedfs-operator chart exposes no deployment update strategy value
+# (dan-petty/infra#478).
+no-rolling-update-strategy

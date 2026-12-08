@@ -1,0 +1,4 @@
+# Upstream dcgm-exporter DaemonSet runs as root with SYS_ADMIN for NVML GPU telemetry
+# (dan-petty/infra#478).
+privilege-escalation-container
+run-as-non-root

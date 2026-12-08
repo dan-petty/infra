@@ -1,0 +1,4 @@
+# Upstream pyroscope chart omits liveness probe and update strategy on its StatefulSet with no
+# values fields to set them (dan-petty/infra#90).
+no-liveness-probe
+no-rolling-update-strategy

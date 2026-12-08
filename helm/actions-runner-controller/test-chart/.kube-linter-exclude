@@ -1,0 +1,5 @@
+# Upstream gha-runner-scale-set-controller binds probes on :8081 without a named containerPort
+# and exposes no deployment update strategy value (dan-petty/infra#478).
+liveness-port
+no-rolling-update-strategy
+readiness-port
