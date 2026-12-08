@@ -1,0 +1,91 @@
+---
+- name: Require k3s_server_version
+  ansible.builtin.assert:
+    that:
+      - k3s_server_version | length > 0
+    fail_msg: Set k3s_server_version (or k3s_version) before running dan_petty.infra.k3s_server.
+
+- name: Create Rancher K3s configuration directory
+  ansible.builtin.file:
+    path: /etc/rancher/k3s
+    state: directory
+    mode: "0755"
+
+- name: Deploy K3s API server audit policy
+  ansible.builtin.template:
+    src: audit-policy.yaml.j2
+    dest: /etc/rancher/k3s/audit-policy.yaml
+    mode: "0600"
+  register: k3s_server_audit_policy
+
+- name: Deploy K3s server configuration file
+  ansible.builtin.template:
+    src: k3s-config.yaml.j2
+    dest: /etc/rancher/k3s/config.yaml
+    mode: "0644"
+  register: k3s_server_config
+
+- name: Create K3s kubelet config drop-in directory
+  ansible.builtin.file:
+    path: /var/lib/rancher/k3s/agent/etc/kubelet.conf.d
+    state: directory
+    mode: "0700"
+
+- name: Deploy K3s kubelet config drop-in
+  ansible.builtin.copy:
+    content: "{{ k3s_server_kubelet_config | combine(k3s_server_kubelet_host_config) | to_nice_yaml(indent=2) }}"
+    dest: "/var/lib/rancher/k3s/agent/etc/kubelet.conf.d/{{ k3s_server_kubelet_dropin_name }}"
+    mode: "0600"
+  register: k3s_server_kubelet_config_result
+
+- name: Check if K3s server binary exists
+  ansible.builtin.stat:
+    path: /usr/local/bin/k3s
+  register: k3s_server_binary
+
+- name: Download K3s install script
+  ansible.builtin.get_url:
+    url: https://get.k3s.io
+    dest: /tmp/k3s-install.sh
+    mode: "0700"
+  when: not k3s_server_binary.stat.exists
+
+- name: Execute K3s server installation script
+  ansible.builtin.command:
+    cmd: /tmp/k3s-install.sh
+    creates: /usr/local/bin/k3s
+  environment:
+    INSTALL_K3S_VERSION: "{{ k3s_server_version }}"
+  when: not k3s_server_binary.stat.exists
+
+- name: Ensure K3s server systemd service is started and enabled
+  ansible.builtin.systemd:
+    name: k3s
+    state: >-
+      {{ 'restarted' if (k3s_server_config.changed or k3s_server_kubelet_config_result.changed
+      or k3s_server_audit_policy.changed) else 'started' }}
+    enabled: true
+
+- name: Install python3-kubernetes on K3s server
+  ansible.builtin.apt:
+    name: python3-kubernetes
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  check_mode: false
+
+- name: Wait for K3s server node to report Ready
+  kubernetes.core.k8s_info:
+    kubeconfig: /etc/rancher/k3s/k3s.yaml
+    kind: Node
+    name: "{{ k3s_server_node_name }}"
+    wait: true
+    wait_condition:
+      type: Ready
+      status: "True"
+    wait_sleep: 3
+    wait_timeout: 30
+  register: k3s_server_node_ready
+  until: k3s_server_node_ready.resources | default([]) | length > 0
+  retries: 3
+  delay: 3

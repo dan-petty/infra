@@ -21,11 +21,16 @@ gives the hosts and the values.
 | [`nvidia`](roles/nvidia/README.md) | None | The NVIDIA driver and the NVIDIA Container Toolkit of a Debian k3s node, a driver branch pin and a GPU power limit. |
 | [`gvisor`](roles/gvisor/README.md) | `gvisor.yml` | The pinned gVisor runtime (`runsc`) of a Debian k3s node, and the node label of its RuntimeClass. |
 | [`cpu_tuning`](roles/cpu_tuning/README.md) | `cpu_tuning.yml` | The CPU power limits and the disabled CPU idle states of a host, at each boot. |
+| [`k3s_server`](roles/k3s_server/README.md) | `k3s_server.yml` | Install and configure a pinned k3s control-plane server with CIS-hardened kubelet and API audit policy. |
+| [`k3s_agent`](roles/k3s_agent/README.md) | `k3s_agent.yml` | Join and configure a pinned k3s worker agent with hardened kubelet eviction and runtime defaults. |
 | None | `00_bootstrap_user.yml` | Bootstrap dedicated Ansible automation user on Debian nodes. |
 | None | `06_cluster_backup.yml` | Snapshot k3s control plane database (SQLite/etcd), archive TLS tokens, certificates and manifests. |
 | None | `09_system_update.yml` | Rolling system package upgrade and maintenance across Debian nodes. |
 | None | `11_secrets_encryption.yml` | Encrypt Kubernetes Secrets at rest on the k3s server (aescbc). |
 | None | `13_crash_capture.yml` | Capture kernel log of a host crash: kdump, hardware watchdog, persistent journal, and optional netconsole. |
+| None | `16_hang_watchdog.yml` | Harden node hang recovery with systemd RuntimeWatchdog, hung-task panic sysctl, and k3s kubelet drop-in. |
+| None | `17_replicated_storage.yml` | Install `open-iscsi`, `nfs-common`, and `cryptsetup` prerequisites for replicated block storage. |
+| None | `configure_registries.yml` | Configure `/etc/rancher/k3s/registries.yaml` registry mirrors and reload k3s services. |
 | None | `health_check.yml` | Diagnostic inspection across Debian nodes: uptime, memory, disk, k3s service, and NVIDIA GPU telemetry. |
 | `example` | `example.yml` | Fixtures: they let the Ansible job of CI prove that `ansible-lint` and `ansible-galaxy collection build` run. |
 

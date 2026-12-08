@@ -1,0 +1,7 @@
+apiVersion: v2
+name: test-chart
+version: 0.1.0
+dependencies:
+  - name: nvidia-device-plugin
+    version: "*"
+    repository: https://nvidia.github.io/k8s-device-plugin

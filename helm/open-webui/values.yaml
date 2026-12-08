@@ -1,0 +1,94 @@
+# Open WebUI Helm values template.
+# Chart: open-webui
+# Repo:  https://open-webui.github.io/helm-charts
+#
+# Disables bundled Ollama/Pipelines/Redis subcharts, sets non-root read-only root filesystem
+# contexts with writable /tmp and static emptyDir mounts, explicit probes, RollingUpdate strategy,
+# and baseline resources. Consumers set image tag, gateway URLs, env vars, persistence, and
+# affinities.
+
+ollama:
+  enabled: false
+
+pipelines:
+  enabled: false
+
+enableOpenaiApi: true
+
+websocket:
+  redis:
+    enabled: false
+
+strategy:
+  type: RollingUpdate
+
+readinessProbe:
+  httpGet:
+    path: /health/db
+    port: http
+  periodSeconds: 5
+  failureThreshold: 3
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 5
+  failureThreshold: 60
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: static
+    emptyDir: {}
+
+volumeMounts:
+  container:
+    - name: tmp
+      mountPath: /tmp
+    - name: static
+      mountPath: /app/backend/open_webui/static
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 800Mi
+  limits:
+    cpu: 4000m
+    memory: 4Gi
+
+copyAppData:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+persistence:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false

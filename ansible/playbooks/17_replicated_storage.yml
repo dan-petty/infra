@@ -1,0 +1,57 @@
+---
+# 17_replicated_storage.yml — Prepare cluster nodes for replicated block storage (iSCSI + NFS)
+# and label them for Longhorn default disk creation.
+- name: Prepare a node for replicated block volumes
+  hosts: "{{ target_hosts }}"
+  become: true
+  gather_facts: false
+  vars:
+    replicated_storage_api_host: "{{ groups[k3s_server_group | default('k3s_server')][0] }}"
+    replicated_storage_node_name: "{{ inventory_hostname | splitext | first }}"
+
+  tasks:
+    - name: Install the iSCSI initiator and NFS client
+      ansible.builtin.apt:
+        name:
+          - open-iscsi
+          - nfs-common
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Load the iSCSI TCP module now and at each boot
+      community.general.modprobe:
+        name: iscsi_tcp
+        state: present
+        persistent: present
+
+    - name: Start the iSCSI daemon now and at each boot
+      ansible.builtin.systemd:
+        name: iscsid
+        enabled: true
+        state: started
+
+    - name: Install python3-kubernetes on the K3s server
+      ansible.builtin.apt:
+        name: python3-kubernetes
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+      check_mode: false
+      delegate_to: "{{ replicated_storage_api_host }}"
+      run_once: true
+
+    - name: Label the node for replicated storage default disk
+      kubernetes.core.k8s:
+        kubeconfig: /etc/rancher/k3s/k3s.yaml
+        state: patched
+        definition:
+          apiVersion: v1
+          kind: Node
+          metadata:
+            name: "{{ replicated_storage_node_name }}"
+            labels:
+              node.longhorn.io/create-default-disk: "true"
+      register: replicated_storage_label
+      failed_when: not (replicated_storage_label.result | default({}))
+      delegate_to: "{{ replicated_storage_api_host }}"

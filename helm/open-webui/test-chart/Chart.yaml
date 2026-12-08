@@ -1,0 +1,7 @@
+apiVersion: v2
+name: test-chart
+version: 0.1.0
+dependencies:
+  - name: open-webui
+    version: "*"
+    repository: https://open-webui.github.io/helm-charts

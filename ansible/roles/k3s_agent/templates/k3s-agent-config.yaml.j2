@@ -1,0 +1,12 @@
+---
+server: "{{ k3s_agent_server_url }}"
+token: "{{ k3s_agent_join_token }}"
+{% if k3s_agent_node_ip is defined and k3s_agent_node_ip != "" %}
+node-ip: "{{ k3s_agent_node_ip }}"
+{% endif %}
+{% if k3s_agent_kubelet_args | default([]) | length > 0 %}
+kubelet-arg:
+{% for arg in k3s_agent_kubelet_args %}
+  - "{{ arg }}"
+{% endfor %}
+{% endif %}

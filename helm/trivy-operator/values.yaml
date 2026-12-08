@@ -1,0 +1,70 @@
+# Trivy Operator Helm values template.
+# Chart: trivy-operator
+# Repo:  https://aquasecurity.github.io/helm-charts/
+#
+# Enables vulnerability, config-audit, and RBAC assessment scanners with built-in Trivy server,
+# Pod Security restricted contexts on operator, server, and scan pods, baseline resources, and
+# ServiceMonitor enabled. Consumers set excludeImages, skipResourceByLabels, and registry mirrors.
+
+operator:
+  vulnerabilityScannerEnabled: true
+  sbomGenerationEnabled: false
+  configAuditScannerEnabled: true
+  rbacAssessmentScannerEnabled: true
+  infraAssessmentScannerEnabled: false
+  clusterComplianceEnabled: false
+  exposedSecretScannerEnabled: false
+  builtInTrivyServer: true
+  scanJobsConcurrentLimit: 2
+  scanJobTimeout: 15m
+  accessGlobalSecretsAndServiceAccount: false
+
+trivyOperator:
+  scanJobPodTemplatePodSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 10000
+    runAsGroup: 10000
+    seccompProfile:
+      type: RuntimeDefault
+
+trivy:
+  severity: HIGH,CRITICAL
+  ignoreUnfixed: true
+  timeout: 15m0s
+  storageClassEnabled: false
+  server:
+    podSecurityContext:
+      runAsNonRoot: true
+      runAsUser: 65534
+      runAsGroup: 65534
+      fsGroup: 65534
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      privileged: false
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+          - ALL
+
+compliance:
+  specs: []
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10000
+  runAsGroup: 10000
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+serviceMonitor:
+  enabled: true

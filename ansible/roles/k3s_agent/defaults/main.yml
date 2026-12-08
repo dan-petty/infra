@@ -1,0 +1,9 @@
+---
+k3s_agent_version: "{{ k3s_version | default('') }}"
+k3s_agent_server_url: "{{ k3s_server_url | default('') }}"
+k3s_agent_server_group: "{{ k3s_server_group | default('k3s_server') }}"
+k3s_agent_node_ip: "{{ k3s_node_ip | default('') }}"
+k3s_agent_kubelet_args: "{{ k3s_kubelet_args | default([]) }}"
+k3s_agent_kubelet_config: "{{ k3s_kubelet_config | default({}) }}"
+k3s_agent_kubelet_host_config: "{{ k3s_kubelet_host_config | default({}) }}"
+k3s_agent_kubelet_dropin_name: "{{ k3s_kubelet_dropin_name | default('50-cluster.conf') }}"

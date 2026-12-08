@@ -1,0 +1,7 @@
+apiVersion: v2
+name: test-chart
+version: 0.1.0
+dependencies:
+  - name: trivy-operator
+    version: "*"
+    repository: https://aquasecurity.github.io/helm-charts/

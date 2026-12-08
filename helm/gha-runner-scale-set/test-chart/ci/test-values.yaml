@@ -1,0 +1,6 @@
+gha-runner-scale-set:
+  githubConfigUrl: "https://github.com/example/example"
+  githubConfigSecret: "example-runner-app"
+  controllerServiceAccount:
+    namespace: arc-system
+    name: actions-runner-controller-gha-rs-controller

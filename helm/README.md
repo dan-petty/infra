@@ -45,6 +45,17 @@ The unit tests of the template are in `test-chart/tests/`.
 | [`argocd-image-updater`](argocd-image-updater/values.yaml) | `argocd-image-updater` from `https://argoproj.github.io/argo-helm` | Argo CD Image Updater: non-root security context, requests and limits, and metrics. | dan-petty/homelab#94. |
 | [`mattermost-operator`](mattermost-operator/values.yaml) | `mattermost-operator` from `https://helm.mattermost.com` | Mattermost operator: non-root security context, read-only root filesystem, dropped capabilities. | dan-petty/homelab#93. |
 | [`pyroscope`](pyroscope/values.yaml) | `pyroscope` from `https://grafana.github.io/helm-charts` | Grafana Pyroscope continuous profiling: monolithic mode, non-root security context, read-only root filesystem, requests and limits. | dan-petty/homelab#819. |
+| [`actions-runner-controller`](actions-runner-controller/values.yaml) | `gha-runner-scale-set-controller` from `oci://ghcr.io/actions/actions-runner-controller-charts` | GitHub Actions Runner Controller: non-root security context, read-only root filesystem, health probe address, requests and limits. | dan-petty/homelab#1103. |
+| [`dcgm-exporter`](dcgm-exporter/values.yaml) | `dcgm-exporter` from `https://nvidia.github.io/dcgm-exporter/helm-charts` | NVIDIA DCGM GPU metrics exporter: GPU tolerations, ServiceMonitor, probes, requests and limits. | dan-petty/homelab#1103. |
+| [`descheduler`](descheduler/values.yaml) | `descheduler` from `https://kubernetes-sigs.github.io/descheduler/` | Kubernetes Descheduler CronJob: eviction strategies, Pod Security restricted context, requests and limits. | dan-petty/homelab#1103. |
+| [`gha-runner-scale-set`](gha-runner-scale-set/values.yaml) | `gha-runner-scale-set` from `oci://ghcr.io/actions/actions-runner-controller-charts` | GitHub Actions ephemeral runner scale set: Kubernetes container mode, Pod Security baseline settings, runner resources. | dan-petty/homelab#1103. |
+| [`kured`](kured/values.yaml) | `kured` from `https://kubereboot.github.io/charts` | Kubernetes Reboot Daemon: reboot-required sentinel handling, Prometheus metrics, probes, requests and limits. | dan-petty/homelab#1103. |
+| [`nvidia-device-plugin`](nvidia-device-plugin/values.yaml) | `nvidia-device-plugin` from `https://nvidia.github.io/k8s-device-plugin` | NVIDIA Device Plugin and GPU Feature Discovery: `nvidia` RuntimeClass, GPU tolerations, NFD rolling updates, requests and limits. | dan-petty/homelab#1103. |
+| [`open-webui`](open-webui/values.yaml) | `open-webui` from `https://open-webui.github.io/helm-charts` | Open WebUI: telemetry disabled, Pod Security restricted contexts, persistent volume annotations, probes, requests and limits. | dan-petty/homelab#1103. |
+| [`qdrant`](qdrant/values.yaml) | `qdrant` from `https://qdrant.github.io/qdrant-helm` | Qdrant vector database: telemetry disabled, ClusterIP service, Pod Security restricted contexts, probes, requests and limits. | dan-petty/homelab#1103. |
+| [`renovate`](renovate/values.yaml) | `renovate` from `https://renovatebot.github.io/helm-charts` | Self-hosted Renovate CronJob: Pod Security restricted contexts, concurrency policy, requests and limits. | dan-petty/homelab#1103. |
+| [`seaweedfs-operator`](seaweedfs-operator/values.yaml) | `seaweedfs-operator` from `https://seaweedfs.github.io/seaweedfs-operator` | SeaweedFS Operator: CRDs enabled, cert-manager admission webhooks, baseline resources. | dan-petty/homelab#1103. |
+| [`trivy-operator`](trivy-operator/values.yaml) | `trivy-operator` from `https://aquasecurity.github.io/helm-charts/` | Trivy Operator: vulnerability, config-audit, and RBAC scanners, built-in Trivy server, Pod Security restricted contexts, ServiceMonitor. | dan-petty/homelab#1103. |
 
 The upstream NetworkPolicies of `external-secrets` have the types `Ingress` and `Egress` in one
 policy, so the template turns them off. The network policy controller of k3s lets an egress rule of
@@ -92,13 +103,18 @@ entry admits only its finding on its object.
 | KSV-0045 | ClusterRole `mattermost-operator`: the operator uses wildcard verbs on installation custom resources. | 2026-12-23 |
 | KSV-0046 | ClusterRole `mattermost-operator`: the operator manages installation custom resources. | 2026-12-23 |
 | KSV-0056 | ClusterRole `mattermost-operator`: the operator configures networking resources for installations. | 2026-12-23 |
+| KSV-0056 | Role `seaweedfs-operator-manager-role`: the operator manages Services and Ingresses for SeaweedFS clusters. | 2026-12-11 |
+| KSV-0109 | ConfigMap `trivy-operator-config`: boolean feature flags whose key names contain `SECRET`, not secret values. | 2026-12-11 |
+| KSV-0005, KSV-0118 | DaemonSet `dcgm-exporter`: requires `CAP_SYS_ADMIN` and upstream security context for NVML GPU telemetry. | 2026-12-11 |
+| KSV-0010, KSV-0017, KSV-0118 | DaemonSet `kured`: requires hostPID and privileged access to run `nsenter` against PID 1 for node reboots. | 2026-12-11 |
+| KSV-0010, KSV-0014, KSV-0017, KSV-0118, KSV-0121 | DaemonSets, Deployments, and Job of `nvidia-device-plugin` and NFD: require host GPU device mounts, hostPID for MPS, and upstream security contexts. | 2026-12-11 |
 
 ## kube-linter judgments
 
 kube-linter has no ignore file. The shared workflow `k8s-validate.yml` runs it with the shared
 `.kube-linter.yaml` and turns off a check only through its input `kube-linter-exclude`, which gives
 each name to `kube-linter --exclude`. The job `k8s-validate` of CI turns off no check. The test
-charts of the two upstream charts below run in their own jobs, so a turned-off check covers only
+charts of the upstream charts below run in their own jobs, so a turned-off check covers only
 that chart. The reason of each exclusion is in a comment of `ci.yml` next to the exclusion. An
 exclusion has no expiry date. On each bump of an upstream chart, an agent runs the strict call
 without the exclusion of that chart. When it exits 0, the agent removes the exclusion in the same
@@ -115,3 +131,9 @@ agent retries once, then stops and comments the evidence.
 | `k8s-validate-mattermost-operator` | `unset-memory-requirements` | Upstream deployment template hardcodes no resources. |
 | `k8s-validate-pyroscope` | `no-liveness-probe` | Upstream statefulset template omits liveness probe. |
 | `k8s-validate-pyroscope` | `no-rolling-update-strategy` | Upstream statefulset template omits update strategy. |
+| `k8s-validate-actions-runner-controller` | `liveness-port`, `readiness-port`, `no-rolling-update-strategy` | Upstream controller deployment binds probes on `:8081` without a containerPort and exposes no update strategy value. |
+| `k8s-validate-seaweedfs-operator` | `no-rolling-update-strategy` | Upstream deployment template exposes no update strategy value. |
+| `k8s-validate-trivy-operator` | `no-rolling-update-strategy` | Upstream deployment and server statefulset templates expose no update strategy value. |
+| `k8s-validate-dcgm-exporter` | `privilege-escalation-container`, `run-as-non-root` | Upstream GPU exporter DaemonSet runs as root with `SYS_ADMIN` for NVML telemetry. |
+| `k8s-validate-kured` | `host-pid`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root` | Upstream reboot DaemonSet requires hostPID and privileged mode to invoke `nsenter` on PID 1. |
+| `k8s-validate-nvidia-device-plugin` | `host-pid`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `sensitive-host-mounts` | Upstream GPU device plugin and bundled NFD DaemonSets require host GPU mounts and privileged access, and omit upstream probes. |

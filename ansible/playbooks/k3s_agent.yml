@@ -1,0 +1,7 @@
+---
+# k3s_agent.yml — Provision and join K3s worker agent nodes.
+- name: Connect K3s Agent Nodes to Cluster
+  hosts: "{{ target_hosts }}"
+  become: true
+  roles:
+    - dan_petty.infra.k3s_agent

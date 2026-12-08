@@ -1,0 +1,43 @@
+# GitHub Actions Runner Scale Set Helm values template.
+# Chart: gha-runner-scale-set
+# Repo:  oci://ghcr.io/actions/actions-runner-controller-charts
+#
+# Sets scale-to-zero defaults and Pod Security restricted contexts for listener and runner pods.
+# Consumers set githubConfigUrl, githubConfigSecret, controllerServiceAccount, maxRunners,
+# and custom runner container/initContainer images.
+
+minRunners: 0
+
+listenerTemplate:
+  spec:
+    securityContext:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    containers:
+      - name: listener
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            cpu: 250m
+            memory: 256Mi
+
+template:
+  spec:
+    automountServiceAccountToken: false
+    enableServiceLinks: false
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1001
+      runAsGroup: 1001
+      fsGroup: 1001
+      seccompProfile:
+        type: RuntimeDefault

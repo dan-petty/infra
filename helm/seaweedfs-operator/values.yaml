@@ -1,0 +1,25 @@
+# SeaweedFS Operator Helm values template.
+# Chart: seaweedfs-operator
+# Repo:  https://seaweedfs.github.io/seaweedfs-operator
+#
+# Installs CRDs, enables cert-manager-backed admission webhooks, disables bundled Grafana
+# dashboard ConfigMap, and sets baseline resources. Consumers set watchNamespaces.
+
+crds:
+  create: true
+
+grafanaDashboard:
+  enabled: false
+
+webhook:
+  enabled: true
+  certManager:
+    enabled: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

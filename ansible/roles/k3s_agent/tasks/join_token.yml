@@ -1,0 +1,13 @@
+---
+- name: Read cluster join token from K3s server
+  ansible.builtin.slurp:
+    src: /var/lib/rancher/k3s/server/node-token
+  delegate_to: "{{ groups[k3s_agent_server_group][0] }}"
+  run_once: true
+  register: k3s_agent_server_node_token
+  no_log: true
+
+- name: Set cluster join token fact
+  ansible.builtin.set_fact:
+    k3s_agent_join_token: "{{ k3s_agent_server_node_token['content'] | b64decode | trim }}"
+  no_log: true

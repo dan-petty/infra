@@ -1,0 +1,7 @@
+---
+# k3s_server.yml — Provision K3s control-plane server nodes.
+- name: Provision K3s Server Nodes
+  hosts: "{{ target_hosts }}"
+  become: true
+  roles:
+    - dan_petty.infra.k3s_server

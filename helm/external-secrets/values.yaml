@@ -8,9 +8,12 @@
 # NetworkPolicies of this file again.
 
 # The CRDs of ESO, with the CRD of PushSecret, and the controller of PushSecret.
+# Keep CRDs on Argo CD prune or delete so CRD objects are never dropped accidentally.
 installCRDs: true
 crds:
   createPushSecret: true
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
 processPushSecret: true
 
 # One controller works at a time: the rolling update starts the new pod before the old pod stops.

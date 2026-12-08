@@ -1,0 +1,30 @@
+# Actions Runner Controller Helm values template.
+# Chart: gha-runner-scale-set-controller
+# Repo:  oci://ghcr.io/actions/actions-runner-controller-charts
+#
+# Sets non-root Pod Security restricted contexts, probes, log level, and baseline resources.
+# Consumers set flags.watchSingleNamespace when scoping to one runner namespace.
+
+flags:
+  logLevel: info
+  healthProbeBindAddress: ":8081"
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi

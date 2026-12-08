@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: dan-petty/github-workflows/.github/workflows/changes.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/changes.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       filters: |
         tools: &tools
@@ -57,7 +57,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       gitleaks-config: .gitleaks.toml
     secrets:
@@ -71,7 +71,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       kustomize-roots: |
         k8s/tests/example
@@ -108,6 +108,11 @@ jobs:
         helm/grafana/test-chart
         helm/argo-cd/test-chart
         helm/argocd-image-updater/test-chart
+        helm/descheduler/test-chart
+        helm/gha-runner-scale-set/test-chart
+        helm/open-webui/test-chart
+        helm/qdrant/test-chart
+        helm/renovate/test-chart
       promtool-rules: |
         k8s/components/example/rules/example.rules.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
@@ -128,7 +133,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       helm-charts: helm/mattermost-operator/test-chart
       kube-linter-exclude: |
@@ -152,12 +157,134 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       helm-charts: helm/pyroscope/test-chart
       kube-linter-exclude: |
         no-liveness-probe
         no-rolling-update-strategy
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream gha-runner-scale-set-controller chart binds probes on :8081 without a named
+  # containerPort and exposes no deployment update strategy value (dan-petty/infra#478).
+  k8s-validate-actions-runner-controller:
+    name: K8s run actions-runner-controller
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/actions-runner-controller/test-chart
+      kube-linter-exclude: |
+        liveness-port
+        no-rolling-update-strategy
+        readiness-port
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream seaweedfs-operator chart exposes no deployment update strategy value
+  # (dan-petty/infra#478).
+  k8s-validate-seaweedfs-operator:
+    name: K8s run seaweedfs-operator
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/seaweedfs-operator/test-chart
+      kube-linter-exclude: |
+        no-rolling-update-strategy
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream trivy-operator chart exposes no update strategy value for its operator Deployment
+  # and built-in Trivy server StatefulSet (dan-petty/infra#478).
+  k8s-validate-trivy-operator:
+    name: K8s run trivy-operator
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/trivy-operator/test-chart
+      kube-linter-exclude: |
+        no-rolling-update-strategy
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream dcgm-exporter DaemonSet runs as root with SYS_ADMIN to collect NVML GPU telemetry
+  # (dan-petty/infra#478).
+  k8s-validate-dcgm-exporter:
+    name: K8s run dcgm-exporter
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/dcgm-exporter/test-chart
+      kube-linter-exclude: |
+        privilege-escalation-container
+        run-as-non-root
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream kured DaemonSet requires hostPID and privileged mode to invoke nsenter on PID 1
+  # for controlled node reboots (dan-petty/infra#478).
+  k8s-validate-kured:
+    name: K8s run kured
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/kured/test-chart
+      kube-linter-exclude: |
+        host-pid
+        privilege-escalation-container
+        privileged-container
+        run-as-non-root
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream nvidia-device-plugin and bundled NFD DaemonSets require host GPU device mounts,
+  # hostPID for MPS, and privileged access, and omit upstream probes (dan-petty/infra#478).
+  k8s-validate-nvidia-device-plugin:
+    name: K8s run nvidia-device-plugin
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/nvidia-device-plugin/test-chart
+      kube-linter-exclude: |
+        host-pid
+        no-liveness-probe
+        no-read-only-root-fs
+        no-readiness-probe
+        no-rolling-update-strategy
+        privilege-escalation-container
+        privileged-container
+        run-as-non-root
+        sensitive-host-mounts
       trivy-ignorefile: helm/.trivyignore.yaml
       timeout-minutes: 11
 
@@ -168,7 +295,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       directory: tf
       examples: |
@@ -183,7 +310,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       lint-directory: ansible
       collection-directory: ansible
@@ -193,7 +320,7 @@ jobs:
     name: Workflows
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/lint.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/lint.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
 
   # The scripts of infra that test its own files, with the tools of the devtools image. The call has
   # no condition: each script takes seconds.
@@ -202,7 +329,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@aeaa9a7637d556f5e6146ee7da1dfb04666a6015 # v0.8.22
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
     with:
       check-targets: |
         tests/test-private-data-scan.sh 3
@@ -221,6 +348,12 @@ jobs:
       - k8s-validate
       - k8s-validate-mattermost-operator
       - k8s-validate-pyroscope
+      - k8s-validate-actions-runner-controller
+      - k8s-validate-seaweedfs-operator
+      - k8s-validate-trivy-operator
+      - k8s-validate-dcgm-exporter
+      - k8s-validate-kured
+      - k8s-validate-nvidia-device-plugin
       - tofu
       - ansible
       - workflows

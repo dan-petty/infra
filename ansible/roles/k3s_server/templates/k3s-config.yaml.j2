@@ -1,0 +1,35 @@
+---
+write-kubeconfig-mode: "0600"
+cluster-cidr: "{{ k3s_server_cluster_cidr }}"
+service-cidr: "{{ k3s_server_service_cidr }}"
+{% if k3s_server_cluster_dns is defined and k3s_server_cluster_dns != "" %}
+cluster-dns: "{{ k3s_server_cluster_dns }}"
+{% endif %}
+tls-san:
+  - "{{ k3s_server_host }}"
+{% for san in k3s_server_tls_sans | default([]) %}
+  - "{{ san }}"
+{% endfor %}
+  - "127.0.0.1"
+{% if k3s_server_node_ip is defined and k3s_server_node_ip != "" %}
+node-ip: "{{ k3s_server_node_ip }}"
+{% endif %}
+{% if k3s_server_kubelet_args | default([]) | length > 0 %}
+kubelet-arg:
+{% for arg in k3s_server_kubelet_args %}
+  - "{{ arg }}"
+{% endfor %}
+{% endif %}
+kube-apiserver-arg:
+  - "audit-policy-file=/etc/rancher/k3s/audit-policy.yaml"
+  - "audit-log-path=/var/log/k3s-audit.log"
+  - "audit-log-maxsize=100"
+  - "audit-log-maxbackup=5"
+  - "audit-log-maxage=30"
+disable:
+{% for comp in k3s_server_disable_components %}
+  - {{ comp }}
+{% endfor %}
+{% if k3s_server_secrets_encryption | default(false) | bool %}
+secrets-encryption: true
+{% endif %}

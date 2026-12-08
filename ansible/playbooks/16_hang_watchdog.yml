@@ -1,0 +1,36 @@
+---
+# 16_hang_watchdog.yml — Configure systemd hardware watchdog and hardlockup panic reboot.
+- name: Reset a node that hangs
+  hosts: "{{ target_hosts }}"
+  become: true
+  gather_facts: false
+
+  handlers:
+    - name: Reexecute systemd
+      ansible.builtin.systemd:
+        daemon_reexec: true
+
+  tasks:
+    - name: Make the systemd drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system.conf.d
+        state: directory
+        mode: "0755"
+
+    - name: Let systemd pet the hardware watchdog
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system.conf.d/{{ watchdog_dropin_name | default('90-watchdog.conf') }}"
+        mode: "0644"
+        content: |
+          # Managed by Ansible: reset a host that hangs completely.
+          [Manager]
+          RuntimeWatchdogSec={{ crash_watchdog_sec | default('60s') }}
+      notify: Reexecute systemd
+
+    - name: Panic on a hard lockup so the host reboots
+      ansible.posix.sysctl:
+        name: kernel.hardlockup_panic
+        value: "1"
+        sysctl_file: "/etc/sysctl.d/{{ crash_sysctl_name | default('90-crash.conf') }}"
+        state: present
+        reload: true
