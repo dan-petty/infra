@@ -288,6 +288,58 @@ jobs:
       trivy-ignorefile: helm/.trivyignore.yaml
       timeout-minutes: 11
 
+  # The upstream k8up chart exposes no probes or update strategy on its operator Deployment and
+  # passes configuration env vars and cleanup hook Job without TTL. The owner accepted these
+  # findings on 2026-12-08 (dan-petty/infra#478).
+  k8s-validate-k8up:
+    name: K8s run k8up
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/k8up/test-chart
+      kube-linter-exclude: |
+        env-var-secret
+        job-ttl-seconds-after-finished
+        no-liveness-probe
+        no-readiness-probe
+        no-rolling-update-strategy
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
+  # The upstream longhorn chart runs privileged storage daemons and omits probes, read-only root
+  # filesystems, and resource limits on several upstream workloads. The owner accepted these
+  # findings on 2026-12-08 (dan-petty/infra#478).
+  k8s-validate-longhorn:
+    name: K8s run longhorn
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).k8s
+    permissions:
+      contents: read
+    # yamllint disable-line rule:line-length
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@b4d876441eecfd57227827b464344afaaf4d2602 # v0.9.0
+    with:
+      helm-charts: helm/longhorn/test-chart
+      kube-linter-exclude: |
+        dangling-service
+        job-ttl-seconds-after-finished
+        no-liveness-probe
+        no-read-only-root-fs
+        no-readiness-probe
+        no-rolling-update-strategy
+        privilege-escalation-container
+        privileged-container
+        run-as-non-root
+        unset-cpu-requirements
+        unset-memory-requirements
+      trivy-ignorefile: helm/.trivyignore.yaml
+      timeout-minutes: 11
+
   tofu:
     name: OpenTofu
     needs: changes
@@ -354,6 +406,8 @@ jobs:
       - k8s-validate-dcgm-exporter
       - k8s-validate-kured
       - k8s-validate-nvidia-device-plugin
+      - k8s-validate-k8up
+      - k8s-validate-longhorn
       - tofu
       - ansible
       - workflows

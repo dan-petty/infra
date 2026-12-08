@@ -49,7 +49,9 @@ The unit tests of the template are in `test-chart/tests/`.
 | [`dcgm-exporter`](dcgm-exporter/values.yaml) | `dcgm-exporter` from `https://nvidia.github.io/dcgm-exporter/helm-charts` | NVIDIA DCGM GPU metrics exporter: GPU tolerations, ServiceMonitor, probes, requests and limits. | dan-petty/homelab#1103. |
 | [`descheduler`](descheduler/values.yaml) | `descheduler` from `https://kubernetes-sigs.github.io/descheduler/` | Kubernetes Descheduler CronJob: eviction strategies, Pod Security restricted context, requests and limits. | dan-petty/homelab#1103. |
 | [`gha-runner-scale-set`](gha-runner-scale-set/values.yaml) | `gha-runner-scale-set` from `oci://ghcr.io/actions/actions-runner-controller-charts` | GitHub Actions ephemeral runner scale set: Kubernetes container mode, Pod Security baseline settings, runner resources. | dan-petty/homelab#1103. |
+| [`k8up`](k8up/values.yaml) | `k8up` from `https://k8up-io.github.io/k8up` | K8up backup operator: opt-in PVC annotations, Pushgateway disabled, Pod Security restricted contexts, ServiceMonitor, requests and limits. | dan-petty/homelab#1103. |
 | [`kured`](kured/values.yaml) | `kured` from `https://kubereboot.github.io/charts` | Kubernetes Reboot Daemon: reboot-required sentinel handling, Prometheus metrics, probes, requests and limits. | dan-petty/homelab#1103. |
+| [`longhorn`](longhorn/values.yaml) | `longhorn` from `https://charts.longhorn.io` | Longhorn replicated block storage: Argo CD hook disabled, Retain reclaim policy, strict replica anti-affinity, labelled storage node scheduling, telemetry disabled. | dan-petty/homelab#1103. |
 | [`nvidia-device-plugin`](nvidia-device-plugin/values.yaml) | `nvidia-device-plugin` from `https://nvidia.github.io/k8s-device-plugin` | NVIDIA Device Plugin and GPU Feature Discovery: `nvidia` RuntimeClass, GPU tolerations, NFD rolling updates, requests and limits. | dan-petty/homelab#1103. |
 | [`open-webui`](open-webui/values.yaml) | `open-webui` from `https://open-webui.github.io/helm-charts` | Open WebUI: telemetry disabled, Pod Security restricted contexts, persistent volume annotations, probes, requests and limits. | dan-petty/homelab#1103. |
 | [`qdrant`](qdrant/values.yaml) | `qdrant` from `https://qdrant.github.io/qdrant-helm` | Qdrant vector database: telemetry disabled, ClusterIP service, Pod Security restricted contexts, probes, requests and limits. | dan-petty/homelab#1103. |
@@ -103,11 +105,13 @@ entry admits only its finding on its object.
 | KSV-0045 | ClusterRole `mattermost-operator`: the operator uses wildcard verbs on installation custom resources. | 2026-12-23 |
 | KSV-0046 | ClusterRole `mattermost-operator`: the operator manages installation custom resources. | 2026-12-23 |
 | KSV-0056 | ClusterRole `mattermost-operator`: the operator configures networking resources for installations. | 2026-12-23 |
-| KSV-0056 | Role `seaweedfs-operator-manager-role`: the operator manages Services and Ingresses for SeaweedFS clusters. | 2026-12-11 |
-| KSV-0109 | ConfigMap `trivy-operator-config`: boolean feature flags whose key names contain `SECRET`, not secret values. | 2026-12-11 |
-| KSV-0005, KSV-0118 | DaemonSet `dcgm-exporter`: requires `CAP_SYS_ADMIN` and upstream security context for NVML GPU telemetry. | 2026-12-11 |
-| KSV-0010, KSV-0017, KSV-0118 | DaemonSet `kured`: requires hostPID and privileged access to run `nsenter` against PID 1 for node reboots. | 2026-12-11 |
-| KSV-0010, KSV-0014, KSV-0017, KSV-0118, KSV-0121 | DaemonSets, Deployments, and Job of `nvidia-device-plugin` and NFD: require host GPU device mounts, hostPID for MPS, and upstream security contexts. | 2026-12-11 |
+| KSV-0056 | Role `seaweedfs-operator-manager-role`: the operator manages Services and Ingresses for SeaweedFS clusters. | 2027-01-07 |
+| KSV-0109 | ConfigMap `trivy-operator-config`: boolean feature flags whose key names contain `SECRET`, not secret values. | 2027-01-07 |
+| KSV-0005, KSV-0118 | DaemonSet `dcgm-exporter`: requires `CAP_SYS_ADMIN` and upstream security context for NVML GPU telemetry. | 2027-01-07 |
+| KSV-0010, KSV-0017, KSV-0118 | DaemonSet `kured`: requires hostPID and privileged access to run `nsenter` against PID 1 for node reboots. | 2027-01-07 |
+| KSV-0010, KSV-0014, KSV-0017, KSV-0118, KSV-0121 | DaemonSets, Deployments, and Job of `nvidia-device-plugin` and NFD: require host GPU device mounts, hostPID for MPS, and upstream security contexts. | 2027-01-07 |
+| KSV-0041, KSV-0046, KSV-0053 | ClusterRoles `k8up-manager`, `k8up-edit`, `k8up-view`, `k8up-executor`: read backup Secrets, aggregate CRD roles, and execute pre-backup commands in pods. | 2027-01-07 |
+| KSV-0041, KSV-0045, KSV-0050, KSV-0114, KSV-0014, KSV-0017, KSV-0056, KSV-0118 | ClusterRoles, Roles, and workloads of `longhorn`: manage storage Secrets, CRDs, webhooks, engine pods, Services, and privileged iSCSI block attachment. | 2027-01-07 |
 
 ## kube-linter judgments
 
@@ -137,3 +141,5 @@ agent retries once, then stops and comments the evidence.
 | `k8s-validate-dcgm-exporter` | `privilege-escalation-container`, `run-as-non-root` | Upstream GPU exporter DaemonSet runs as root with `SYS_ADMIN` for NVML telemetry. |
 | `k8s-validate-kured` | `host-pid`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root` | Upstream reboot DaemonSet requires hostPID and privileged mode to invoke `nsenter` on PID 1. |
 | `k8s-validate-nvidia-device-plugin` | `host-pid`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `sensitive-host-mounts` | Upstream GPU device plugin and bundled NFD DaemonSets require host GPU mounts and privileged access, and omit upstream probes. |
+| `k8s-validate-k8up` | `env-var-secret`, `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-readiness-probe`, `no-rolling-update-strategy` | Upstream operator Deployment omits probes and update strategy; cleanup hook Job omits TTL. |
+| `k8s-validate-longhorn` | `dangling-service`, `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-read-only-root-fs`, `no-readiness-probe`, `no-rolling-update-strategy`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root`, `unset-cpu-requirements`, `unset-memory-requirements` | Upstream storage DaemonSets and Deployments require privileged host iSCSI access and omit probes, read-only root filesystems, and resource limits. |
