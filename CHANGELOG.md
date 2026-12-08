@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.37.0](https://github.com/dan-petty/infra/compare/v0.36.9...v0.37.0) (2026-12-08)
+
+
+### Features
+
+* **helm:** add k8up and longhorn templates and extend trivyignore ([#482](https://github.com/dan-petty/infra/issues/482)) ([1a63c5e](https://github.com/dan-petty/infra/commit/1a63c5e16d40091ef5e56c462ed85df0dfbe4558))
+* **helm:** keep pod label series of kube-state-metrics ([#474](https://github.com/dan-petty/infra/issues/474)) ([6a67936](https://github.com/dan-petty/infra/commit/6a67936c23a7f03b424f73f4dc87b7394348b0cc))
+* **templates:** add shared Helm templates and Ansible roles ([#480](https://github.com/dan-petty/infra/issues/480)) ([7e8c838](https://github.com/dan-petty/infra/commit/7e8c8383d9535f3e3d29482e8df6dc69f8ebf4f1))
+* **tf:** declare Pages, collaborators and bind checks ([#473](https://github.com/dan-petty/infra/issues/473)) ([4fe71d3](https://github.com/dan-petty/infra/commit/4fe71d3430db19052f85220ed8a85d1d56df9a78))
+
 ## [0.36.9](https://github.com/dan-petty/infra/compare/v0.36.8...v0.36.9) (2026-12-08)
 
 
