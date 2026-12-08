@@ -23,14 +23,13 @@ The private-data guard of CI refuses each of these values ("Private-data guard")
 | `k8s/components/` | Kustomize components, with their Prometheus rules in `rules/`. |
 | `k8s/tests/` | The test overlay of each base and component. |
 | `charts/` | The Helm charts that infra writes, with their test values and unit tests. |
-| `helm/` | The values templates of upstream Helm charts, each with a test chart that pins the upstream chart. |
+| `helm/` | The values templates of upstream Helm charts, each with a floating test chart that CI validates against the latest upstream chart. |
 | `ansible/` | The Ansible collection `dan_petty.infra`: `galaxy.yml`, `roles/`, `playbooks/` and its `tests/`. |
 | `tf/modules/` | OpenTofu modules. |
 | `tf/examples/` | An example for each OpenTofu module. |
-| `tf/github/` | The OpenTofu roots of the GitHub settings of the owner account, which `devops tf converge` applies from `main` after the owner merges a change ([README](tf/github/dan-petty/README.md)). |
-| `renovate/` | Renovate presets that other repositories extend. |
+| `renovate/` | Compatibility shims forwarding to the shared Renovate presets in `dan-petty/github-workflows`. |
 | `docs/` | Documents that apply to more than one template. |
-| `.github/workflows/` | CI (`ci.yml`) and the callers of the reusable workflows of dan-petty/github-workflows: the title check (`pr-title-caller.yml`) and the releases (`release-caller.yml`). |
+| `.github/workflows/` | CI (`ci.yml`) and the Copier-managed callers of `dan-petty/github-workflows`: the title check (`pr-title.yml`) and the releases (`release.yml`). |
 
 The README of each folder tells its content and the consumers of each template. Each folder that
 a CI job checks has an `example` fixture, so CI proves that each check runs; the test chart of
@@ -43,7 +42,7 @@ the base `k8s/bases/service-repos` (dan-petty/infra#11, [docs/service-repos.md](
 the base `k8s/bases/cloudflared` (dan-petty/infra#16; the upstream chart `cloudflare-tunnel-remote` lacks the required 2-replica default with anti-affinity, fixed Secret name `cloudflared-token`, and PodDisruptionBudget),
 the values template `helm/external-secrets` of External Secrets Operator (dan-petty/infra#12), the
 values templates `helm/cert-manager` and `helm/traefik` (dan-petty/infra#16), the
-OpenTofu modules `aws-eks`, `azure-aks` and `gcp-gke` with their examples (dan-petty/infra#9), the OpenTofu module `github-repository` with its example (dan-petty/infra#240), the root `tf/github/dan-petty` that calls it, (dan-petty/infra#241).
+OpenTofu modules `aws-eks`, `azure-aks` and `gcp-gke` with their examples (dan-petty/infra#9), and the OpenTofu module `github-repository` with its example (dan-petty/infra#240). Live account OpenTofu roots live in environment repositories (`dan-petty/homelab`), not in this public template repository (#477).
 More templates come with later items, such as #14 to
 #19 (Kubernetes bases and components, and Helm values templates).
 
@@ -66,11 +65,9 @@ with the tag in a comment: the github-actions manager of Renovate writes this fo
 rule refuses a bare tag. Each pin has one owner. The template of dan-petty/github-workflows renders
 the callers `.github/workflows/labels.yml`, `.github/workflows/pr-title.yml` and
 `.github/workflows/release.yml` of a repository, and the copier update of the template moves their
-pins. Renovate moves each other pin. infra holds no render of the template: its callers in `ci.yml`,
-`pr-title-caller.yml` and `release-caller.yml` are its own files, and Renovate moves their pins. A
-release of infra holds no workflow and no template, so Renovate leaves a caller of a workflow of
-infra and a copier render of infra alone
-([renovate/README.md](renovate/README.md#move-to-dan-pettygithub-workflows)).
+pins. Renovate moves each other pin, such as the workflow callers in `ci.yml`. A release of infra
+holds no reusable workflow and no repository template, so Renovate leaves legacy callers of infra
+workflows alone.
 
 ## Releases
 
@@ -143,12 +140,12 @@ gives the inputs, the outputs and the permissions of each workflow.
 | The job `changes` of `ci.yml` | `changes.yml`: the path filter of the check jobs | `Changes / Changes` |
 | The job `private-data` of `ci.yml` | `private-data.yml`: gitleaks with the shared rules | `Private-data guard / Scan` |
 | The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and the excluded kube-linter checks of the jobs `k8s-validate-mattermost-operator` and `k8s-validate-pyroscope` ([helm/README.md](helm/README.md)), and the tests of the service-repos base and the base browser | `K8s run / Validate`, `K8s run mattermost-operator / Validate`, `K8s run pyroscope / Validate` and `K8s run / Repository checks` |
-| The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/`, `trivy config` and `tofu validate` of each folder of `tf/examples/` and of `tf/github/dan-petty` | `OpenTofu / OpenTofu` |
+| The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/`, `trivy config` and `tofu validate` of each folder of `tf/examples/` | `OpenTofu / OpenTofu` |
 | The job `ansible` of `ci.yml` | `ansible.yml`: ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
 | The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
-| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-private-data-scan.sh`, `tests/test-renovate-presets.sh`, `tests/test-github-repository-module.sh`, `tests/test-tf-github-root.sh` and `tests/test-tf-github-resources.sh` | `Repository checks / Repository checks` |
-| `pr-title-caller.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
-| `release-caller.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
+| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-private-data-scan.sh`, `tests/test-k8s-bases.sh`, and `tests/test-github-repository-module.sh` | `Repository checks / Repository checks` |
+| `pr-title.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
+| `release.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
 
 The zizmor step of `lint.yml` checks the workflows: each action and each reusable workflow has a pin
 to a commit SHA, no job gets more permissions than it needs and no call passes `secrets: inherit`.
@@ -183,10 +180,10 @@ local run takes it from a clone of that tag next to infra:
 | --- | --- |
 | Private-data guard | `scripts/private-data-scan.sh dir .` |
 | K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS="$(yq -r '.jobs["k8s-validate"].with["helm-charts"]' .github/workflows/ci.yml)" PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh` and `tests/test-browser-base.sh` |
-| OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate`; the same `trivy config`, `tofu init -backend=false` and `tofu validate` in `tf/github/dan-petty` |
+| OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
-| Repository checks | `tests/test-private-data-scan.sh`, `tests/test-renovate-presets.sh`, `tests/test-github-repository-module.sh`, `tests/test-tf-github-root.sh` and `tests/test-tf-github-resources.sh` |
+| Repository checks | `tests/test-private-data-scan.sh`, `tests/test-k8s-bases.sh`, and `tests/test-github-repository-module.sh` |
 
 ## Private-data guard
 

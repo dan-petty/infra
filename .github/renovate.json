@@ -1,11 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Renovate opens the dependency update pull requests of infra. The shared presets of renovate/ set the groups, the labels and the managers of k8s/. config:recommended ignores each tests/ and examples/ folder, but the tests and the examples of infra are checks that CI runs, so Renovate updates them too.",
+  "description": "Renovate opens the dependency update pull requests of infra using the shared presets of dan-petty/github-workflows (#477). Helm values test charts float on the latest upstream chart in CI and are disabled in Renovate so infra does not duplicate consumer Helm chart updates. Non-security k8s/bases image updates batch weekly on Monday.",
   "extends": [
-    "local>dan-petty/infra//renovate/base",
-    "local>dan-petty/infra//renovate/k8s"
+    "github>dan-petty/github-workflows//renovate/base",
+    "github>dan-petty/github-workflows//renovate/k8s"
   ],
   "packageRules": [
+    {
+      "description": "Helm values test charts validate templates against floating latest upstream charts in CI (no Chart.lock); disable Renovate on test-chart so infra does not duplicate consumer chart updates (#477).",
+      "matchFileNames": ["helm/*/test-chart/**"],
+      "enabled": false
+    },
+    {
+      "description": "Batch non-security k8s/bases image updates weekly on Monday (UTC) so infra does not cut cascading patch releases across consumers on every mid-week digest bump (#477). Vulnerability alerts bypass this schedule.",
+      "matchFileNames": ["k8s/bases/**"],
+      "schedule": ["* * * * 1"]
+    },
     {
       "description": "The Playwright server of the base browser: the image tag and the npm lock move in one pull request, because the server finds only the browsers of its own release (tests/test-browser-base.sh).",
       "matchPackageNames": ["mcr.microsoft.com/playwright", "playwright", "playwright-core"],

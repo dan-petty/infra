@@ -88,7 +88,6 @@ jobs:
         k8s/tests/argocd-networkpolicy
         k8s/tests/searxng
         k8s/tests/searxng-monitoring
-        k8s/tests/crawl4ai
         k8s/tests/browser
       helm-charts: |
         charts/example
@@ -174,7 +173,6 @@ jobs:
       directory: tf
       examples: |
         tf/examples/*
-        tf/github/dan-petty
       tflint-config: .tflint.hcl
       trivy-ignorefile: tf/.trivyignore.yaml
 
@@ -208,10 +206,8 @@ jobs:
     with:
       check-targets: |
         tests/test-private-data-scan.sh 3
-        tests/test-renovate-presets.sh 2
+        tests/test-k8s-bases.sh 2
         tests/test-github-repository-module.sh 3
-        tests/test-tf-github-root.sh 3
-        tests/test-tf-github-resources.sh 3
       timeout-minutes: 10
 
   # The one check of this workflow that a ruleset requires (github/repository.yaml). It always

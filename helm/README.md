@@ -5,12 +5,14 @@ settings that are true for each cluster, such as security contexts, probes and a
 values template holds no value of one environment. The consumer gives the template to the upstream
 chart, for example as a value file of an Argo CD Application, and adds its own values.
 
-Each values template has a test chart `helm/<chart>/test-chart/` that pins the upstream chart at one
-exact version, as its one dependency in its `Chart.yaml`. `Chart.lock` holds the digest of the
-dependencies, and `helm dependency build` downloads the chart into `charts/`, which git ignores.
-Take the dependency from the OCI repository of the chart when it has one: `helm dependency build`
-of Helm 4 refuses an HTTP repository that `helm repo add` did not add. `helm lint --strict` needs a
-`values.yaml` and a `templates/` folder in the test chart.
+Each values template has a test chart `helm/<chart>/test-chart/` whose one dependency in
+`Chart.yaml` floats on the latest upstream release (`version: "*"`, with no committed `Chart.lock`).
+Renovate is disabled on `helm/*/test-chart/**` so `infra` does not duplicate consumer chart updates
+(#477). `k8s-validate.sh` resolves the latest upstream chart with `helm dependency update`,
+verifies its index digest, and removes the temporary `Chart.lock`. Take the dependency from the OCI
+repository of the chart when it has one: `helm dependency build` of Helm 4 refuses an HTTP
+repository that `helm repo add` did not add. `helm lint --strict` needs a `values.yaml` and a
+`templates/` folder in the test chart.
 
 The job `k8s-validate` of CI lints, renders and checks the test chart with the reusable workflow
 `k8s-validate.yml` of [dan-petty/github-workflows](https://github.com/dan-petty/github-workflows)
@@ -25,24 +27,24 @@ The unit tests of the template are in `test-chart/tests/`.
 
 | Template | Upstream chart | Content | Consumers |
 | --- | --- | --- | --- |
-| [`external-secrets`](external-secrets/values.yaml) | `external-secrets` 2.15.0 from `oci://ghcr.io/external-secrets/charts` | External Secrets Operator with its CRDs and the `PushSecret` controller: the Pod Security level `restricted`, requests, limits and probes, the metrics port 8080, the webhook port 10250, and one NetworkPolicy of the type `Ingress` for each pod (devops-cli ADR 0033). | dan-petty/homelab#82. |
-| [`gitea`](gitea/values.yaml) | `gitea` 12.7.0 from `oci://docker.gitea.com/charts` | Gitea git service: SQLite database, non-root security context, persistent storage protection, requests and limits. | dan-petty/homelab#93. |
-| [`cloudnative-pg`](cloudnative-pg/values.yaml) | `cloudnative-pg` 0.29.2 from `https://cloudnative-pg.github.io/charts` | CloudNativePG operator: rolling update strategy, non-root security context, requests and limits. | dan-petty/homelab#93. |
-| [`plugin-barman-cloud`](plugin-barman-cloud/values.yaml) | `plugin-barman-cloud` 0.9.0 from `https://cloudnative-pg.github.io/charts` | Barman Cloud plugin: non-root security context, requests and limits. | dan-petty/homelab#93. |
-| [`argo-workflows`](argo-workflows/values.yaml) | `argo-workflows` 2.0.18 from `oci://ghcr.io/argoproj/argo-helm` | Argo Workflows controller: controller deployment, non-root security context, requests and limits. | dan-petty/homelab#93. |
-| [`cert-manager`](cert-manager/values.yaml) | `cert-manager` v1.21.3 from `https://charts.jetstack.io` | cert-manager certificate controller: CRDs, non-root security context, requests and limits. | dan-petty/homelab#89. |
-| [`traefik`](traefik/values.yaml) | `traefik` 42.3.2 from `https://traefik.github.io/charts` | Traefik ingress controller: ClusterIP service, non-root security context, requests and limits. | dan-petty/homelab#89. |
-| [`loki`](loki/values.yaml) | `loki` 21.2.3 from `https://grafana-community.github.io/helm-charts` | Loki log aggregation service in Monolithic mode: TSDB storage, non-root security context, rolling update strategy, requests and limits. | dan-petty/homelab#93. |
-| [`otel-collector`](otel-collector/values.yaml) | `opentelemetry-collector` 0.178.3 from `https://open-telemetry.github.io/opentelemetry-helm-charts` | OpenTelemetry Collector deployment: non-root security context, read-only root filesystem, health check port, requests and limits. | dan-petty/homelab#93. |
-| [`tempo`](tempo/values.yaml) | `tempo` 3.2.1 from `https://grafana-community.github.io/helm-charts` | Grafana Tempo single-binary mode: non-root security context, read-only root filesystem, requests and limits. | dan-petty/homelab#93. |
-| [`prometheus-operator-crds`](prometheus-operator-crds/values.yaml) | `prometheus-operator-crds` 33.0.2 from `https://prometheus-community.github.io/helm-charts` | Prometheus Operator CRDs: keep resource policy annotation. | dan-petty/homelab#819. |
-| [`prometheus`](prometheus/values.yaml) | `prometheus` 29.47.2 from `https://prometheus-community.github.io/helm-charts` | Prometheus server and Alertmanager: TSDB out-of-order window, OTLP receiver, dynamic rule loader sidecar, non-root security contexts, requests and limits. | dan-petty/homelab#819. |
-| [`k8s-monitoring`](k8s-monitoring/values.yaml) | `k8s-monitoring` 4.6.2 from `https://grafana.github.io/helm-charts` | Grafana Kubernetes Monitoring: cluster metrics, host metrics, pod logs via Loki (each new file from its first line, with the read positions on the node), node logs from journal, annotation autodiscovery, eBPF profiling, collectors and telemetry services. | dan-petty/homelab#819. |
-| [`grafana`](grafana/values.yaml) | `grafana` 14.4.2 from `https://grafana-community.github.io/helm-charts` | Grafana visualization platform: Recreate deployment strategy for SQLite database safety, non-root security context, namespaced RBAC, requests and limits. | dan-petty/homelab#91. |
-| [`argo-cd`](argo-cd/values.yaml) | `argo-cd` 10.18.2 from `https://argoproj.github.io/argo-helm` | Argo CD GitOps controller and server: non-root security contexts, requests and limits, Valkey replacement for Redis, probes and notification templates. | dan-petty/homelab#94. |
-| [`argocd-image-updater`](argocd-image-updater/values.yaml) | `argocd-image-updater` 1.4.2 from `https://argoproj.github.io/argo-helm` | Argo CD Image Updater: non-root security context, requests and limits, and metrics. | dan-petty/homelab#94. |
-| [`mattermost-operator`](mattermost-operator/values.yaml) | `mattermost-operator` 1.0.5 from `https://helm.mattermost.com` | Mattermost operator: non-root security context, read-only root filesystem, dropped capabilities. | dan-petty/homelab#93. |
-| [`pyroscope`](pyroscope/values.yaml) | `pyroscope` 2.4.4 from `https://grafana.github.io/helm-charts` | Grafana Pyroscope continuous profiling: monolithic mode, non-root security context, read-only root filesystem, requests and limits. | dan-petty/homelab#819. |
+| [`external-secrets`](external-secrets/values.yaml) | `external-secrets` from `oci://ghcr.io/external-secrets/charts` | External Secrets Operator with its CRDs and the `PushSecret` controller: the Pod Security level `restricted`, requests, limits and probes, the metrics port 8080, the webhook port 10250, and one NetworkPolicy of the type `Ingress` for each pod (devops-cli ADR 0033). | dan-petty/homelab#82. |
+| [`gitea`](gitea/values.yaml) | `gitea` from `oci://docker.gitea.com/charts` | Gitea git service: SQLite database, non-root security context, persistent storage protection, requests and limits. | dan-petty/homelab#93. |
+| [`cloudnative-pg`](cloudnative-pg/values.yaml) | `cloudnative-pg` from `https://cloudnative-pg.github.io/charts` | CloudNativePG operator: rolling update strategy, non-root security context, requests and limits. | dan-petty/homelab#93. |
+| [`plugin-barman-cloud`](plugin-barman-cloud/values.yaml) | `plugin-barman-cloud` from `https://cloudnative-pg.github.io/charts` | Barman Cloud plugin: non-root security context, requests and limits. | dan-petty/homelab#93. |
+| [`argo-workflows`](argo-workflows/values.yaml) | `argo-workflows` from `oci://ghcr.io/argoproj/argo-helm` | Argo Workflows controller: controller deployment, non-root security context, requests and limits. | dan-petty/homelab#93. |
+| [`cert-manager`](cert-manager/values.yaml) | `cert-manager` from `https://charts.jetstack.io` | cert-manager certificate controller: CRDs, non-root security context, requests and limits. | dan-petty/homelab#89. |
+| [`traefik`](traefik/values.yaml) | `traefik` from `https://traefik.github.io/charts` | Traefik ingress controller: ClusterIP service, non-root security context, requests and limits. | dan-petty/homelab#89. |
+| [`loki`](loki/values.yaml) | `loki` from `https://grafana-community.github.io/helm-charts` | Loki log aggregation service in Monolithic mode: TSDB storage, non-root security context, rolling update strategy, requests and limits. | dan-petty/homelab#93. |
+| [`otel-collector`](otel-collector/values.yaml) | `opentelemetry-collector` from `https://open-telemetry.github.io/opentelemetry-helm-charts` | OpenTelemetry Collector deployment: non-root security context, read-only root filesystem, health check port, requests and limits. | dan-petty/homelab#93. |
+| [`tempo`](tempo/values.yaml) | `tempo` from `https://grafana-community.github.io/helm-charts` | Grafana Tempo single-binary mode: non-root security context, read-only root filesystem, requests and limits. | dan-petty/homelab#93. |
+| [`prometheus-operator-crds`](prometheus-operator-crds/values.yaml) | `prometheus-operator-crds` from `https://prometheus-community.github.io/helm-charts` | Prometheus Operator CRDs: keep resource policy annotation. | dan-petty/homelab#819. |
+| [`prometheus`](prometheus/values.yaml) | `prometheus` from `https://prometheus-community.github.io/helm-charts` | Prometheus server and Alertmanager: TSDB out-of-order window, OTLP receiver, dynamic rule loader sidecar, non-root security contexts, requests and limits. | dan-petty/homelab#819. |
+| [`k8s-monitoring`](k8s-monitoring/values.yaml) | `k8s-monitoring` from `https://grafana.github.io/helm-charts` | Grafana Kubernetes Monitoring: cluster metrics, host metrics, pod logs via Loki (each new file from its first line, with the read positions on the node), node logs from journal, annotation autodiscovery, eBPF profiling, collectors and telemetry services. | dan-petty/homelab#819. |
+| [`grafana`](grafana/values.yaml) | `grafana` from `https://grafana-community.github.io/helm-charts` | Grafana visualization platform: Recreate deployment strategy for SQLite database safety, non-root security context, namespaced RBAC, requests and limits. | dan-petty/homelab#91. |
+| [`argo-cd`](argo-cd/values.yaml) | `argo-cd` from `https://argoproj.github.io/argo-helm` | Argo CD GitOps controller and server: non-root security contexts, requests and limits, Valkey replacement for Redis, probes and notification templates. | dan-petty/homelab#94. |
+| [`argocd-image-updater`](argocd-image-updater/values.yaml) | `argocd-image-updater` from `https://argoproj.github.io/argo-helm` | Argo CD Image Updater: non-root security context, requests and limits, and metrics. | dan-petty/homelab#94. |
+| [`mattermost-operator`](mattermost-operator/values.yaml) | `mattermost-operator` from `https://helm.mattermost.com` | Mattermost operator: non-root security context, read-only root filesystem, dropped capabilities. | dan-petty/homelab#93. |
+| [`pyroscope`](pyroscope/values.yaml) | `pyroscope` from `https://grafana.github.io/helm-charts` | Grafana Pyroscope continuous profiling: monolithic mode, non-root security context, read-only root filesystem, requests and limits. | dan-petty/homelab#819. |
 
 The upstream NetworkPolicies of `external-secrets` have the types `Ingress` and `Egress` in one
 policy, so the template turns them off. The network policy controller of k3s lets an egress rule of
