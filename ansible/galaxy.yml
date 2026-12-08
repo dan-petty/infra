@@ -1,6 +1,6 @@
 namespace: dan_petty
 name: infra
-version: 0.36.8
+version: 0.36.9
 readme: README.md
 authors:
   - dan-petty (https://github.com/dan-petty)
