@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.8](https://github.com/dan-petty/infra/compare/v0.36.7...v0.36.8) (2026-12-08)
+
+
+### Bug Fixes
+
+* **tf:** require the check CI gate in the ruleset main of ([#451](https://github.com/dan-petty/infra/issues/451)) ([097e656](https://github.com/dan-petty/infra/commit/097e6566ca824901b817e85402cf9734fde4edb9))
+
 ## [0.36.7](https://github.com/dan-petty/infra/compare/v0.36.6...v0.36.7) (2026-12-08)
 
 
