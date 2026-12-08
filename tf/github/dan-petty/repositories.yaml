@@ -47,15 +47,11 @@ devtools:
   has_projects: true
   required_checks:
     - Analyze (actions)
-    - Build, test and scan (linux/amd64)
-    - Build, test and scan (linux/arm64)
+    - CI gate
     - CodeQL
-    - Find the release
     - PR title / Semantic PR title
-    - Trivy
   required_checks_any_source:
     - CodeQL
-    - Trivy
   release:
     client_id: Iv23liBqXBzymk0DpbgV
   release_policy_id: 67779195
@@ -89,13 +85,11 @@ danielpetty.com:
   description: danielpetty.com resources
   visibility: public
   has_projects: true
-  required_checks: []
   ruleset_allowed_merge_methods:
     - merge
     - squash
     - rebase
   ruleset_do_not_enforce_on_create: false
-  code_scanning: false
   ruleset_id: 28210754
 devops-cli:
   description: >-
