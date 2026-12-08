@@ -86,6 +86,7 @@ jobs:
         k8s/tests/gvisor-runtimeclass
         k8s/tests/cloudflared
         k8s/tests/argocd-networkpolicy
+        k8s/tests/monitoring-scrape
         k8s/tests/searxng
         k8s/tests/searxng-monitoring
         k8s/tests/browser

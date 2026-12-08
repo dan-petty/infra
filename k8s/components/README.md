@@ -19,6 +19,7 @@ The README of each component names its consumers.
 | `default-perimeter` | The NetworkPolicies `default-perimeter-ingress` (deny, with the monitoring scrape) and `default-perimeter-egress` (deny, with DNS). | Platform services. |
 | `gvisor-runtimeclass` | The RuntimeClass `gvisor` with handler `runsc`, its memory overhead and the node label of the gvisor role. | Clusters with the gvisor role and dan-petty/homelab#87. |
 | `argocd-networkpolicy` | Generic NetworkPolicies for the argocd namespace: intra-namespace, Traefik ingress, metrics scrape and API/Git egress. | dan-petty/homelab#94. |
+| `monitoring-scrape` | Single-type Ingress NetworkPolicy admitting namespace `monitoring` to pods labelled `monitoring.devops-cli/scrape: "true"` on named TCP port `metrics`. | Planned: service repositories and platform workloads. |
 | `searxng-monitoring` | ServiceMonitor `searxng` on port `http` (`/metrics` with `searxng-metrics-auth`) and NetworkPolicy `searxng-monitoring-ingress` admitting namespace `monitoring`. | dan-petty/homelab (`research`). |
 
 A consumer pins a component at a release tag of infra:

@@ -191,7 +191,8 @@ deploys only the namespaced kinds of the allow-list of the chart and the `extraK
 - Its External Secrets Operator objects: with `secrets.store: true`, its `ExternalSecret` and
   `PushSecret` objects and its `Password` generators ("Secrets"). The chart refuses `Secret`,
   `SecretStore` and each ESO generator but `Password` in `extraKinds`.
-- Its alert rules, such as a `PrometheusRule` in `extraKinds`, and its dashboards.
+- Its Prometheus rules and Grafana dashboards ("Observability"), deployed as labelled ConfigMaps
+  with no `extraKinds` entry required.
 - Its backups, such as a k8up `Schedule` or a CloudNativePG `ScheduledBackup`, in a namespace with
   `backup.quotaGiB`.
 
@@ -337,6 +338,66 @@ spec:
       remoteRef:
         key: example.mail-token
         property: token
+```
+
+## Observability
+
+Each service repository ships its own metrics scrape configuration, Prometheus rules, and Grafana
+dashboards inside its namespace. No `PrometheusRule` CRD is required in `extraKinds`: the cluster
+Prometheus and Grafana sidecars watch labelled `ConfigMap` objects across all namespaces.
+
+### Metrics scraping
+
+- **Lightweight custom services**: add `prometheus.io/scrape: "true"`, `prometheus.io/port`, and
+  `prometheus.io/path` annotations on the pod template, label the pod with
+  `monitoring.devops-cli/scrape: "true"`, name the metrics container port `metrics`, and include the
+  Kustomize component `k8s/components/monitoring-scrape` so namespace `monitoring` can scrape it.
+- **Operator-managed or authenticated targets**: use a `ServiceMonitor` or `PodMonitor` (for
+  example, CloudNativePG `monitoring.enablePodMonitor: true`) with an explicit single-type `Ingress`
+  `NetworkPolicy` admitting namespace `monitoring`.
+
+### Prometheus recording and alerting rules
+
+Generate a `ConfigMap` labelled `prometheus-rule: "true"` with `disableNameSuffixHash: true` whose
+data keys end in `.yaml` or `.yml`. Prometheus loads every matching file from
+`/etc/prometheus/rules/services/dynamic/`.
+
+- Every alert rule must set `labels.severity` (`warning` or `critical`) and
+  `annotations.runbook_url` pointing to the service repository runbook.
+- Validate every rule file in CI with `promtool check rules` and test alert trigger and recovery
+  conditions with `promtool test rules`.
+
+```yaml
+configMapGenerator:
+  - name: example-alerts
+    options:
+      disableNameSuffixHash: true
+      labels:
+        prometheus-rule: "true"
+    files:
+      - alerts.yaml
+      - example-rules.yaml
+```
+
+### Grafana dashboards
+
+Generate service dashboards and 28-day (`google-28d`) SLO recording and burn-rate alert rules from
+a `dashboard.toml` spec with `devops grafana dashboards generate <spec_file>` (and verify no drift
+in CI with `--check`). Mount the generated `<uid>.json` in a `ConfigMap` labelled
+`grafana_dashboard: "1"` with annotation `grafana_folder: "<owner>/<repo>"` and
+`disableNameSuffixHash: true`.
+
+```yaml
+configMapGenerator:
+  - name: example-dashboard
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "example-org/example-service"
+    files:
+      - example.json
 ```
 
 ## Checks

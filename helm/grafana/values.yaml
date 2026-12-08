@@ -42,3 +42,40 @@ grafana.ini:
     feedback_links_enabled: false
   news:
     news_feed_enabled: false
+
+# Dashboard sidecar (k8s-sidecar): watches ConfigMaps labelled grafana_dashboard across all
+# namespaces and groups them by the grafana_folder annotation. With rbac.namespaced: true, the
+# consumer grants cluster-wide read-only ConfigMap access via a minimal ClusterRole/Binding.
+# Exec probes use BusyBox wget because the chart declares no container port on the sidecar, which
+# keeps kube-linter liveness-port and readiness-port green.
+sidecar:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 96Mi
+    limits:
+      cpu: "1"
+      memory: 192Mi
+  readinessProbe:
+    exec:
+      command: [wget, -q, -O, /dev/null, -T, "4", "http://127.0.0.1:8080/healthz"]
+    periodSeconds: 10
+    timeoutSeconds: 5
+  livenessProbe:
+    exec:
+      command: [wget, -q, -O, /dev/null, -T, "4", "http://127.0.0.1:8080/healthz"]
+    initialDelaySeconds: 60
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 4
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: ""
+    searchNamespace: ALL
+    resource: configmap
+    folderAnnotation: grafana_folder
+    provider:
+      foldersFromFilesStructure: true
+  datasources:
+    enabled: false

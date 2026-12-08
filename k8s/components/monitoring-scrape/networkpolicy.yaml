@@ -1,0 +1,21 @@
+# Single-type Ingress NetworkPolicy admitting namespace monitoring to scrape pods labelled
+# monitoring.devops-cli/scrape: "true" on named TCP port metrics. Keep Ingress and Egress in
+# separate NetworkPolicy objects because the k3s controller skips ingress rules on mixed policies.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: monitoring-scrape-ingress
+spec:
+  podSelector:
+    matchLabels:
+      monitoring.devops-cli/scrape: "true"
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: metrics
