@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.6](https://github.com/dan-petty/infra/compare/v0.36.5...v0.36.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **security:** enforce NetworkPolicy in the gcp-gke and aws-eks ([#461](https://github.com/dan-petty/infra/issues/461)) ([a19c430](https://github.com/dan-petty/infra/commit/a19c43005465f7e285270b0ddec158fa4e0cc073))
+
 ## [0.36.5](https://github.com/dan-petty/infra/compare/v0.36.4...v0.36.5) (2026-12-08)
 
 
