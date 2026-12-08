@@ -17,6 +17,22 @@ run "repositories_file_names_only_schema_keys" {
     condition     = length(output.unknown_keys) == 0
     error_message = "The file repositories.yaml must name only keys of the schema."
   }
+
+  assert {
+    condition = jsonencode({
+      pages         = output.imports["devops-cli"].pages
+      github_pages  = output.imports["devops-cli"].github_pages
+      collaborators = output.imports["devops-cli"].collaborators
+      }) == jsonencode({
+      pages = "devops-cli"
+      github_pages = {
+        environment = "devops-cli:github-pages"
+        policy      = "devops-cli:github-pages:59384566"
+      }
+      collaborators = "devops-cli"
+    })
+    error_message = "The devops-cli entry must declare Pages, github-pages with policy 59384566 and collaborators."
+  }
 }
 
 run "entries_with_known_keys" {
@@ -43,8 +59,22 @@ run "imports_follow_the_entries" {
   # with the ID `<repository>:<ruleset_id>` that the provider reads. These entries have no release.
   assert {
     condition = jsonencode(output.imports) == jsonencode({
-      "example-one" = { repository = "example-one", ruleset = "example-one:123456", release = null }
-      "example-two" = { repository = "example-two", ruleset = null, release = null }
+      "example-one" = {
+        repository    = "example-one"
+        ruleset       = "example-one:123456"
+        release       = null
+        pages         = null
+        github_pages  = null
+        collaborators = null
+      }
+      "example-two" = {
+        repository    = "example-two"
+        ruleset       = null
+        release       = null
+        pages         = null
+        github_pages  = null
+        collaborators = null
+      }
     })
     error_message = "The output imports must hold the repository ID of each entry and the ruleset ID of an entry that names ruleset_id."
   }
@@ -64,7 +94,7 @@ run "release_imports_follow_the_entries" {
     condition = jsonencode(output.imports) == jsonencode({
       "example-plain" = {
         repository = "example-plain", ruleset = "example-plain:123457"
-        release    = null
+        release    = null, pages = null, github_pages = null, collaborators = null
       }
       "example-release" = {
         repository = "example-release", ruleset = "example-release:123456"
@@ -73,6 +103,7 @@ run "release_imports_follow_the_entries" {
           policy      = "example-release:release:654321"
           variable    = "example-release:release:RELEASE_APP_CLIENT_ID"
         }
+        pages = null, github_pages = null, collaborators = null
       }
     })
     error_message = "The output imports must hold the environment, the branch policy and the variable of an entry that has a release, and no release for an entry without one."
@@ -115,4 +146,52 @@ run "unknown_key_fails_the_plan" {
     condition     = jsonencode(output.unknown_keys) == jsonencode({ "example-one" = ["vizibility"] })
     error_message = "The output unknown_keys must name the key vizibility of the entry example-one."
   }
+}
+
+run "pages_and_collaborators_imports_follow_the_entries" {
+  command = plan
+
+  variables {
+    repositories_file = "tests/fixtures/pages-collaborators.yaml"
+  }
+
+  assert {
+    condition     = length(output.unknown_keys) == 0
+    error_message = "The schema must name pages, github_pages, github_pages_policy_id and collaborators."
+  }
+
+  assert {
+    condition = jsonencode(output.imports) == jsonencode({
+      "example-pages" = {
+        repository = "example-pages"
+        ruleset    = "example-pages:123456"
+        release    = null
+        pages      = "example-pages"
+        github_pages = {
+          environment = "example-pages:github-pages"
+          policy      = "example-pages:github-pages:765432"
+        }
+        collaborators = "example-pages"
+      }
+      "example-plain" = {
+        repository    = "example-plain"
+        ruleset       = "example-plain:123457"
+        release       = null
+        pages         = null
+        github_pages  = null
+        collaborators = null
+      }
+    })
+    error_message = "The output imports must hold the Pages, github-pages and collaborator IDs of an entry that sets them, and null for an entry without them."
+  }
+}
+
+run "github_pages_without_a_policy_id_fails_the_plan" {
+  command = plan
+
+  variables {
+    repositories_file = "tests/fixtures/github-pages-without-policy.yaml"
+  }
+
+  expect_failures = [output.imports]
 }

@@ -31,6 +31,21 @@ run "settings_with_only_a_name" {
     condition     = length(github_repository_environment.release) == 0
     error_message = "The module must not create the environment release when settings has no release."
   }
+
+  assert {
+    condition     = length(github_repository_pages.this) == 0
+    error_message = "The module must not create a Pages site when settings has no pages."
+  }
+
+  assert {
+    condition     = length(github_repository_environment.github_pages) == 0
+    error_message = "The module must not create the environment github-pages when settings has no github_pages."
+  }
+
+  assert {
+    condition     = length(github_repository_collaborators.this) == 0
+    error_message = "The module must not create collaborators when settings has no collaborators."
+  }
 }
 
 run "main_ruleset_holds_the_rules" {
@@ -406,6 +421,173 @@ run "repeated_required_check_fails_the_validation" {
     settings = {
       name            = "example"
       required_checks = ["CI gate", "CI gate"]
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "pages_creates_the_site" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "workflow"
+        source = {
+          branch = "main"
+          path   = "/docs"
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      length(github_repository_pages.this) == 1,
+      github_repository_pages.this[0].repository == "example",
+      github_repository_pages.this[0].build_type == "workflow",
+      length(github_repository_pages.this[0].source) == 1,
+      github_repository_pages.this[0].source[0].branch == "main",
+      github_repository_pages.this[0].source[0].path == "/docs",
+    ])
+    error_message = "The module must create the Pages site with the build type and source from settings.pages."
+  }
+}
+
+run "pages_accepts_a_custom_domain" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "legacy"
+        cname      = "docs.example.com"
+        source = {
+          branch = "main"
+        }
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      length(github_repository_pages.this) == 1,
+      github_repository_pages.this[0].cname == "docs.example.com",
+      github_repository_pages.this[0].source[0].path == "/",
+    ])
+    error_message = "The module must pass cname and the default source path to github_repository_pages."
+  }
+}
+
+run "unknown_pages_build_type_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "static"
+      }
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "unknown_pages_source_path_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "workflow"
+        source = {
+          branch = "main"
+          path   = "/site"
+        }
+      }
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "github_pages_creates_the_environment" {
+  command = plan
+
+  variables {
+    settings = {
+      name         = "example"
+      github_pages = true
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      length(github_repository_environment.github_pages) == 1,
+      github_repository_environment.github_pages[0].environment == "github-pages",
+      length(github_repository_environment_deployment_policy.github_pages_main) == 1,
+      github_repository_environment_deployment_policy.github_pages_main[0].environment == "github-pages",
+      github_repository_environment_deployment_policy.github_pages_main[0].branch_pattern == "main",
+    ])
+    error_message = "The module must create the environment github-pages with the branch policy main."
+  }
+}
+
+run "collaborators_creates_the_set" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      collaborators = [
+        { username = "example-owner", permission = "admin" },
+        { username = "example-bot", permission = "push" },
+      ]
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      length(github_repository_collaborators.this) == 1,
+      github_repository_collaborators.this[0].repository == "example",
+      length(github_repository_collaborators.this[0].user) == 2,
+      contains(github_repository_collaborators.this[0].user, { username = "example-owner", permission = "admin" }),
+      contains(github_repository_collaborators.this[0].user, { username = "example-bot", permission = "push" }),
+    ])
+    error_message = "The module must create one github_repository_collaborators resource with both user entries."
+  }
+}
+
+run "unknown_collaborator_permission_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      collaborators = [
+        { username = "example-bot", permission = "write" },
+      ]
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "repeated_collaborator_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      collaborators = [
+        { username = "example-bot", permission = "push" },
+        { username = "example-bot", permission = "admin" },
+      ]
     }
   }
 

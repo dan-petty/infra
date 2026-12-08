@@ -20,8 +20,9 @@ example-repository:
 
 An entry also names `ruleset_id`, the ID of the live ruleset `main`. An entry with a `release` also
 names `release_policy_id`, the ID of the live branch policy `main` of the environment `release`.
-Neither one is a setting of the module: the root removes both before the call, and the import
-blocks read them.
+An entry with `github_pages: true` names `github_pages_policy_id`, the ID of the live branch policy
+`main` of the environment `github-pages`. None of them is a setting of the module: the root removes
+all three before the call, and the import blocks read them.
 
 The output `repositories` has a precondition: when an entry holds a key that the module does not
 name, the plan fails and the message names the key. The conversion of an entry to the type of the
@@ -37,7 +38,10 @@ and its workflow permissions with the ID `<repository>`. An entry with a `rulese
 its ruleset `main` with the ID `<repository>:<ruleset_id>`. An entry with a `release` also imports
 its environment (`<repository>:release`), its branch policy
 (`<repository>:release:<release_policy_id>`) and its variable
-(`<repository>:release:RELEASE_APP_CLIENT_ID`). The plan of an import prints `N to
+(`<repository>:release:RELEASE_APP_CLIENT_ID`). An entry with `pages` imports its Pages site
+(`<repository>`), an entry with `github_pages: true` imports its environment
+(`<repository>:github-pages`) and branch policy (`<repository>:github-pages:<github_pages_policy_id>`),
+and an entry with `collaborators` imports its collaborator set (`<repository>`). The plan of an import prints `N to
 import, 0 to add, 0 to change, 0 to destroy`. An import block for a resource that the state holds
 does nothing, so the blocks stay in the code, and a plan after a loss of the state imports again.
 
@@ -58,7 +62,8 @@ The provider models no `code_quality` rule and no `code_coverage` rule. An updat
 second ruleset `quality`, as "Converge" says. The module does not manage `quality`, and the root
 imports no ID of it.
 
-The plan fails on the output `imports` when an entry holds a `release` and no `release_policy_id`.
+The plan fails on the output `imports` when an entry holds a `release` and no `release_policy_id`,
+or holds `github_pages: true` and no `github_pages_policy_id`.
 
 ## The first plan
 

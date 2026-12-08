@@ -1,0 +1,18 @@
+# A fixture of tests/repositories.tftest.hcl: example-pages holds a Pages site, the environment
+# github-pages with its policy ID and collaborators. example-plain holds none of them.
+example-pages:
+  pages:
+    build_type: workflow
+    source:
+      branch: main
+      path: /docs
+  github_pages: true
+  github_pages_policy_id: 765432
+  collaborators:
+    - username: example-owner
+      permission: admin
+    - username: example-bot
+      permission: push
+  ruleset_id: 123456
+example-plain:
+  ruleset_id: 123457
