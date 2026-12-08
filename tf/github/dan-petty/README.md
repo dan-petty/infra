@@ -100,9 +100,10 @@ root: the merge is the approval. The steps, in order:
    enforcement `active` and no bypass actor, and it exists before `main` loses a rule. The old
    `main` is saved first, outside the checkout. A repository without these rules is skipped.
 3. Run `tofu init`, and `tofu plan` with a saved plan file.
-4. Check the counts of the plan. The command stops before the apply when the plan adds or destroys
-   a resource, or changes anything but the removal of an empty rule of required status checks from
-   a ruleset `main`. An import is no change, so it passes.
+4. Check the counts of the plan. The command stops before the apply when the plan destroys or
+   replaces a resource, or creates or updates a resource of a type other than `github_repository`,
+   `github_repository_ruleset` and `github_repository_vulnerability_alerts`. An import is no
+   change, so it passes.
 5. Apply that saved plan.
 6. Check the drift. The command fails when drift remains.
 

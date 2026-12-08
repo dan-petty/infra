@@ -70,7 +70,7 @@ An entry with a `release` MUST also import its environment `release` with the ID
 - **THEN** the plan fails on the output `imports`
 
 ### Requirement: The file of the entries holds each public repository
-The file `repositories.yaml` SHALL hold an entry for each public repository of the owner account that is not archived, with `devops-cli` last. Each entry MUST hold the live values that differ from the defaults of the module. The README of the root MUST describe `devops tf converge` with its steps in order, and the counts of the first plan.
+The file `repositories.yaml` SHALL hold an entry for each public repository of the owner account that is not archived, with `devops-cli` last. Each entry MUST hold only the fields of the module whose live value differs from the module default, so a field that an entry omits takes the default. The README of the root MUST describe `devops tf converge` with its steps in order, and the counts of the first plan.
 
 #### Scenario: The plan of a person imports the entries
 - **WHEN** `devops tf converge tf/github/dan-petty` plans with an empty state, after it moves `code_quality` and `code_coverage` of each live ruleset `main` to a ruleset `quality`

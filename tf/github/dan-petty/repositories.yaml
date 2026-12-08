@@ -37,8 +37,6 @@ dreamscaper:
   visibility: public
   has_projects: true
   has_wiki: true
-  required_checks:
-    - PR title / Semantic PR title
   ruleset_allowed_merge_methods:
     - merge
     - squash
