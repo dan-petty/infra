@@ -3,5 +3,5 @@ name: test-chart
 version: 0.1.0
 dependencies:
   - name: prometheus-operator-crds
-    version: 33.0.2
+    version: "*"
     repository: https://prometheus-community.github.io/helm-charts

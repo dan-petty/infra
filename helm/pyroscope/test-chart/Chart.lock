@@ -1,6 +1,0 @@
-dependencies:
-- name: pyroscope
-  repository: https://grafana.github.io/helm-charts
-  version: 2.5.1
-digest: sha256:9847b1819e74c4c18a1678d91620627cff246284d56c7b509ff92ac9542fdf82
-generated: "2026-12-03T20:35:03.802079915Z"

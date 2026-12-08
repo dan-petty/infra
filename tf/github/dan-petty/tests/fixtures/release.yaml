@@ -1,9 +1,0 @@
-# A fixture of tests/repositories.tftest.hcl: the entry example-release has a release, so the root
-# imports its environment, its branch policy and its variable. The entry example-plain has none.
-example-release:
-  release:
-    client_id: Iv1.0123456789abcdef
-  release_policy_id: 654321
-  ruleset_id: 123456
-example-plain:
-  ruleset_id: 123457

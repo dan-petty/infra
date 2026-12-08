@@ -1,5 +1,0 @@
-# A fixture of tests/repositories.tftest.hcl: the entry holds github_pages and no
-# github_pages_policy_id, so the precondition of output.imports fails the plan.
-example-pages:
-  github_pages: true
-  ruleset_id: 123456

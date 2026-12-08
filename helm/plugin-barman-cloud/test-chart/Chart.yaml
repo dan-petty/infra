@@ -4,5 +4,5 @@ description: Test chart that pins plugin-barman-cloud
 version: 0.1.0
 dependencies:
   - name: plugin-barman-cloud
-    version: 0.9.0
+    version: "*"
     repository: https://cloudnative-pg.github.io/charts
