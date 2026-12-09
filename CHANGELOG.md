@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.38.1](https://github.com/dan-petty/infra/compare/v0.38.0...v0.38.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **ci:** resolve the Copier conflicts of the template v0.11.0 update ([ce291de](https://github.com/dan-petty/infra/commit/ce291de09f2104fbafc05acfcde7cbe1146f3d67)), closes [#492](https://github.com/dan-petty/infra/issues/492)
+* **ci:** resolve the Copier conflicts of the template v0.11.0 update ([#493](https://github.com/dan-petty/infra/issues/493)) ([ce291de](https://github.com/dan-petty/infra/commit/ce291de09f2104fbafc05acfcde7cbe1146f3d67))
+
 ## [0.38.0](https://github.com/dan-petty/infra/compare/v0.37.0...v0.38.0) (2026-12-08)
 
 
