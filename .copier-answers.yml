@@ -1,11 +1,21 @@
 # Copier writes this file. Change an answer with `copier update --data <question>=<answer>`, not here.
-_commit: v0.8.15
+_commit: v0.11.0
 _src_path: https://github.com/dan-petty/github-workflows.git
 code_coverage: false
 code_owner: '@dan-petty'
 extra_labels: {}
 release_flow: true
 release_type: simple
-required_checks: ''
-scope_descriptions: {}
+required_checks: CI gate
+scope_descriptions:
+    ansible: Ansible roles and playbook templates
+    argocd: Argo CD ApplicationSet and AppProject templates
+    helm: Helm charts, templates, and chart tests
+    infra: Container images, DevContainers, and infrastructure tooling
+    k8s: Kubernetes bases, components and Kustomize templates
+    security: Security checks, Trivy findings and credential protection
+    templates: The shared templates of infra and their checks
+    terraform: OpenTofu roots and modules, the long form of scope/tf
+    tf: OpenTofu modules
+    tools: Tool installation and pre-commit tools
 scopes: ansible,argocd,helm,infra,k8s,security,templates,terraform,tf,tools

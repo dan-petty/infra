@@ -63,8 +63,8 @@ A caller of a reusable workflow pins `<sha>`, the commit of the tag (`git rev-pa
 with the tag in a comment: the github-actions manager of Renovate writes this form for a digest pin
 (`pinDigests` of [renovate/base.json](renovate/base.json)), and a repository with a supply-chain
 rule refuses a bare tag. Each pin has one owner. The template of dan-petty/github-workflows renders
-the callers `.github/workflows/labels.yml`, `.github/workflows/pr-title.yml` and
-`.github/workflows/release.yml` of a repository, and the copier update of the template moves their
+the callers `.github/workflows/pr-title.yml` and `.github/workflows/release.yml` of a
+repository, and the copier update of the template moves their
 pins. Renovate moves each other pin, such as the workflow callers in `ci.yml`. A release of infra
 holds no reusable workflow and no repository template, so Renovate leaves legacy callers of infra
 workflows alone.
@@ -72,7 +72,7 @@ workflows alone.
 ## Releases
 
 [release-please](https://github.com/googleapis/release-please-action) makes each release. On each
-push to `main`, `.github/workflows/release-caller.yml` calls the reusable workflow `release.yml` of
+push to `main`, `.github/workflows/release.yml` calls the reusable workflow `release.yml` of
 dan-petty/github-workflows ("Call the reusable workflows"), which opens or updates one release pull
 request. It holds the next version in `version.txt`, `.release-please-manifest.json` and
 `ansible/galaxy.yml`, the next tag `vX.Y.Z` in `k8s/bases/service-repos/applicationsets.yaml`, and
@@ -86,14 +86,15 @@ or delete a published tag, so a pin always gets the same content.
 release-please reads the type of each commit on `main` since the last release. The largest change
 gives the next version. The merge settings of the repository decide if the pull request title or the
 commit subjects of the branch land on `main`. Thus write the pull request title and each commit
-subject as a Conventional Commit. `.github/workflows/pr-title-caller.yml` calls the reusable workflow
+subject as a Conventional Commit. `.github/workflows/pr-title.yml` calls the reusable workflow
 `pr-title.yml` of dan-petty/github-workflows, which checks the title of each pull request into
 `main`. It checks no commit subject: `github/repository.yaml` gives the squash commit the pull
 request title (`squash_merge_commit_title` `PR_TITLE`). The scope is optional. A scope that a title
-gives must be in the input `scopes` of the caller, which holds the name after `scope/` of each
-`scope/*` label of `.github/labels.yml`, and `ci`, `deps`, `docs`, `main` and `spec` of every
-repository. The workflow reads no file, so a pull request that adds a scope label adds the scope to
-the caller too. The next version comes from the types:
+gives must be in the input `scopes` of the caller, which holds the scopes of the Copier answer
+`scopes`, and `ci`, `deps`, `docs`, `main` and `spec` of every repository. The template writes the
+`scope/*` labels of `.github/labels.yml` from the same answer. The workflow reads no file, so change
+the scopes with `copier update --data scopes=<scopes>`, not in the caller or in the labels file.
+The next version comes from the types:
 
 | Commit | Next version |
 | --- | --- |
