@@ -11,6 +11,7 @@ argument_specs:
       - Load and persist kernel modules, and apply sysctl parameters for K8s networking.
       - Configure UFW firewall allowing SSH, k3s cluster CIDRs and optional site CIDRs.
       - Drop the IPv6 link-local multicast between k3s pods on their bridge with no UFW log line.
+      - Accept the forwarded IPv4 traffic between k3s pods with no UFW log line.
     options:
       common_apt_suite:
         type: str
@@ -24,7 +25,9 @@ argument_specs:
       common_k3s_pod_cidr:
         type: str
         default: "10.42.0.0/16"
-        description: Default k3s pod CIDR block allowed through UFW.
+        description:
+          - Default k3s pod CIDR block allowed through UFW.
+          - A UFW route rule accepts the forwarded IPv4 traffic from this CIDR to this CIDR with no log line.
       common_k3s_service_cidr:
         type: str
         default: "10.43.0.0/16"

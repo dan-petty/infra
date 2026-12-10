@@ -1,16 +1,19 @@
 ---
-# Test of the role common: one UFW route rule drops the IPv6 link-local multicast that k3s pods send
-# across their bridge, so UFW writes no [UFW BLOCK] line for it. The test reads the task list of the
-# source tree and runs no task on a host. The import has `when: false`, so the play gets the
-# defaults of the role.
-- name: Check the UFW route rule of the common role
+# Test of the role common: two UFW route rules stop the [UFW BLOCK] lines of k3s pod traffic. One rule
+# drops the IPv6 link-local multicast that the pods send across their bridge. The other accepts the
+# IPv4 traffic from a pod to a pod, on the bridge or across the flannel overlay. The test reads the
+# task list of the source tree and runs no task on a host. The import has `when: false`, so the play
+# gets the defaults of the role.
+- name: Check the UFW route rules of the common role
   hosts: k3s_server
   gather_facts: false
   vars:
     common_bridge_reference: !unsafe "{{ common_k3s_bridge_interface }}"
+    common_pod_cidr_reference: !unsafe "{{ common_k3s_pod_cidr }}"
     common_tasks: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/../roles/common/tasks/main.yml') | from_yaml }}"
+    common_ufw_tasks: "{{ common_tasks | select('contains', 'community.general.ufw') | list }}"
     common_route_rules: >-
-      {{ common_tasks | select('contains', 'community.general.ufw') | map('dict2items')
+      {{ common_ufw_tasks | map('dict2items')
          | map('selectattr', 'key', 'eq', 'community.general.ufw') | map('first')
          | map(attribute='value') | selectattr('route', 'defined') | selectattr('route') | list }}
   tasks:
@@ -25,19 +28,50 @@
           - common_k3s_bridge_interface == 'cni0'
         quiet: true
 
-    - name: Check the route rule of the bridge
-      vars:
-        common_route_rule: "{{ common_route_rules | first | default({}) }}"
+    # A task keyword such as `when` is outside the options of the module, so the asserts of the rules
+    # below do not see it. A route rule task has only its name and the module.
+    - name: Check that each route rule task has no task keyword
       ansible.builtin.assert:
         that:
-          - common_route_rules | length == 1
-          - common_route_rule.rule == 'deny'
+          - item.keys() | sort == ['community.general.ufw', 'name']
+        fail_msg: "A route rule task has a task keyword: {{ item }}"
+        quiet: true
+      loop: "{{ common_ufw_tasks }}"
+      loop_control:
+        label: "{{ item.name | default('') }}"
+      when: item['community.general.ufw'].route | default(false)
+
+    # The rule has only these options. So a rule with `delete`, `proto`, `insert`, a source address,
+    # an interface, `log` or `logging` fails the test.
+    - name: Check the route rule that drops the multicast on the bridge
+      vars:
+        common_deny_rules: "{{ common_route_rules | selectattr('rule', 'eq', 'deny') | list }}"
+        common_route_rule: "{{ common_deny_rules | first | default({}) }}"
+      ansible.builtin.assert:
+        that:
+          - common_deny_rules | length == 1
+          - common_route_rule.keys() | sort == ['comment', 'interface_in', 'interface_out', 'route', 'rule', 'to_ip']
           - common_route_rule.interface_in == common_bridge_reference
           - common_route_rule.interface_out == common_bridge_reference
           - common_route_rule.to_ip == 'ff02::/16'
-          - common_route_rule.from_ip | default('any') == 'any'
-          - common_route_rule.comment | default('') | length > 0
-          - "'log' not in common_route_rule"
-          - "'logging' not in common_route_rule"
+          - common_route_rule.comment | length > 0
         fail_msg: "The role has no route rule that drops the multicast on the bridge: {{ common_route_rules }}"
+        quiet: true
+
+    # The rule has no interface, so it matches a packet from the bridge to the bridge and a packet
+    # from the bridge to the flannel overlay. Its destination is the pod CIDR, so a packet from a pod
+    # to an address outside the cluster still goes to the routed policy and its log line. The rule has
+    # only these options, as the rule above.
+    - name: Check the route rule that accepts the IPv4 traffic between pods
+      vars:
+        common_allow_rules: "{{ common_route_rules | selectattr('rule', 'eq', 'allow') | list }}"
+        common_route_rule: "{{ common_allow_rules | first | default({}) }}"
+      ansible.builtin.assert:
+        that:
+          - common_allow_rules | length == 1
+          - common_route_rule.keys() | sort == ['comment', 'from_ip', 'route', 'rule', 'to_ip']
+          - common_route_rule.from_ip == common_pod_cidr_reference
+          - common_route_rule.to_ip == common_pod_cidr_reference
+          - common_route_rule.comment | length > 0
+        fail_msg: "The role has no route rule that accepts the traffic between the pods: {{ common_route_rules }}"
         quiet: true
