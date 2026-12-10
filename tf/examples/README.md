@@ -10,6 +10,7 @@ values of a test: `example.com` and RFC 5737 addresses. An example has no backen
 | `azure` | `azure-aks` | In `azure.tfvars.example`. |
 | `gcp` | `gcp-gke` | In `gcp.tfvars.example`. |
 | `github` | `github-repository` | In `github.tfvars.example`. |
+| `cloudflare` | `cloudflare-public-ingress` | In `cloudflare.tfvars.example`. |
 
 The examples `aws`, `azure`, `gcp` and `github` configure the provider of their cloud or service,
 pin its exact version in `versions.tf`, and pin each provider of the modules in

@@ -22,6 +22,7 @@ The README of each module names its consumers.
 | `azure-aks` | An AKS cluster in its own resource group and virtual network, on the Azure Verified Modules ([README](azure-aks/README.md)). | `tf/examples/azure` | devops-cli `devops tf deploy-cloud -p azure` (dan-petty/devops-cli#6679). |
 | `gcp-gke` | A regional GKE cluster in its own VPC network, on terraform-google-modules/network, cloud-router and kubernetes-engine (private-cluster) ([README](gcp-gke/README.md)). | `tf/examples/gcp` | devops-cli `devops tf deploy-cloud -p gcp` (dan-petty/devops-cli#6679). |
 | `github-repository` | The settings of one GitHub repository: the merge settings, the features, the vulnerability alerts, the workflow permissions, the ruleset `main` and the optional environment `release`, on the provider integrations/github ([README](github-repository/README.md)). | `tf/examples/github` | The root `tf/github/dan-petty` of this repository, and the private root of dan-petty/homelab at a release tag. |
+| `cloudflare-public-ingress` | Dedicated public Cloudflare Tunnel, exact-path ingress rules with `http_status:404` catch-all, proxied DNS CNAMEs, WAF custom rules, edge rate limits, and Cloudflare Access policies/Service Tokens ([README](cloudflare-public-ingress/README.md)). | `tf/examples/cloudflare` | `dan-petty/homelab` (`tf/cloudflare/`, `dan-petty/homelab#1224`) at a release tag. |
 
 A consumer pins a module at a release tag of infra:
 

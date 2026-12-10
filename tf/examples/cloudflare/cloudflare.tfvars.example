@@ -1,0 +1,55 @@
+account_id  = "00000000000000000000000000000000"
+zone_id     = "11111111111111111111111111111111"
+tunnel_name = "public-ingress-example"
+
+routes = {
+  github_webhook = {
+    hostname        = "hooks.example.com"
+    path            = "^/webhooks/github$"
+    tier            = "webhook_bypass"
+    access_app_name = "GitHub Webhooks"
+    access_path     = "/webhooks/github"
+  }
+  otlp_ingest = {
+    hostname            = "otlp.example.com"
+    path                = "^/v1/(traces|metrics|logs)$"
+    tier                = "service_token"
+    access_app_name     = "OTLP Telemetry Ingest"
+    service_token_names = ["otlp_remote"]
+  }
+}
+
+service_tokens = {
+  otlp_remote = {
+    name     = "otlp-remote-ingest"
+    duration = "8760h"
+  }
+}
+
+waf_custom_rules = [
+  {
+    description = "Allow only signed POST JSON deliveries to hooks.example.com"
+    expression  = "(http.host eq \"hooks.example.com\") and not (http.request.method eq \"POST\" and http.request.uri.path eq \"/webhooks/github\" and any(http.request.headers[\"content-type\"][*] contains \"application/json\") and len(http.request.headers[\"x-hub-signature-256\"][0]) eq 71)"
+  },
+  {
+    description = "Allow only POST OTLP/HTTP requests to otlp.example.com"
+    expression  = "(http.host eq \"otlp.example.com\") and not (http.request.method eq \"POST\" and http.request.uri.path matches \"^/v1/(traces|metrics|logs)$\")"
+  }
+]
+
+rate_limit_rules = [
+  {
+    description         = "Cap webhook edge requests per IP"
+    expression          = "(http.host eq \"hooks.example.com\")"
+    requests_per_period = 60
+    period              = 60
+    mitigation_timeout  = 60
+  },
+  {
+    description         = "Cap remote OTLP edge requests per IP"
+    expression          = "(http.host eq \"otlp.example.com\")"
+    requests_per_period = 120
+    period              = 60
+    mitigation_timeout  = 60
+  }
+]
