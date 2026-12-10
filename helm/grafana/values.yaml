@@ -75,6 +75,10 @@ sidecar:
     searchNamespace: ALL
     resource: configmap
     folderAnnotation: grafana_folder
+    # Grafana reads the dashboard folder again each provider updateIntervalSeconds (30 s), so the
+    # sidecar sends no reload request. The sidecar then gets no admin credentials, and the chart
+    # renders no ConfigMap with the reload script, whose PASSWORD line trivy KSV-0109 reports.
+    skipReload: true
     provider:
       foldersFromFilesStructure: true
   datasources:
