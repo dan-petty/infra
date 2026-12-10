@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.39.1](https://github.com/dan-petty/infra/compare/v0.39.0...v0.39.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **ansible:** stop UFW block lines for IPv4 pod-to-pod traffic ([#507](https://github.com/dan-petty/infra/issues/507)) ([199a91b](https://github.com/dan-petty/infra/commit/199a91bb522e896f770b761de4667ea4f7c2a3da))
+* **helm:** turn off the grafana dashboard sidecar reload ([#511](https://github.com/dan-petty/infra/issues/511)) ([32551aa](https://github.com/dan-petty/infra/commit/32551aae3074725eb04f1f5483a22d14dd3b705d))
+
 ## [0.39.0](https://github.com/dan-petty/infra/compare/v0.38.1...v0.39.0) (2026-12-10)
 
 
