@@ -116,12 +116,12 @@
     to_ip: ff02::/16
     comment: "K3s pod IPv6 multicast"
 
-# Each IPv4 packet from a pod to a pod goes through the iptables FORWARD chain: on the bridge, and
-# across the flannel overlay to a pod of another node. The routed policy of UFW has no rule for it, so
-# ufw-after-logging-forward logs it as [UFW BLOCK], and then a later k3s chain (FLANNEL-FWD) accepts
-# it. This rule accepts the same packets in ufw-user-forward, before UFW logs them. It has no
-# interface, so it matches both paths. Packets from a pod to an address outside the pod CIDR still go
-# to the routed policy and its log line.
+# Each IPv4 packet from a pod to a pod goes through the iptables FORWARD chain. This occurs on the
+# bridge, and across the flannel overlay to a pod of another node. The routed policy of UFW has no
+# rule for it, so ufw-after-logging-forward logs it as [UFW BLOCK]. Then a later k3s chain
+# (FLANNEL-FWD) accepts it. This rule accepts the same packets in ufw-user-forward, before UFW logs
+# them. It has no interface, so it matches both paths. Packets from a pod to an address outside the
+# pod CIDR still go to the routed policy and its log line.
 - name: Allow IPv4 traffic between k3s pods in UFW with no log
   community.general.ufw:
     route: true

@@ -5,12 +5,12 @@ The role `common` allows `common_k3s_pod_cidr` and `common_k3s_service_cidr` as 
 
 ## What Changes
 - The role adds the route rule `ufw route allow from <pod CIDR> to <pod CIDR>` with the module `community.general.ufw`, with a comment, with no interface and with no `log` option.
-- The test play `ansible/tests/common_ufw_route.yml` expects two route rules: the IPv6 multicast `deny` as before, and the new `allow` from the pod CIDR to the pod CIDR.
-- The role README tells why the rule stops the lines, and that `KUBE-ROUTER-FORWARD` must come before the UFW chains on a node.
+- The test play `ansible/tests/common_ufw_route.yml` expects one IPv6 multicast `deny` route rule as before, and one new `allow` route rule from the pod CIDR to the pod CIDR. It checks the exact options of each rule, and that each route rule task has no task keyword.
+- The role README and the argument specs of the role tell why the rule stops the lines. The README also tells that `KUBE-ROUTER-FORWARD` must come before the UFW chains on a node where k3s runs.
 - The traffic does not change: `FLANNEL-FWD` accepts these packets now. A forwarded packet from a pod to an address outside the pod CIDR still goes to the routed policy and its log line. The UFW log level and the routed policy do not change.
 
 ## Capabilities
-- `ansible-common-firewall` (modified): the new requirement for the IPv4 traffic between the pods, and the test scenario of the IPv6 multicast rule, which now finds one `deny` route rule of two.
+- `ansible-common-firewall` (modified): the new requirement for the IPv4 traffic between the pods, and the test scenario of the IPv6 multicast rule, which now selects the `deny` route rule by `rule` and checks its exact options.
 
 ## Impact
 A consumer gets the rule when its pin of the collection moves to the release that holds this change, and the role runs on its nodes (dan-petty/homelab#1211). The rule adds one IPv4 route rule. The change fits one pull request.
@@ -23,7 +23,7 @@ A consumer gets the rule when its pin of the collection moves to the release tha
 ## Feasibility
 Confirmed on 2026-12-10:
 
-- At `main` (v0.39.0), `ansible/roles/common/tasks/main.yml:97-104` allows the pod and Service CIDRs as incoming rules only, and `:110-117` holds the only route rule. The test play `common_ufw_route` with the new asserts fails on the base: `common_route_rules | length == 2` is false, with only the IPv6 `deny` rule.
+- At `main` (v0.39.0), `ansible/roles/common/tasks/main.yml:97-104` allows the pod and Service CIDRs as incoming rules only, and `:110-117` holds the only route rule. The test play `common_ufw_route` with the new asserts fails on the base: `common_allow_rules | length == 1` is false, with only the IPv6 `deny` rule.
 - On the consumer cluster, Loki holds 3,560 `[UFW BLOCK]` lines with `IN=cni0` and `OUT=cni0` or `OUT=flannel.1` on the k3s server node in the hour to 2026-12-10 08:00 UTC.
 - In a throwaway `debian:sid-slim` container with its own network namespace, UFW 0.36.2, ansible-core 2.22.1 and community.general 14.1.0, two pod namespaces, each in its own `/24` of the pod CIDR, and one uplink namespace (`192.0.2.2`) route through the container. UFW is enabled with its defaults (`Logging: on (low)`, `deny (routed)`), and a chain `FLANNEL-FWD` that accepts the pod CIDR is appended to FORWARD after the UFW chains, as k3s does. Each probe is 5 UDP datagrams to port 53. UFW accepts ICMP echo in `ufw-before-forward`, so a ping is no probe.
   - With no route rule of the role, pod to pod: the `LOG` rule of `ufw-after-logging-forward` counts 5 and `FLANNEL-FWD` accepts 5. This is the line for a packet that passes.

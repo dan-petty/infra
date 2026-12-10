@@ -118,12 +118,12 @@ UFW writes no line for them. The rule has no source address, so it also matches 
 
 ## IPv4 traffic between the pods
 
-Each IPv4 packet from a pod to a pod goes through the `iptables` FORWARD chain: on the bridge, and
-across the flannel overlay (`flannel.1`) to a pod of another node. The routed policy of UFW has no
-rule for these packets, so `ufw-after-logging-forward` writes a `[UFW BLOCK]` line for each new
-flow. Then k3s accepts the packet in `FLANNEL-FWD`, which comes after the UFW chains. So the line
-says BLOCK for a packet that passes. The DNS queries of new pods to CoreDNS on another node make
-most of these lines.
+Each IPv4 packet from a pod to a pod goes through the `iptables` FORWARD chain. This occurs on the
+bridge, and across the flannel overlay (`flannel.1`) to a pod of another node. The routed policy of
+UFW has no rule for these packets, so `ufw-after-logging-forward` writes a `[UFW BLOCK]` line for
+each new flow. Then k3s accepts the packet in `FLANNEL-FWD`, which comes after the UFW chains. So
+the line says BLOCK for a packet that passes. The DNS queries of new pods to CoreDNS on another node
+make most of these lines.
 
 With the default `common_k3s_pod_cidr`, the role adds this rule:
 
@@ -137,10 +137,19 @@ writes no line for them. `FLANNEL-FWD` accepts the same packets now, so the traf
 The rule has no interface, so it matches the bridge and the overlay. A packet from a pod to an
 address outside the pod CIDR still goes to the routed policy, and UFW still logs it.
 
-The NetworkPolicy controller of k3s adds `KUBE-ROUTER-FORWARD` at the top of the FORWARD chain, so
-it sees each packet before the UFW chains. Before you apply the role on a node, make sure that
-`sudo iptables -L FORWARD -n --line-numbers` lists `KUBE-ROUTER-FORWARD` before the first `ufw-`
-chain. If it does not, this rule can accept a packet before a NetworkPolicy sees it.
+The NetworkPolicy controller of k3s (kube-router) puts its jump to `KUBE-ROUTER-FORWARD` at the
+top of the FORWARD chain when it starts. At each sync, the controller moves the jump back to the
+top. So the controller sees each packet before the UFW chains. On a new node, the role runs before
+k3s. So the node needs no read before the first run of the role.
+
+On a node where k3s runs, read the FORWARD chain before you apply the role:
+
+```sh
+sudo iptables -L FORWARD -n --line-numbers
+```
+
+Make sure that the output lists `KUBE-ROUTER-FORWARD` before the first `ufw-` chain. If it does not,
+this rule can accept a packet before a NetworkPolicy sees it.
 
 ## Run the role
 
