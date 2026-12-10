@@ -1,0 +1,56 @@
+# Public Traefik overlay values (devops-cli ADR 0064, dan-petty/infra#498).
+# Apply after helm/traefik/values.yaml in Argo CD helm.valueFiles for namespace ingress-public.
+# Keeps ClusterIP-only service, disables the dashboard, restricts forwardedHeaders to the pod CIDR,
+# registers a dedicated non-default IngressClass traefik-public, and runs 2 HA replicas off the
+# control-plane node.
+
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  name: traefik-public
+
+api:
+  dashboard: false
+
+deployment:
+  replicas: 2
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/control-plane
+              operator: DoesNotExist
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+
+providers:
+  kubernetesIngress:
+    ingressClass: traefik-public
+    allowCrossNamespace: false
+  kubernetesCRD:
+    ingressClass: traefik-public
+    allowCrossNamespace: false
+
+ports:
+  web:
+    forwardedHeaders:
+      insecure: false
+      trustedIPs:
+        - "10.42.0.0/16"
+  websecure:
+    forwardedHeaders:
+      insecure: false
+      trustedIPs:
+        - "10.42.0.0/16"

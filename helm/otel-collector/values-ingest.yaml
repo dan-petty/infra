@@ -1,0 +1,107 @@
+# Isolated public OTLP ingestion collector overlay values (devops-cli ADR 0064, dan-petty/infra#498).
+# Apply after helm/otel-collector/values.yaml in Argo CD helm.valueFiles for namespace otel-ingest.
+# Enforces origin bearer-token authentication (Secret otel-ingest-auth, key token, via ESO),
+# 4 MiB body cap, memory_limiter, service allowlist, and attribute truncation before forwarding
+# to the internal otel collector on TCP 4318.
+
+replicaCount: 2
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+podLabels:
+  public-ingress-target: "true"
+
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node-role.kubernetes.io/control-plane
+              operator: DoesNotExist
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: opentelemetry-collector
+
+extraEnvs:
+  - name: OTLP_INGEST_TOKEN
+    valueFrom:
+      secretKeyRef:
+        name: otel-ingest-auth
+        key: token
+
+ports:
+  otlp:
+    enabled: false
+  otlp-http:
+    enabled: true
+    containerPort: 4318
+    servicePort: 4318
+    protocol: TCP
+
+config:
+  extensions:
+    bearertokenauth:
+      scheme: Bearer
+      tokens:
+        - "${env:OTLP_INGEST_TOKEN}"
+    health_check:
+      endpoint: 0.0.0.0:13133
+  receivers:
+    otlp:
+      protocols:
+        grpc: null
+        http:
+          endpoint: 0.0.0.0:4318
+          max_request_body_size: 4194304
+          auth:
+            authenticator: bearertokenauth
+  processors:
+    memory_limiter:
+      check_interval: 1s
+      limit_mib: 400
+      spike_limit_mib: 100
+    batch:
+      send_batch_max_size: 1024
+      timeout: 5s
+    filter/allowlist:
+      error_mode: ignore
+      metrics:
+        metric:
+          - 'not IsMatch(resource.attributes["service.name"], "^(devops-cli|external-worker)$")'
+    transform/sanitize:
+      metric_statements:
+        - context: resource
+          statements:
+            - delete_key(attributes, "host.name")
+            - truncate_all(attributes, 128)
+      log_statements:
+        - context: log
+          statements:
+            - truncate_all(attributes, 256)
+  exporters:
+    otlphttp/internal:
+      endpoint: http://otel-collector-opentelemetry-collector.otel.svc.cluster.local:4318
+  service:
+    extensions:
+      - bearertokenauth
+      - health_check
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, batch]
+        exporters: [otlphttp/internal]
+      metrics:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/allowlist, transform/sanitize, batch]
+        exporters: [otlphttp/internal]
+      logs:
+        receivers: [otlp]
+        processors: [memory_limiter, transform/sanitize, batch]
+        exporters: [otlphttp/internal]

@@ -1,0 +1,35 @@
+# Require every Ingress targeting traefik-public to declare a rate-limit middleware and explicit
+# non-wildcard hostnames (devops-cli ADR 0064). Consumers bind this policy with their allowlisted
+# namespace selector.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-public-ingress-guardrails
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingresses"]
+  matchConditions:
+    - name: targets-traefik-public
+      expression: >-
+        has(object.spec.ingressClassName) && object.spec.ingressClassName == "traefik-public"
+  validations:
+    - expression: >-
+        has(object.metadata.annotations) &&
+        "traefik.ingress.kubernetes.io/router.middlewares" in object.metadata.annotations &&
+        object.metadata.annotations["traefik.ingress.kubernetes.io/router.middlewares"].contains("rate-limit")
+      message: >-
+        Every traefik-public Ingress must attach a rate-limit middleware via
+        traefik.ingress.kubernetes.io/router.middlewares.
+      reason: Forbidden
+    - expression: >-
+        has(object.spec.rules) && size(object.spec.rules) > 0 &&
+        object.spec.rules.all(r, has(r.host) && size(r.host) > 0 && !r.host.contains("*"))
+      message: Every traefik-public Ingress rule must declare an explicit non-wildcard host.
+      reason: Forbidden

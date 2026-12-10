@@ -90,6 +90,11 @@ jobs:
         k8s/tests/searxng
         k8s/tests/searxng-monitoring
         k8s/tests/browser
+        k8s/tests/cloudflared-public
+        k8s/tests/public-ingress-middlewares
+        k8s/tests/otel-ingest
+        k8s/tests/public-admission-policies
+        k8s/tests/public-service
       helm-charts: |
         charts/example
         charts/service-tenant
