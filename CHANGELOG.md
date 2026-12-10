@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.39.0](https://github.com/dan-petty/infra/compare/v0.38.1...v0.39.0) (2026-12-10)
+
+
+### Features
+
+* **ansible:** harden k3s server, agent, kubelet, and audit policy ([#502](https://github.com/dan-petty/infra/issues/502)) ([07c2617](https://github.com/dan-petty/infra/commit/07c2617c74922f7c40b83e04b9956cfd3eb5b7a8)), closes [#499](https://github.com/dan-petty/infra/issues/499)
+* **k8s:** add public ingress, otel-ingest, and admission guard bases ([#501](https://github.com/dan-petty/infra/issues/501)) ([03b8d40](https://github.com/dan-petty/infra/commit/03b8d408f54763e6715235058a4bbdcef282fcc4)), closes [#498](https://github.com/dan-petty/infra/issues/498)
+* **tf:** add cloudflare-public-ingress OpenTofu module ([#500](https://github.com/dan-petty/infra/issues/500)) ([e4ffcf8](https://github.com/dan-petty/infra/commit/e4ffcf8a1514624315f757d203807a35fedb0233)), closes [#497](https://github.com/dan-petty/infra/issues/497)
+
 ## [0.38.1](https://github.com/dan-petty/infra/compare/v0.38.0...v0.38.1) (2026-12-09)
 
 
