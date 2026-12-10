@@ -54,6 +54,9 @@ config:
     health_check:
       endpoint: 0.0.0.0:13133
   receivers:
+    jaeger: null
+    zipkin: null
+    prometheus: null
     otlp:
       protocols:
         grpc: null
@@ -67,7 +70,10 @@ config:
       check_interval: 1s
       limit_mib: 400
       spike_limit_mib: 100
+      limit_percentage: null
+      spike_limit_percentage: null
     batch:
+      send_batch_size: 512
       send_batch_max_size: 1024
       timeout: 5s
     filter/allowlist:
@@ -76,18 +82,21 @@ config:
         metric:
           - 'not IsMatch(resource.attributes["service.name"], "^(devops-cli|external-worker)$")'
     transform/sanitize:
+      error_mode: ignore
       metric_statements:
         - context: resource
           statements:
-            - delete_key(attributes, "host.name")
-            - truncate_all(attributes, 128)
+            - delete_key(resource.attributes, "host.name")
+            - truncate_all(resource.attributes, 128)
       log_statements:
         - context: log
           statements:
-            - truncate_all(attributes, 256)
+            - truncate_all(log.attributes, 256)
   exporters:
-    otlphttp/internal:
+    otlp_http/internal:
       endpoint: http://otel-collector-opentelemetry-collector.otel.svc.cluster.local:4318
+      tls:
+        insecure: true
   service:
     extensions:
       - bearertokenauth
@@ -96,12 +105,12 @@ config:
       traces:
         receivers: [otlp]
         processors: [memory_limiter, batch]
-        exporters: [otlphttp/internal]
+        exporters: [otlp_http/internal]
       metrics:
         receivers: [otlp]
         processors: [memory_limiter, filter/allowlist, transform/sanitize, batch]
-        exporters: [otlphttp/internal]
+        exporters: [otlp_http/internal]
       logs:
         receivers: [otlp]
         processors: [memory_limiter, transform/sanitize, batch]
-        exporters: [otlphttp/internal]
+        exporters: [otlp_http/internal]

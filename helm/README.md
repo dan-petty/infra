@@ -64,7 +64,10 @@ Application `traefik-public` gives it to the chart after `traefik/values.yaml`. 
 only `values.yaml`, so `tests/test-traefik-values.sh` renders both files in that order with the
 latest upstream chart `traefik`. The values schema of the chart refuses a key of the overlay that
 the chart does not name, such as `allowCrossNamespace` under `providers.kubernetesIngress` (#506).
-The job `K8s run` runs the script (README.md, "Checks").
+Similarly, `otel-collector/values-ingest.yaml` is the public OTLP ingest overlay rendered after
+`otel-collector/values.yaml` in the Argo CD Application `otel-ingest`; `tests/test-otel-ingest-values.sh`
+renders both files with the latest upstream `opentelemetry-collector` chart and validates the
+rendered collector configuration (#516). The job `K8s run` runs both scripts (README.md, "Checks").
 
 The upstream NetworkPolicies of `external-secrets` have the types `Ingress` and `Egress` in one
 policy, so the template turns them off. The network policy controller of k3s lets an egress rule of
