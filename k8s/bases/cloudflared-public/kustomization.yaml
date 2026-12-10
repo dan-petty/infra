@@ -1,0 +1,12 @@
+# Base cloudflared-public: dedicated public Cloudflare tunnel connector (devops-cli ADR 0064).
+# Consumers set the namespace (ingress-public) and provision Secret cloudflared-public-token
+# (key: token) via External Secrets Operator or push-secrets.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+images:
+  - name: docker.io/cloudflare/cloudflared
+    newTag: 2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254

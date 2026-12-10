@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: public-service-quota
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  hard:
+    pods: "10"
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.cpu: "4"
+    limits.memory: 4Gi
+    services.nodeports: "0"
+    services.loadbalancers: "0"

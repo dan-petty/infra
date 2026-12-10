@@ -1,0 +1,82 @@
+# Single-type kube-router NetworkPolicies for traefik-public inside ingress-public (ADR 0064).
+# Ingress admits only cloudflared-public (HTTP/HTTPS) and monitoring (metrics 9100).
+# Egress admits CoreDNS, Kubernetes API (controller watch on 6443), and only pods carrying
+# label public-ingress-target: "true" across workload namespaces.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: traefik-public-ingress
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudflared-public
+      ports:
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8443
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 9100
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: traefik-public-egress
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: traefik
+  policyTypes:
+    - Egress
+  egress:
+    # 1. CoreDNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 2. Kubernetes API for Ingress/IngressRoute/EndpointSlice discovery
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 6443
+    # 3. Explicitly opted-in public backends only (never argocd, monitoring, llm, gitea)
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              public-ingress-target: "true"
+      ports:
+        - protocol: TCP
+          port: 4318
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8080

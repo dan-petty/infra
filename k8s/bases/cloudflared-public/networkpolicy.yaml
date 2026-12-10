@@ -1,0 +1,85 @@
+# Single-type kube-router NetworkPolicies for cloudflared-public (devops-cli ADR 0064).
+# Ingress allows Prometheus scraping on TCP 2000 only.
+# Egress allows DNS, traefik-public in the same namespace, and public Cloudflare Edge
+# (7844/UDP, 7844/TCP, 443/TCP) with all private and metadata ranges excluded. TCP 6443
+# (Kubernetes API) and all private administration namespaces are strictly denied.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloudflared-public-ingress
+  labels:
+    app.kubernetes.io/name: cloudflared-public
+    app.kubernetes.io/component: public-tunnel
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared-public
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 2000
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloudflared-public-egress
+  labels:
+    app.kubernetes.io/name: cloudflared-public
+    app.kubernetes.io/component: public-tunnel
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared-public
+  policyTypes:
+    - Egress
+  egress:
+    # 1. CoreDNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 2. Dedicated traefik-public controller in the same namespace only
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8443
+    # 3. Cloudflare Edge (QUIC + HTTP/2 fallback); exclude private, CGNAT, and metadata ranges
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+              - 192.0.0.0/24
+              - 198.18.0.0/15
+      ports:
+        - protocol: UDP
+          port: 7844
+        - protocol: TCP
+          port: 7844
+        - protocol: TCP
+          port: 443

@@ -1,0 +1,14 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cloudflared-public
+  labels:
+    app.kubernetes.io/name: cloudflared-public
+    app.kubernetes.io/component: public-tunnel
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  minAvailable: 1
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared-public
