@@ -6,7 +6,9 @@ The check `K8s run / Validate` fails on each pull request, so `CI gate` fails (#
 
 ## What Changes
 
-The values template `helm/grafana/values.yaml` sets `sidecar.dashboards.skipReload: true`. The dashboard sidecar then sends no reload request to Grafana, and the chart renders no ConfigMap `grafana-sidecar-reload`. Grafana reads the dashboard folder again at each `updateIntervalSeconds` of the provider (30 seconds), so each dashboard of a labelled ConfigMap still loads in its folder. The sidecar container also gets no admin credentials. The row of `grafana` in `helm/README.md` names the setting. `helm/.trivyignore.yaml` gets no new entry, and no other finding is admitted. This change fits one pull request.
+The values template `helm/grafana/values.yaml` sets `sidecar.dashboards.skipReload: true`. The dashboard sidecar then sends no reload request to Grafana, and the chart renders no ConfigMap `grafana-sidecar-reload`. Grafana reads the dashboard folder again at each `updateIntervalSeconds` of the provider. The chart default of this value is 30 seconds. Thus each dashboard of a labelled ConfigMap still loads in its folder.
+
+The sidecar container also gets no admin credentials. The row of `grafana` in `helm/README.md` names the setting. `helm/.trivyignore.yaml` gets no new entry, and no entry admits another finding. This change fits one pull request.
 
 ## Acceptance criteria
 
@@ -28,7 +30,7 @@ The values template `helm/grafana/values.yaml` sets `sidecar.dashboards.skipRelo
 
 ## Feasibility
 
-The premise was confirmed with command output on 2026-12-10, with helm v4.3.3 and trivy 0.77.0. `scripts/k8s-validate.sh render trivy` of dan-petty/github-workflows v0.12.0, on `helm/grafana/test-chart` at `main`, resolves `grafana-15.0.0.tgz`. It exits 1 with KSV-0109 on `1-helm-grafana/default/ConfigMap-grafana-sidecar-reload.yaml`. The helper `grafana.sidecar.reloadScriptEnabled` in `templates/_helpers.tpl` of the chart 15.0.0 renders the ConfigMap only when a sidecar has `enabled: true` and `skipReload: false`. The values template turns on only the dashboard sidecar. The function `pollChanges` in `pkg/services/provisioning/dashboards/file_reader.go` of Grafana 13.4.0 reads the dashboard folder again at each `updateIntervalSeconds`.
+Command output on 2026-12-10, with helm v4.3.3 and trivy 0.77.0, confirmed the premise. `scripts/k8s-validate.sh render trivy` of dan-petty/github-workflows v0.12.0, on `helm/grafana/test-chart` at `main`, resolves `grafana-15.0.0.tgz`. It exits 1 with KSV-0109 on `1-helm-grafana/default/ConfigMap-grafana-sidecar-reload.yaml`. The helper `grafana.sidecar.reloadScriptEnabled` in `templates/_helpers.tpl` of the chart 15.0.0 renders the ConfigMap only when a sidecar has `enabled: true` and `skipReload: false`. The values template turns on only the dashboard sidecar. The function `pollChanges` in `pkg/services/provisioning/dashboards/file_reader.go` of Grafana 13.4.0 reads the dashboard folder again at each `updateIntervalSeconds`.
 
 ## Existing Tool Considered
 

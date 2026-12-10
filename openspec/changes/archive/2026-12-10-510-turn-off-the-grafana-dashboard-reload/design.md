@@ -14,7 +14,7 @@ The trivy step of `scripts/k8s-validate.sh` (dan-petty/github-workflows v0.12.0)
   - `templates/_config.tpl`, `grafana.configDashboardProviderData`, writes the provider with `updateIntervalSeconds: 30` when the value is not set.
 - The trivy rule KSV-0109 (`configMap_with_secrets.rego`, checks bundle of trivy 0.77.0): "Storing secrets in configMaps is unsafe". It matches each data value of a ConfigMap with patterns such as `(?i)(password\s*(=|:))`. The recommended action is "Remove password/secret from configMap data value". The line `PASSWORD = os.environ.get("GRAFANA_API_PASSWORD", "")` of the script matches the pattern.
 - `helm/README.md`, "trivy judgments": each entry of `helm/.trivyignore.yaml` names one finding ID on the file of one object, with a reason and an expiry date.
-- The SECURITY.md of devops-cli, "A Finding with No Fix": an agent gives an ignore entry an expiry date of 3 days, and renews it to at most 14 days in all.
+- The SECURITY.md of devops-cli, "A Finding with No Fix": an agent gives an ignore entry an expiry date of 3 days. The agent can renew it to at most 14 days in all.
 - Grafana 13.4.0, `pkg/services/provisioning/dashboards/file_reader.go`, `pollChanges`: the file provider reads the dashboard folder again at each `updateIntervalSeconds`.
 
 ## Decision

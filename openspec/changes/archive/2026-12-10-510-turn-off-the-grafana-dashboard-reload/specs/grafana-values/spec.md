@@ -1,6 +1,6 @@
 ## Purpose
 
-The values template of Grafana loads the dashboards of the sidecar with the file provider of Grafana, and the trivy step of the K8s run passes on its render.
+The values template of Grafana loads the dashboards of the sidecar with the file provider of Grafana. The trivy step of the K8s run passes on its render.
 
 ## ADDED Requirements
 
