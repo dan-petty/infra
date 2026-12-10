@@ -59,6 +59,13 @@ The unit tests of the template are in `test-chart/tests/`.
 | [`seaweedfs-operator`](seaweedfs-operator/values.yaml) | `seaweedfs-operator` from `https://seaweedfs.github.io/seaweedfs-operator` | SeaweedFS Operator: CRDs enabled, cert-manager admission webhooks, baseline resources. | dan-petty/homelab#1103. |
 | [`trivy-operator`](trivy-operator/values.yaml) | `trivy-operator` from `https://aquasecurity.github.io/helm-charts/` | Trivy Operator: vulnerability, config-audit, and RBAC scanners, built-in Trivy server, Pod Security restricted contexts, ServiceMonitor. | dan-petty/homelab#1103. |
 
+`traefik/values-public.yaml` is the public overlay of the template `traefik`. The Argo CD
+Application `traefik-public` gives it to the chart after `traefik/values.yaml`. The test chart gets
+only `values.yaml`, so `tests/test-traefik-values.sh` renders both files in that order with the
+latest upstream chart `traefik`. The values schema of the chart refuses a key of the overlay that
+the chart does not name, such as `allowCrossNamespace` under `providers.kubernetesIngress` (#506).
+The job `K8s run` runs the script (README.md, "Checks").
+
 The upstream NetworkPolicies of `external-secrets` have the types `Ingress` and `Egress` in one
 policy, so the template turns them off. The network policy controller of k3s lets an egress rule of
 such a policy admit traffic that its ingress rules deny (dan-petty/devops-cli#6707). The template
