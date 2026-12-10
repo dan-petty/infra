@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.2](https://github.com/dan-petty/infra/compare/v0.39.1...v0.39.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **helm:** drop allowCrossNamespace from the Ingress provider ([#509](https://github.com/dan-petty/infra/issues/509)) ([4cac209](https://github.com/dan-petty/infra/commit/4cac209c40fdbea439f3afad238f2c69df02f79c))
+
 ## [0.39.1](https://github.com/dan-petty/infra/compare/v0.39.0...v0.39.1) (2026-12-10)
 
 
