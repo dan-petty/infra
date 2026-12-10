@@ -77,5 +77,13 @@ else
   fail "exporters.otlp_http/internal sets tls.insecure=true (got $insecure)"
 fi
 
+quota_cpu="$(yq '.spec.hard."limits.cpu" // 0' "$root/k8s/bases/otel-ingest/resourcequota.yaml")"
+quota_mem="$(yq '.spec.hard."limits.memory" // ""' "$root/k8s/bases/otel-ingest/resourcequota.yaml")"
+if [ "$quota_cpu" -ge 3 ] && [ "$quota_mem" != "2Gi" ] && [ -n "$quota_mem" ]; then
+  pass "otel-ingest ResourceQuota leaves surge headroom for 2 replicas (limits.cpu=$quota_cpu limits.memory=$quota_mem)"
+else
+  fail "otel-ingest ResourceQuota leaves surge headroom for 2 replicas (got limits.cpu=$quota_cpu limits.memory=$quota_mem)"
+fi
+
 echo "$((cases - failures)) of $cases cases passed"
 [ "$failures" -eq 0 ]
