@@ -1,5 +1,8 @@
 ---
 write-kubeconfig-mode: "0600"
+{% if k3s_server_protect_kernel_defaults | default(false) | bool %}
+protect-kernel-defaults: true
+{% endif %}
 cluster-cidr: "{{ k3s_server_cluster_cidr }}"
 service-cidr: "{{ k3s_server_service_cidr }}"
 {% if k3s_server_cluster_dns is defined and k3s_server_cluster_dns != "" %}
@@ -26,6 +29,28 @@ kube-apiserver-arg:
   - "audit-log-maxsize=100"
   - "audit-log-maxbackup=5"
   - "audit-log-maxage=30"
+{% if k3s_server_cis_hardening | default(false) | bool %}
+{% for arg in k3s_server_cis_apiserver_args | default([]) %}
+  - "{{ arg }}"
+{% endfor %}
+{% endif %}
+{% for arg in k3s_server_extra_apiserver_args | default([]) %}
+  - "{{ arg }}"
+{% endfor %}
+{% set _cm_args = (k3s_server_cis_controller_manager_args | default([]) if (k3s_server_cis_hardening | default(false) | bool) else []) + (k3s_server_extra_controller_manager_args | default([])) %}
+{% if _cm_args | length > 0 %}
+kube-controller-manager-arg:
+{% for arg in _cm_args %}
+  - "{{ arg }}"
+{% endfor %}
+{% endif %}
+{% set _sched_args = (k3s_server_cis_scheduler_args | default([]) if (k3s_server_cis_hardening | default(false) | bool) else []) + (k3s_server_extra_scheduler_args | default([])) %}
+{% if _sched_args | length > 0 %}
+kube-scheduler-arg:
+{% for arg in _sched_args %}
+  - "{{ arg }}"
+{% endfor %}
+{% endif %}
 disable:
 {% for comp in k3s_server_disable_components %}
   - {{ comp }}

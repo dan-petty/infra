@@ -4,6 +4,26 @@ kind: Policy
 omitStages:
   - RequestReceived
 rules:
+{% if k3s_server_audit_security_events | default(false) | bool %}
+  # Record metadata only for Secrets, ConfigMaps, and TokenReviews (never secret payloads).
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps", "tokenreviews"]
+  # Record request payloads for mutations to RBAC, AdmissionPolicies, Ingresses, and Traefik CRDs.
+  - level: Request
+    verbs: ["create", "update", "patch", "delete", "deletecollection"]
+    resources:
+      - group: "rbac.authorization.k8s.io"
+      - group: "admissionregistration.k8s.io"
+      - group: "networking.k8s.io"
+      - group: "traefik.io"
+  # Record interactive pod access subresources.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward", "pods/proxy"]
+{% endif %}
 {% if k3s_server_audit_namespaces | default([]) | length > 0 %}
   - level: Metadata
     namespaces:

@@ -14,3 +14,53 @@ k3s_server_disable_components: "{{ k3s_disable_components | default(['traefik', 
 k3s_server_secrets_encryption: "{{ k3s_secrets_encryption | default(false) }}"
 k3s_server_audit_namespaces: "{{ k3s_audit_namespaces | default([]) }}"
 k3s_server_node_name: "{{ k3s_node_name | default(inventory_hostname | splitext | first) }}"
+
+# Opt-in CIS 2.0 K3s hardening controls (devops-cli ADR 0064, dan-petty/infra#499).
+k3s_server_cis_hardening: "{{ k3s_cis_hardening | default(false) }}"
+k3s_server_protect_kernel_defaults: "{{ k3s_protect_kernel_defaults | default(k3s_server_cis_hardening | bool) }}"
+k3s_server_audit_security_events: "{{ k3s_audit_security_events | default(k3s_server_cis_hardening | bool) }}"
+k3s_server_cis_sysctls:
+  vm.panic_on_oom: "0"
+  vm.overcommit_memory: "1"
+  kernel.panic: "10"
+  kernel.panic_on_oops: "1"
+  net.ipv4.conf.all.accept_redirects: "0"
+  net.ipv4.conf.default.accept_redirects: "0"
+  net.ipv4.conf.all.send_redirects: "0"
+  net.ipv4.conf.default.send_redirects: "0"
+  net.ipv4.conf.all.accept_source_route: "0"
+  net.ipv4.tcp_syncookies: "1"
+  kernel.kptr_restrict: "2"
+  kernel.dmesg_restrict: "1"
+  kernel.unprivileged_bpf_disabled: "1"
+k3s_server_cis_kubelet_defaults:
+  protectKernelDefaults: true
+  readOnlyPort: 0
+  authentication:
+    anonymous:
+      enabled: false
+    webhook:
+      enabled: true
+  authorization:
+    mode: Webhook
+  streamingConnectionIdleTimeout: 5m
+  eventRecordQPS: 5
+  tlsMinVersion: VersionTLS12
+k3s_server_cis_apiserver_args:
+  - "anonymous-auth=false"
+  - "profiling=false"
+  - "service-account-lookup=true"
+  - "enable-admission-plugins=NodeRestriction"
+  - "tls-min-version=VersionTLS12"
+  - "request-timeout=60s"
+k3s_server_cis_controller_manager_args:
+  - "profiling=false"
+  - "bind-address=127.0.0.1"
+  - "terminated-pod-gc-threshold=50"
+  - "use-service-account-credentials=true"
+k3s_server_cis_scheduler_args:
+  - "profiling=false"
+  - "bind-address=127.0.0.1"
+k3s_server_extra_apiserver_args: []
+k3s_server_extra_controller_manager_args: []
+k3s_server_extra_scheduler_args: []
