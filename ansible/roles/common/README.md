@@ -12,6 +12,7 @@ The role `dan_petty.infra.common` provisions the baseline configuration of a Deb
 - Enables and configures UFW firewall, allowing OpenSSH, the k3s cluster CIDRs, and any configured site CIDRs.
 - Prints the state of the reboot sentinel after a package upgrade, and asks no person to reboot (see "Reboot state").
 - Drops the IPv6 link-local multicast between k3s pods with no log line (see "IPv6 multicast of the pods").
+- Accepts the forwarded IPv4 traffic from a k3s pod to a k3s pod with no log line (see "IPv4 traffic between the pods").
 
 ## Variables
 
@@ -21,7 +22,7 @@ The role `dan_petty.infra.common` provisions the baseline configuration of a Deb
 | --- | --- | --- |
 | `common_apt_suite` | None. Required. | The Debian suite (e.g. `bookworm`, `trixie`, `sid`) for APT repositories. |
 | `common_ufw_allowed_cidrs` | `[]` | List of site CIDR blocks allowed through UFW. |
-| `common_k3s_pod_cidr` | `10.42.0.0/16` | The k3s default pod CIDR block. |
+| `common_k3s_pod_cidr` | `10.42.0.0/16` | The k3s default pod CIDR block. The incoming rule and the UFW route rule for IPv4 traffic between pods use it. |
 | `common_k3s_service_cidr` | `10.43.0.0/16` | The k3s default service CIDR block. |
 | `common_k3s_bridge_interface` | `cni0` | The bridge of the k3s pods (flannel). The UFW route rule for IPv6 multicast uses it. |
 | `common_base_packages` | Standard system packages list | List of system packages to install. |
@@ -114,6 +115,32 @@ chain, and the FORWARD chain reaches `ufw6-after-logging-forward` only after it.
 the frames before the logging chain sees them. The frames stay dropped, as they were before, and
 UFW writes no line for them. The rule has no source address, so it also matches the frames from
 `::` that a pod sends while it checks its link-local address. Other blocked traffic is still logged.
+
+## IPv4 traffic between the pods
+
+Each IPv4 packet from a pod to a pod goes through the `iptables` FORWARD chain: on the bridge, and
+across the flannel overlay (`flannel.1`) to a pod of another node. The routed policy of UFW has no
+rule for these packets, so `ufw-after-logging-forward` writes a `[UFW BLOCK]` line for each new
+flow. Then k3s accepts the packet in `FLANNEL-FWD`, which comes after the UFW chains. So the line
+says BLOCK for a packet that passes. The DNS queries of new pods to CoreDNS on another node make
+most of these lines.
+
+With the default `common_k3s_pod_cidr`, the role adds this rule:
+
+```sh
+ufw route allow from 10.42.0.0/16 to 10.42.0.0/16 comment 'K3s pod-to-pod traffic'
+```
+
+UFW puts the rule into `ufw-user-forward`, which the FORWARD chain reaches before
+`ufw-after-logging-forward`. So UFW accepts these packets before the logging chain sees them, and
+writes no line for them. `FLANNEL-FWD` accepts the same packets now, so the traffic does not change.
+The rule has no interface, so it matches the bridge and the overlay. A packet from a pod to an
+address outside the pod CIDR still goes to the routed policy, and UFW still logs it.
+
+The NetworkPolicy controller of k3s adds `KUBE-ROUTER-FORWARD` at the top of the FORWARD chain, so
+it sees each packet before the UFW chains. Before you apply the role on a node, make sure that
+`sudo iptables -L FORWARD -n --line-numbers` lists `KUBE-ROUTER-FORWARD` before the first `ufw-`
+chain. If it does not, this rule can accept a packet before a NetworkPolicy sees it.
 
 ## Run the role
 
