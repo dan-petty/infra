@@ -39,6 +39,7 @@ jobs:
           - *tools
           - tests/test-service-repos.sh
           - tests/test-browser-base.sh
+          - tests/test-traefik-values.sh
           - version.txt
           - k8s/**
           - charts/**
@@ -135,6 +136,7 @@ jobs:
       check-targets: |
         tests/test-service-repos.sh 3
         tests/test-browser-base.sh 3
+        tests/test-traefik-values.sh 3
       timeout-minutes: 15
 
   tofu:
