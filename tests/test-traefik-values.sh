@@ -40,18 +40,25 @@ else
   cat "$work/render.log"
 fi
 
-if [ "$(yq ea 'select(.kind == "IngressClass") | .metadata.name' "$work/render.yaml")" = traefik-public ]; then
-  pass "the render holds the IngressClass traefik-public"
+# Only the overlay sets providers.kubernetesIngress.ingressClass. With values.yaml alone, the chart
+# also names the IngressClass traefik-public after the release, but it gives no such argument.
+yq ea 'select(.kind == "Deployment") | .spec.template.spec.containers[].args[]' "$work/render.yaml" \
+  >"$work/args.txt"
+if grep -qxF -- '--providers.kubernetesingress.ingressClass=traefik-public' "$work/args.txt"; then
+  pass "the Ingress provider of the render reads the class traefik-public of the overlay"
 else
-  fail "the render holds the IngressClass traefik-public"
+  fail "the Ingress provider of the render reads the class traefik-public of the overlay"
 fi
 
 yq '.providers.kubernetesIngress.allowCrossNamespace = false' "$root/helm/traefik/values-public.yaml" \
   >"$work/with-ingress-key.yaml"
-if render "$work/with-ingress-key.yaml" >/dev/null 2>&1; then
+if render "$work/with-ingress-key.yaml" >/dev/null 2>"$work/with-ingress-key.log"; then
   fail "the chart refuses the Ingress allowCrossNamespace key"
-else
+elif grep -qF "additional properties 'allowCrossNamespace' not allowed" "$work/with-ingress-key.log"; then
   pass "the chart refuses the Ingress allowCrossNamespace key"
+else
+  fail "the chart refuses the Ingress allowCrossNamespace key"
+  cat "$work/with-ingress-key.log"
 fi
 
 echo "$((cases - failures)) of $cases cases passed"
