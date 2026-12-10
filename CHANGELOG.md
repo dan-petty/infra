@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.3](https://github.com/dan-petty/infra/compare/v0.39.2...v0.39.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* **helm:** fix otel-ingest collector batch, memory_limiter and OTTL ([#517](https://github.com/dan-petty/infra/issues/517)) ([b6b8918](https://github.com/dan-petty/infra/commit/b6b891899d18f2cc30a724b4455c196c411b38fb)), closes [#516](https://github.com/dan-petty/infra/issues/516)
+
 ## [0.39.2](https://github.com/dan-petty/infra/compare/v0.39.1...v0.39.2) (2026-12-10)
 
 
