@@ -14,7 +14,7 @@
 #### Scenario: Render a copy of the overlay that sets the Ingress key again
 
 - **WHEN** `tests/test-traefik-values.sh` renders a copy of `helm/traefik/values-public.yaml` that sets `providers.kubernetesIngress.allowCrossNamespace: false`
-- **THEN** the render exits non-zero and the script prints `FAIL`
+- **THEN** the render exits non-zero with `additional properties 'allowCrossNamespace' not allowed` in its error, and the script prints `ok   the chart refuses the Ingress allowCrossNamespace key`
 
 ### Requirement: CI renders the public Traefik overlay
 
