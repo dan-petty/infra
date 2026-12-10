@@ -1,0 +1,78 @@
+---
+# Offline tests for CIS 2.0 K3s server, agent, kubelet, and audit policy hardening (#499).
+- name: Check k3s_server defaults and CIS 2.0 template rendering
+  hosts: k3s_server
+  gather_facts: false
+  vars:
+    k3s_server_config_template: "{{ playbook_dir }}/../roles/k3s_server/templates/k3s-config.yaml.j2"
+    k3s_server_audit_template: "{{ playbook_dir }}/../roles/k3s_server/templates/audit-policy.yaml.j2"
+    k3s_agent_config_template: "{{ playbook_dir }}/../roles/k3s_agent/templates/k3s-agent-config.yaml.j2"
+  tasks:
+    - name: Load k3s_server role defaults without running tasks
+      ansible.builtin.import_role:
+        name: dan_petty.infra.k3s_server
+      when: false
+
+    - name: Load k3s_agent role defaults without running tasks
+      ansible.builtin.import_role:
+        name: dan_petty.infra.k3s_agent
+      when: false
+
+    - name: Check default (opt-in off) preserves backwards-compatible config
+      vars:
+        rendered_cfg: "{{ lookup('ansible.builtin.template', k3s_server_config_template) | from_yaml }}"
+        rendered_audit: "{{ lookup('ansible.builtin.template', k3s_server_audit_template) | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - not (k3s_server_cis_hardening | bool)
+          - "'protect-kernel-defaults' not in rendered_cfg"
+          - "'kube-controller-manager-arg' not in rendered_cfg"
+          - "'kube-scheduler-arg' not in rendered_cfg"
+          - rendered_audit.rules | length == 1
+          - rendered_audit.rules[0].level == 'None'
+        quiet: true
+
+    - name: Check CIS 2.0 server config, audit policy, and kubelet merge when enabled
+      vars:
+        k3s_cis_hardening: true
+        k3s_server_kubelet_config:
+          podPidsLimit: 4096
+        rendered_cfg: "{{ lookup('ansible.builtin.template', k3s_server_config_template) | from_yaml }}"
+        rendered_audit: "{{ lookup('ansible.builtin.template', k3s_server_audit_template) | from_yaml }}"
+        merged_kubelet: >-
+          {{ k3s_server_cis_kubelet_defaults
+             | combine(k3s_server_kubelet_config, recursive=True) }}
+      ansible.builtin.assert:
+        that:
+          - rendered_cfg['protect-kernel-defaults'] is true
+          - "'anonymous-auth=false' in rendered_cfg['kube-apiserver-arg']"
+          - "'profiling=false' in rendered_cfg['kube-apiserver-arg']"
+          - "'enable-admission-plugins=NodeRestriction' in rendered_cfg['kube-apiserver-arg']"
+          - "'tls-min-version=VersionTLS12' in rendered_cfg['kube-apiserver-arg']"
+          - "'bind-address=127.0.0.1' in rendered_cfg['kube-controller-manager-arg']"
+          - "'bind-address=127.0.0.1' in rendered_cfg['kube-scheduler-arg']"
+          - rendered_audit.rules[0].level == 'Metadata'
+          - "'secrets' in rendered_audit.rules[0].resources[0].resources"
+          - rendered_audit.rules[1].level == 'Request'
+          - "'rbac.authorization.k8s.io' in (rendered_audit.rules[1].resources | map(attribute='group') | list)"
+          - "'admissionregistration.k8s.io' in (rendered_audit.rules[1].resources | map(attribute='group') | list)"
+          - "'pods/exec' in rendered_audit.rules[2].resources[0].resources"
+          - merged_kubelet.protectKernelDefaults is true
+          - merged_kubelet.readOnlyPort == 0
+          - merged_kubelet.authentication.anonymous.enabled is false
+          - merged_kubelet.authorization.mode == 'Webhook'
+          - merged_kubelet.podPidsLimit == 4096
+        quiet: true
+
+    - name: Check CIS 2.0 agent config renders protect-kernel-defaults
+      vars:
+        k3s_cis_hardening: true
+        k3s_agent_server_url: "https://k3s.example.com:6443"
+        k3s_agent_join_token: "example-placeholder-value"
+        rendered_agent_cfg: "{{ lookup('ansible.builtin.template', k3s_agent_config_template) | from_yaml }}"
+      ansible.builtin.assert:
+        that:
+          - rendered_agent_cfg['protect-kernel-defaults'] is true
+          - k3s_agent_cis_kubelet_defaults.readOnlyPort == 0
+          - k3s_agent_cis_sysctls['vm.panic_on_oom'] == '0'
+        quiet: true

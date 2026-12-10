@@ -1,6 +1,9 @@
 ---
 server: "{{ k3s_agent_server_url }}"
 token: "{{ k3s_agent_join_token }}"
+{% if k3s_agent_protect_kernel_defaults | default(false) | bool %}
+protect-kernel-defaults: true
+{% endif %}
 {% if k3s_agent_node_ip is defined and k3s_agent_node_ip != "" %}
 node-ip: "{{ k3s_agent_node_ip }}"
 {% endif %}

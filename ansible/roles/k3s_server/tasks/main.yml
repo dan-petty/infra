@@ -5,6 +5,16 @@
       - k3s_server_version | length > 0
     fail_msg: Set k3s_server_version (or k3s_version) before running dan_petty.infra.k3s_server.
 
+- name: Apply CIS 2.0 kernel sysctls on K3s server
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-k3s-cis.conf
+    state: present
+    reload: true
+  loop: "{{ k3s_server_cis_sysctls | dict2items }}"
+  when: k3s_server_protect_kernel_defaults | default(false) | bool
+
 - name: Create Rancher K3s configuration directory
   ansible.builtin.file:
     path: /etc/rancher/k3s
@@ -22,7 +32,7 @@
   ansible.builtin.template:
     src: k3s-config.yaml.j2
     dest: /etc/rancher/k3s/config.yaml
-    mode: "0644"
+    mode: "0600"
   register: k3s_server_config
 
 - name: Create K3s kubelet config drop-in directory
@@ -33,7 +43,11 @@
 
 - name: Deploy K3s kubelet config drop-in
   ansible.builtin.copy:
-    content: "{{ k3s_server_kubelet_config | combine(k3s_server_kubelet_host_config) | to_nice_yaml(indent=2) }}"
+    content: >-
+      {{ ((k3s_server_cis_kubelet_defaults if (k3s_server_cis_hardening | default(false) | bool) else {})
+      | combine(k3s_server_kubelet_config, recursive=True)
+      | combine(k3s_server_kubelet_host_config, recursive=True))
+      | to_nice_yaml(indent=2) }}
     dest: "/var/lib/rancher/k3s/agent/etc/kubelet.conf.d/{{ k3s_server_kubelet_dropin_name }}"
     mode: "0600"
   register: k3s_server_kubelet_config_result
