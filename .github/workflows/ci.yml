@@ -179,6 +179,7 @@ jobs:
         tests/test-private-data-scan.sh 3
         tests/test-k8s-bases.sh 2
         tests/test-github-repository-module.sh 3
+        tests/test-cloudflare-public-ingress-module.sh 3
       timeout-minutes: 10
 
   # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
