@@ -11,7 +11,7 @@ The role `common` SHALL add the UFW route rule `deny` from any source to `ff02::
 
 #### Scenario: The task of the role
 - **WHEN** `tests/test-ansible-collection.sh` runs from the repository root
-- **THEN** the test play `common_ufw_route` prints `ok`: the task list of the role has one route rule with `rule: deny`, with both interfaces from `common_k3s_bridge_interface`, `to_ip: ff02::/16`, no source address, a comment, and no `log` or `logging` option
+- **THEN** the test play `common_ufw_route` prints `ok`: the task list of the role has one route rule with `rule: deny`, with both interfaces from `common_k3s_bridge_interface`, `to_ip: ff02::/16` and a comment. The rule has no other option, such as a source address, `log` or `logging`, and its task has no task keyword, such as `when`
 
 #### Scenario: The rule in UFW
 - **WHEN** the role runs on a node with UFW and the default bridge
@@ -33,7 +33,7 @@ The role `common` SHALL add the UFW route rule `allow` from `common_k3s_pod_cidr
 
 #### Scenario: The task of the role
 - **WHEN** `tests/test-ansible-collection.sh` runs from the repository root
-- **THEN** the test play `common_ufw_route` prints `ok`: the task list of the role has two route rules, and one of them has `rule: allow`, `from_ip` and `to_ip` both from `common_k3s_pod_cidr` and not `any`, no interface, a comment, and no `log` or `logging` option
+- **THEN** the test play `common_ufw_route` prints `ok`: the task list of the role has one route rule with `rule: allow`, with `from_ip` and `to_ip` both from `common_k3s_pod_cidr` and not `any`, and a comment. The rule has no other option, such as an interface, `log` or `logging`, and its task has no task keyword, such as `when`
 
 #### Scenario: The rule in UFW
 - **WHEN** the route tasks of the role run on a node with UFW and the default pod CIDR
