@@ -90,7 +90,11 @@ The module SHALL create `github_repository_pages` only when `settings.pages` is 
 
 #### Scenario: Plan one repository with Pages and one without
 - **WHEN** `tofu test` runs `tf/modules/github-repository/github-repository.tftest.hcl` with a run that sets `pages` and a run that sets none.
-- **THEN** The test asserts one `github_repository_pages` resource for the first run, with the build type and source branch and path, and no such resource for the second run.
+- **THEN** The test asserts one `github_repository_pages` resource for the first run, with the build type, and no such resource for the second run. A `legacy` run asserts the source branch and path. A `workflow` run asserts no source.
+
+#### Scenario: Refuse a Pages source that the provider refuses
+- **WHEN** `tofu test` runs a run with `build_type` `workflow` and a `source`, and a run with `build_type` `legacy` and no `source`.
+- **THEN** Each run fails the validation of `settings`.
 
 ### Requirement: github-pages environment is optional
 The module SHALL create the `github-pages` environment and its `main` deployment branch policy only when `settings.github_pages` is true.
