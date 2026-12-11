@@ -435,6 +435,29 @@ run "pages_creates_the_site" {
       name = "example"
       pages = {
         build_type = "workflow"
+      }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      length(github_repository_pages.this) == 1,
+      github_repository_pages.this[0].repository == "example",
+      github_repository_pages.this[0].build_type == "workflow",
+      length(github_repository_pages.this[0].source) == 0,
+    ])
+    error_message = "The module must create the Pages site with the workflow build type and no source."
+  }
+}
+
+run "pages_legacy_creates_the_site_with_a_source" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "legacy"
         source = {
           branch = "main"
           path   = "/docs"
@@ -445,15 +468,47 @@ run "pages_creates_the_site" {
 
   assert {
     condition = alltrue([
-      length(github_repository_pages.this) == 1,
-      github_repository_pages.this[0].repository == "example",
-      github_repository_pages.this[0].build_type == "workflow",
+      github_repository_pages.this[0].build_type == "legacy",
       length(github_repository_pages.this[0].source) == 1,
       github_repository_pages.this[0].source[0].branch == "main",
       github_repository_pages.this[0].source[0].path == "/docs",
     ])
-    error_message = "The module must create the Pages site with the build type and source from settings.pages."
+    error_message = "The module must create the legacy Pages site with the source from settings.pages."
   }
+}
+
+run "pages_workflow_with_a_source_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "workflow"
+        source = {
+          branch = "main"
+          path   = "/docs"
+        }
+      }
+    }
+  }
+
+  expect_failures = [var.settings]
+}
+
+run "pages_legacy_without_a_source_fails_the_validation" {
+  command = plan
+
+  variables {
+    settings = {
+      name = "example"
+      pages = {
+        build_type = "legacy"
+      }
+    }
+  }
+
+  expect_failures = [var.settings]
 }
 
 run "pages_accepts_a_custom_domain" {
@@ -504,7 +559,7 @@ run "unknown_pages_source_path_fails_the_validation" {
     settings = {
       name = "example"
       pages = {
-        build_type = "workflow"
+        build_type = "legacy"
         source = {
           branch = "main"
           path   = "/site"

@@ -39,7 +39,8 @@ variable "settings" {
       and the variable RELEASE_APP_CLIENT_ID, which holds the client ID of the release App. The
       module creates no secret: an agent sets RELEASE_APP_PRIVATE_KEY with devops repos onboard.
     - pages: when set, the module creates the GitHub Pages site with build_type, optional cname
-      and https_enforced, and optional source (branch and path).
+      and https_enforced, and source (branch and path). The build type legacy (the default)
+      requires a source. The build type workflow refuses a source.
     - github_pages: when true, the module creates the environment github-pages with the branch
       policy main.
     - collaborators: when set, the module manages the authoritative direct user collaborators with
@@ -161,6 +162,16 @@ variable "settings" {
   validation {
     condition     = var.settings.pages == null ? true : (var.settings.pages.source == null ? true : contains(["/", "/docs"], var.settings.pages.source.path))
     error_message = "settings.pages.source.path must be / or /docs."
+  }
+
+  validation {
+    condition     = var.settings.pages == null ? true : (var.settings.pages.build_type == "workflow" ? var.settings.pages.source == null : true)
+    error_message = "settings.pages.source must be unset when settings.pages.build_type is workflow."
+  }
+
+  validation {
+    condition     = var.settings.pages == null ? true : (var.settings.pages.build_type == null || var.settings.pages.build_type == "legacy" ? var.settings.pages.source != null : true)
+    error_message = "settings.pages.source is required when settings.pages.build_type is legacy or unset."
   }
 
   validation {
