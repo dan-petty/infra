@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.4](https://github.com/dan-petty/infra/compare/v0.39.3...v0.39.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **tf:** refuse a Pages source with the workflow build type ([#521](https://github.com/dan-petty/infra/issues/521)) ([b43661c](https://github.com/dan-petty/infra/commit/b43661ce7d5bc86cfb25b04211681500bd21295e))
+
 ## [0.39.3](https://github.com/dan-petty/infra/compare/v0.39.2...v0.39.3) (2026-12-10)
 
 
