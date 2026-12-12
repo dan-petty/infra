@@ -13,7 +13,7 @@ resources:
 # consumer can replace the image, such as with a mirror, with images: of its own overlay.
 images:
   - name: docker.io/valkey/valkey
-    newTag: 9.2.1-alpine@sha256:89a978dab433c98ba6dfcd06cb94a8adb57ccc465306d35e4e03bd3ce5083b66
+    newTag: 9.2.2-alpine@sha256:ae04a5023e8dcdcf6aee74542ca38e1e55769bad888e7b2fb99c232b6a63b21a
 # The name of the ConfigMap gets the hash of its content, so a change of valkey.conf starts a new
 # pod with the new settings.
 configMapGenerator:
