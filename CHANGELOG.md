@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.6](https://github.com/dan-petty/infra/compare/v0.39.5...v0.39.6) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update searxng/searxng Docker tag to v2026.12.12-782b59810 ([#529](https://github.com/dan-petty/infra/issues/529)) ([de245e6](https://github.com/dan-petty/infra/commit/de245e6d468704753cb82e47c2eae22346d4e8f1))
+
 ## [0.39.5](https://github.com/dan-petty/infra/compare/v0.39.4...v0.39.5) (2026-12-12)
 
 
