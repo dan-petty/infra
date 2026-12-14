@@ -25,7 +25,7 @@ concurrency:
 jobs:
   release:
     name: Release
-    uses: dan-petty/github-workflows/.github/workflows/release.yml@2aeffdb396d59eb4650747b9769a37ef52647987 # v0.18.2
+    uses: dan-petty/github-workflows/.github/workflows/release.yml@358ec3b7e5c39829ab9d9ef4bc9a3ae58a7a863e # v0.19.0
     # The token of the release App writes the release; the job token gets no permission.
     permissions: {}
     secrets:
@@ -40,7 +40,7 @@ jobs:
     name: Advisories
     needs: release
     if: ${{ !cancelled() && needs.release.outputs.release_created == 'true' }}
-    uses: dan-petty/github-workflows/.github/workflows/advisories.yml@2aeffdb396d59eb4650747b9769a37ef52647987 # v0.18.2
+    uses: dan-petty/github-workflows/.github/workflows/advisories.yml@358ec3b7e5c39829ab9d9ef4bc9a3ae58a7a863e # v0.19.0
     permissions:
       contents: read
     with:
