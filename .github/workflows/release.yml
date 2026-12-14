@@ -5,7 +5,7 @@ name: Release
 # auto-merge. When it merges after its checks pass, the next run creates the tag vX.Y.Z and its
 # GitHub release. Its job runs in the environment release, which holds the variable
 # RELEASE_APP_CLIENT_ID and the secret RELEASE_APP_PRIVATE_KEY of the release App, and only main
-# deploys to it (github/repository.yaml). The repository holds no secret of its own.
+# deploys to it (the OpenTofu module of dan-petty/infra). The repository holds no secret of its own.
 # The caller must pass the secret by name, and the job gets the value of the secret of the
 # environment. The caller passes no other secret: no `secrets: inherit`.
 # The caller pins the commit of the release tag of dan-petty/github-workflows that rendered this
@@ -25,8 +25,25 @@ concurrency:
 jobs:
   release:
     name: Release
-    uses: dan-petty/github-workflows/.github/workflows/release.yml@d08ad2f21f5d307459533f359e69778e20a90a2c # v0.13.0
+    uses: dan-petty/github-workflows/.github/workflows/release.yml@0e57fd2edfd04f2586c78799a67113e794748b19 # v0.17.2
     # The token of the release App writes the release; the job token gets no permission.
     permissions: {}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  # The draft repository advisories that the release makes due. The reusable workflow publishes them
+  # with a token of the release App, which needs the permission "Repository security advisories: Read
+  # and write". The job runs only in a run that created a release, also when the release job fails
+  # after it creates the release (!cancelled()). It gets contents: read, which the job token of the
+  # reusable workflow needs to list the tags.
+  advisories:
+    name: Advisories
+    needs: release
+    if: ${{ !cancelled() && needs.release.outputs.release_created == 'true' }}
+    uses: dan-petty/github-workflows/.github/workflows/advisories.yml@0e57fd2edfd04f2586c78799a67113e794748b19 # v0.17.2
+    permissions:
+      contents: read
+    with:
+      tag-name: ${{ needs.release.outputs.tag_name }}
     secrets:
       RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
