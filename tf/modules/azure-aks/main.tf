@@ -53,7 +53,7 @@ module "virtual_network" {
 
 module "aks" {
   source  = "Azure/avm-res-containerservice-managedcluster/azurerm"
-  version = "0.9.0"
+  version = "0.11.0"
 
   name               = var.cluster_name
   parent_id          = module.resource_group.resource_id
