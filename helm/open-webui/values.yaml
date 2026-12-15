@@ -1,6 +1,6 @@
 # Open WebUI Helm values template.
 # Chart: open-webui
-# Repo:  https://open-webui.github.io/helm-charts
+# Repo:  oci://ghcr.io/open-webui/helm-charts
 #
 # Disables bundled Ollama/Pipelines/Redis subcharts, sets non-root read-only root filesystem
 # contexts with writable /tmp and static emptyDir mounts, explicit probes, RollingUpdate strategy,
