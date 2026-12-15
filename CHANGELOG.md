@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.40.0](https://github.com/dan-petty/infra/compare/v0.39.6...v0.40.0) (2026-12-15)
+
+
+### Features
+
+* **docs:** publish Vue/Hummingbird GitHub Pages site ([#550](https://github.com/dan-petty/infra/issues/550)) ([bc77137](https://github.com/dan-petty/infra/commit/bc771372a8ef21cccc5c73121c4a26a842805a17))
+
+
+### Bug Fixes
+
+* **helm:** use OCI repository for open-webui test chart ([#553](https://github.com/dan-petty/infra/issues/553)) ([e181788](https://github.com/dan-petty/infra/commit/e181788e90a229b111b31d995324c50de3490722))
+
 ## [0.39.6](https://github.com/dan-petty/infra/compare/v0.39.5...v0.39.6) (2026-12-13)
 
 
