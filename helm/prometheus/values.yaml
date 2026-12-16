@@ -48,7 +48,7 @@ server:
 
   sidecarContainers:
     rule-loader:
-      image: kiwigrid/k8s-sidecar:2.14.3@sha256:52d311dcedd587421a236c4d6c621f05614c40a51386e955e0699dca97ec0880
+      image: kiwigrid/k8s-sidecar:2.14.5@sha256:0f529e683230904963f7e230ca19e28d4fd08bb72e9504be59b4a495d0d02d0b
       imagePullPolicy: IfNotPresent
       securityContext:
         allowPrivilegeEscalation: false
