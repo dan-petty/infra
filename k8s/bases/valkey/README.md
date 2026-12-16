@@ -64,7 +64,10 @@ KSV-0014. Valkey writes only to its volumes: `/data`, `/tmp` and the memory volu
 pod gets no ServiceAccount token and no variables of the Services of the namespace.
 
 The start script writes the password into a config file on `/run/valkey`, not onto the command
-line, where the process list shows it. That file includes `valkey.conf` of the ConfigMap. Each image
+line, where the process list shows it. That file includes `valkey.conf` of the ConfigMap. The script
+writes that file with `umask 077`, and then starts the server with `umask 027`. Group 1000 of the pod
+can thus read the data files, and a backup pod of that group can save them. Data files of an older
+release keep mode 0600 until the next RDB snapshot and AOF rewrite, or one `chmod g+r`. Each image
 has a tag and a digest in the field `newTag` of `images:`, in the `kustomization.yaml` of the base or
 the component. Renovate updates both in infra, and a consumer gets them with a new release tag. A
 consumer can replace an image, such as with a mirror, with `images:` of its own overlay.
