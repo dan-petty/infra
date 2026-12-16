@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.1](https://github.com/dan-petty/infra/compare/v0.40.0...v0.40.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **valkey:** let the pod group read the data files ([#563](https://github.com/dan-petty/infra/issues/563)) ([a706a2a](https://github.com/dan-petty/infra/commit/a706a2a1aff435604144f03a32dcaa640ec7a664)), closes [#562](https://github.com/dan-petty/infra/issues/562)
+
 ## [0.40.0](https://github.com/dan-petty/infra/compare/v0.39.6...v0.40.0) (2026-12-15)
 
 
