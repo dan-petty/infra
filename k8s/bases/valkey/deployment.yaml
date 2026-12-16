@@ -43,12 +43,15 @@ spec:
           # onto the command line, where the process list shows it. That file includes valkey.conf
           # of the ConfigMap. valkey-server gets each item of args as one more option, such as the
           # aclfile of valkey-acl. The password has no double quote, backslash or line break.
+          # The first umask keeps the password file private. The second one lets the group of the
+          # pod read the data files, so a backup pod of that group can save them (#562).
           command:
             - sh
             - -c
             - |
               umask 077
               printf 'include /etc/valkey/valkey.conf\nrequirepass "%s"\n' "$VALKEY_PASSWORD" >/run/valkey/valkey.conf
+              umask 027
               exec valkey-server /run/valkey/valkey.conf "$@"
             - valkey-server
           args: []
