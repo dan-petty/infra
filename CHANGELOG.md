@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.3](https://github.com/dan-petty/infra/compare/v0.40.2...v0.40.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ansible:** record TokenReview requests in the K3s audit ([#568](https://github.com/dan-petty/infra/issues/568)) ([3da2ab5](https://github.com/dan-petty/infra/commit/3da2ab59f3b31857deb88ebec53c83767f10574d))
+
 ## [0.40.2](https://github.com/dan-petty/infra/compare/v0.40.1...v0.40.2) (2026-12-17)
 
 
