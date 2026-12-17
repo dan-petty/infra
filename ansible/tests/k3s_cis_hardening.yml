@@ -53,6 +53,12 @@
           - "'bind-address=127.0.0.1' in rendered_cfg['kube-scheduler-arg']"
           - rendered_audit.rules[0].level == 'Metadata'
           - "'secrets' in rendered_audit.rules[0].resources[0].resources"
+          - >-
+            (rendered_audit.rules[0].resources | selectattr('group', 'equalto', 'authentication.k8s.io')
+            | map(attribute='resources') | list) == [['tokenreviews']]
+          - >-
+            (rendered_audit.rules[0].resources | selectattr('group', 'equalto', '')
+            | map(attribute='resources') | list) == [['secrets', 'configmaps']]
           - rendered_audit.rules[1].level == 'Request'
           - "'rbac.authorization.k8s.io' in (rendered_audit.rules[1].resources | map(attribute='group') | list)"
           - "'admissionregistration.k8s.io' in (rendered_audit.rules[1].resources | map(attribute='group') | list)"
