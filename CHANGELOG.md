@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.40.2](https://github.com/dan-petty/infra/compare/v0.40.1...v0.40.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** update k8s base images ([#569](https://github.com/dan-petty/infra/issues/569)) ([52f9b8a](https://github.com/dan-petty/infra/commit/52f9b8ab145dd20334430d113bf4866cf8bca623))
+
 ## [0.40.1](https://github.com/dan-petty/infra/compare/v0.40.0...v0.40.1) (2026-12-16)
 
 
