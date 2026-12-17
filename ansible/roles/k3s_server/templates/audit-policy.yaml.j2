@@ -9,7 +9,9 @@ rules:
   - level: Metadata
     resources:
       - group: ""
-        resources: ["secrets", "configmaps", "tokenreviews"]
+        resources: ["secrets", "configmaps"]
+      - group: "authentication.k8s.io"
+        resources: ["tokenreviews"]
   # Record request payloads for mutations to RBAC, AdmissionPolicies, Ingresses, and Traefik CRDs.
   - level: Request
     verbs: ["create", "update", "patch", "delete", "deletecollection"]
