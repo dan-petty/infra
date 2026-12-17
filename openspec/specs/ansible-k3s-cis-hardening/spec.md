@@ -32,11 +32,11 @@ Define opt-in CIS 2.0 hardening controls in `dan_petty.infra.k3s_server` and `da
 - **WHEN** `./tests/test-ansible-collection.sh` runs `ansible/tests/k3s_cis_hardening.yml`
 - **THEN** the play fails when the first rule lacks the `authentication.k8s.io` entry with `["tokenreviews"]` or the core group entry includes `tokenreviews`, and exits 0 when both hold
 
-### Requirement: Pending an agent after the release
+### Requirement: A TokenReview create writes a Metadata audit event
 
 After the infra release that holds this change is applied to a K3s server with the `k3s_server` role, a TokenReview create SHALL write one audit event at level `Metadata` with no `requestObject` and no `responseObject` in the K3s audit log.
 
 #### Scenario: Live TokenReview audit event after release
 
-- **WHEN** after the release and the apply, an agent creates a TokenReview with `kubectl create -f tokenreview.yaml` and reads `/var/log/k3s-audit.log` with `jq`; start no earlier than the apply and no later than the end of the audit log retention window
+- **WHEN** after the release and the apply, an agent creates a TokenReview with `kubectl create -f -` and reads `/var/log/k3s-audit.log` with `jq`; start no earlier than the apply and no later than the end of the audit log retention window
 - **THEN** the audit log holds one event for the TokenReview create with level `Metadata`, no `requestObject` and no `responseObject`

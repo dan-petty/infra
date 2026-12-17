@@ -20,7 +20,7 @@ None.
 
 ### Modified Capabilities
 
-- `ansible-k3s-cis-hardening`: TokenReview rule uses authentication.k8s.io, CIS hardening test checks TokenReview rule, Pending an agent after the release.
+- `ansible-k3s-cis-hardening`: TokenReview rule uses authentication.k8s.io, CIS hardening test checks TokenReview rule, A TokenReview create writes a Metadata audit event.
 
 ## Impact
 
