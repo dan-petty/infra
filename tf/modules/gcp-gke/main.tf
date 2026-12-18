@@ -61,7 +61,7 @@ module "cloud_router" {
 # the devops-cli stub.
 module "gke" {
   source  = "terraform-google-modules/kubernetes-engine/google//modules/private-cluster"
-  version = "47.1.0"
+  version = "47.2.0"
 
   project_id = var.project_id
   name       = var.cluster_name
