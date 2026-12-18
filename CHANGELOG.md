@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.40.4](https://github.com/dan-petty/infra/compare/v0.40.3...v0.40.4) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update k8s base images ([#580](https://github.com/dan-petty/infra/issues/580)) ([91c26df](https://github.com/dan-petty/infra/commit/91c26df347379ee50a5bb274dcd38a239870a420))
+* **deps:** update playwright to v1.66.1 ([#581](https://github.com/dan-petty/infra/issues/581)) ([f2bd171](https://github.com/dan-petty/infra/commit/f2bd171dd354d5ee2d13965610da1901ee31edfd))
+
 ## [0.40.3](https://github.com/dan-petty/infra/compare/v0.40.2...v0.40.3) (2026-12-17)
 
 
