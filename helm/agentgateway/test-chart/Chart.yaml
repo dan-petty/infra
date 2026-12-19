@@ -1,0 +1,7 @@
+apiVersion: v2
+name: test-chart
+version: 0.1.0
+dependencies:
+  - name: agentgateway
+    version: "*"
+    repository: oci://cr.agentgateway.dev/charts

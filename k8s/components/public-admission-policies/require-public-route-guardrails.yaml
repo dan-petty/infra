@@ -1,0 +1,28 @@
+# Require explicit hosts on each HTTPRoute of the Gateway public in ingress-public (devops-cli
+# ADR 0078). That Gateway limits the rate of each route. Consumers bind this policy.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-public-route-guardrails
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["httproutes"]
+  matchConditions:
+    - name: attaches-to-the-public-gateway
+      expression: >-
+        has(object.spec.parentRefs) && object.spec.parentRefs.exists(p,
+        p.name == "public" &&
+        (has(p.namespace) ? p.namespace : object.metadata.namespace) == "ingress-public")
+  validations:
+    - expression: >-
+        has(object.spec.hostnames) && size(object.spec.hostnames) > 0 &&
+        object.spec.hostnames.all(h, !h.contains("*"))
+      message: Every public HTTPRoute must declare explicit non-wildcard hostnames.
+      reason: Forbidden

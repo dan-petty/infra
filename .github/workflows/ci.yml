@@ -97,6 +97,9 @@ jobs:
         k8s/tests/otel-ingest
         k8s/tests/public-admission-policies
         k8s/tests/public-service
+        k8s/tests/gateway-api-crds
+        k8s/tests/agentgateway-public
+        k8s/tests/agentgateway-private
       helm-charts: |
         charts/example
         charts/service-tenant
@@ -107,6 +110,7 @@ jobs:
         helm/argo-workflows/test-chart
         helm/cert-manager/test-chart
         helm/traefik/test-chart
+        helm/agentgateway/test-chart
         helm/loki/test-chart
         helm/otel-collector/test-chart
         helm/tempo/test-chart
@@ -139,6 +143,7 @@ jobs:
         tests/test-browser-base.sh 3
         tests/test-traefik-values.sh 3
         tests/test-otel-ingest-values.sh 3
+        tests/test-agentgateway-bases.sh 3
       timeout-minutes: 18
 
   tofu:
