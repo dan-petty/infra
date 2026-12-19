@@ -19,7 +19,7 @@ The README of each base names its consumers.
 | [`browser`](browser/README.md) | A Playwright server that gives each client its own browser, behind single-type NetworkPolicies. | dan-petty/homelab (namespace `research`). |
 | `gateway-api-crds` | The standard channel of the Gateway API CRDs. | dan-petty/homelab#1837. |
 | [`agentgateway-public`](agentgateway-public/README.md) | The public `Gateway` of agentgateway: proxy parameters, default limits, headers and NetworkPolicies. | dan-petty/homelab#1838. |
-| [`agentgateway-private`](agentgateway-private/README.md) | The private `Gateway` of agentgateway: proxy parameters, default headers and a NetworkPolicy. | dan-petty/homelab#1837. |
+| [`agentgateway-private`](agentgateway-private/README.md) | The private `Gateway` of agentgateway: proxy parameters, the access log fields and a NetworkPolicy. | dan-petty/homelab#1837. |
 
 A consumer pins a base at a release tag of infra:
 

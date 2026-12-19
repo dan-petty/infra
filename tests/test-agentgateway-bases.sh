@@ -39,6 +39,10 @@ out="$(kustomize build "$root/k8s/tests/agentgateway-public")"
 check "public: the Gateway limits the rate of each client" \
   'select(.kind == "AgentgatewayPolicy") | .spec.traffic.rateLimit.local[0].key | test("cf-connecting-ip")' "$out"
 
+out="$(kustomize build "$root/k8s/tests/agentgateway-private")"
+check "private: the Gateway sets no response header on each route" \
+  'select(.kind == "AgentgatewayPolicy") | .spec.traffic.headerModifiers == null' "$out"
+
 out="$(kustomize build "$root/k8s/tests/public-admission-policies")"
 check "a public HTTPRoute must name explicit hosts" \
   'select(.metadata.name == "require-public-route-guardrails") | .spec.validations[0].expression | test("hostnames")' "$out"
