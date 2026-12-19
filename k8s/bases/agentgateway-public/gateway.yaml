@@ -1,0 +1,25 @@
+# The public plane of agentgateway (devops-cli ADR 0078). A namespace attaches HTTPRoutes to this
+# Gateway when it has the label public-ingress-routes: "true".
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: public
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: public
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              public-ingress-routes: "true"

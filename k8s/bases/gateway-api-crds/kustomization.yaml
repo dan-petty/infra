@@ -1,0 +1,5 @@
+# The standard channel of the Gateway API CRDs, at the version that agentgateway v1.8.1 builds with.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - github.com/kubernetes-sigs/gateway-api//config/crd?ref=v1.7.0

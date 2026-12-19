@@ -54,6 +54,7 @@ tests:
             - { group: "", kind: PersistentVolumeClaim }
             - { group: "", kind: ServiceAccount }
             - { group: networking.k8s.io, kind: Ingress }
+            - { group: gateway.networking.k8s.io, kind: HTTPRoute }
             - { group: networking.k8s.io, kind: NetworkPolicy }
             - { group: policy, kind: PodDisruptionBudget }
             - { group: autoscaling, kind: HorizontalPodAutoscaler }
@@ -114,6 +115,7 @@ tests:
             - { group: "", kind: PersistentVolumeClaim }
             - { group: "", kind: ServiceAccount }
             - { group: networking.k8s.io, kind: Ingress }
+            - { group: gateway.networking.k8s.io, kind: HTTPRoute }
             - { group: networking.k8s.io, kind: NetworkPolicy }
             - { group: policy, kind: PodDisruptionBudget }
             - { group: autoscaling, kind: HorizontalPodAutoscaler }

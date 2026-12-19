@@ -1,0 +1,98 @@
+# Single-type NetworkPolicies of the public proxy and of the tunnel in front of it (ADR 0064).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentgateway-public-ingress
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: public
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: cloudflared-public
+      ports:
+        - protocol: TCP
+          port: 8080
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
+      ports:
+        - protocol: TCP
+          port: 15020
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agentgateway-public-egress
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      gateway.networking.k8s.io/gateway-name: public
+  policyTypes:
+    - Egress
+  egress:
+    # 1. CoreDNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # 2. The configuration stream of the controller. The proxy needs no Kubernetes API access.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: agentgateway-system
+      ports:
+        - protocol: TCP
+          port: 9978
+    # 3. Explicitly opted-in public backends only
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              public-ingress-target: "true"
+      ports:
+        - protocol: TCP
+          port: 4318
+        - protocol: TCP
+          port: 8000
+        - protocol: TCP
+          port: 8080
+---
+# Adds to the egress of cloudflared-public while both controllers run.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: cloudflared-public-to-agentgateway
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: cloudflared-public
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: public
+      ports:
+        - protocol: TCP
+          port: 8080

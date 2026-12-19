@@ -17,6 +17,7 @@ destination.
   (dict "group" "" "kind" "PersistentVolumeClaim")
   (dict "group" "" "kind" "ServiceAccount")
   (dict "group" "networking.k8s.io" "kind" "Ingress")
+  (dict "group" "gateway.networking.k8s.io" "kind" "HTTPRoute")
   (dict "group" "networking.k8s.io" "kind" "NetworkPolicy")
   (dict "group" "policy" "kind" "PodDisruptionBudget")
   (dict "group" "autoscaling" "kind" "HorizontalPodAutoscaler")

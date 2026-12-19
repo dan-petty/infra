@@ -1,0 +1,35 @@
+# agentgateway controller Helm values template (devops-cli ADR 0078).
+# Chart: oci://cr.agentgateway.dev/charts/agentgateway
+# Install oci://cr.agentgateway.dev/charts/agentgateway-crds at the same version first, and the
+# Gateway API CRDs (k8s/bases/gateway-api-crds). Install into namespace agentgateway-system.
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+controller:
+  strategy:
+    type: RollingUpdate
+
+# The controller writes only into the namespaces of the two planes. Both must exist before the
+# install. A consumer with other namespaces sets its own list.
+rbac:
+  gatewayNamespaces:
+    - ingress
+    - ingress-public

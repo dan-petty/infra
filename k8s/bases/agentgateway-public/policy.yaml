@@ -1,0 +1,44 @@
+# Defaults of each route on the Gateway public. A route policy replaces a field that it also sets.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: public-defaults
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: public
+  frontend:
+    accessLog:
+      attributes:
+        remove:
+          - src.addr
+          - http.path
+          - jwt.sub
+  traffic:
+    # One bucket for each client: 120 requests in a minute, at most 60 at one time. The bucket
+    # holds requests + burst. Each proxy replica counts on its own.
+    rateLimit:
+      local:
+        - requests: 2
+          unit: Seconds
+          burst: 58
+          key: 'request.headers["cf-connecting-ip"]'
+    headerModifiers:
+      response:
+        set:
+          - name: Strict-Transport-Security
+            value: max-age=31536000; includeSubDomains
+          - name: X-Content-Type-Options
+            value: nosniff
+          - name: X-Frame-Options
+            value: DENY
+          - name: Referrer-Policy
+            value: strict-origin-when-cross-origin
+          - name: Permissions-Policy
+            value: camera=(), microphone=(), geolocation=()
+        remove:
+          - Server
+          - X-Powered-By

@@ -1,0 +1,25 @@
+# The private plane of agentgateway (devops-cli ADR 0078). A namespace attaches HTTPRoutes to this
+# Gateway when it has the label private-ingress-routes: "true".
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: private
+  labels:
+    app.kubernetes.io/part-of: private-ingress
+spec:
+  gatewayClassName: agentgateway
+  infrastructure:
+    parametersRef:
+      group: agentgateway.dev
+      kind: AgentgatewayParameters
+      name: private
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8080
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              private-ingress-routes: "true"

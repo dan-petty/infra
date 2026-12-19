@@ -1,0 +1,18 @@
+## Purpose
+The shared agentgateway templates that serve HTTP routes through the Gateway API (devops-cli ADR 0078).
+
+## ADDED Requirements
+
+### Requirement: The public plane limits and guards each route
+The public `Gateway` SHALL limit the request rate of each client, and the admission policy SHALL refuse a public `HTTPRoute` with no explicit host.
+
+#### Scenario: A route with a wildcard host
+- **WHEN** a consumer with a `Deny` binding creates a public `HTTPRoute` with a wildcard host
+- **THEN** the API server refuses it, which a server dry run shows
+
+### Requirement: The proxy meets the rules of the public plane
+The proxy that a base makes SHALL have a `ClusterIP` Service, an image with a digest and the seccomp profile `RuntimeDefault`.
+
+#### Scenario: A rendered base
+- **WHEN** `tests/test-agentgateway-bases.sh` builds the test overlays
+- **THEN** each of these cases passes

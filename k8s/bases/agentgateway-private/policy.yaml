@@ -1,0 +1,33 @@
+# Defaults of each route on the Gateway private. A route policy replaces a field that it also sets.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: private-defaults
+  labels:
+    app.kubernetes.io/part-of: private-ingress
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: private
+  frontend:
+    accessLog:
+      attributes:
+        remove:
+          - src.addr
+          - http.path
+          - jwt.sub
+  traffic:
+    headerModifiers:
+      response:
+        set:
+          - name: Strict-Transport-Security
+            value: max-age=31536000; includeSubDomains
+          - name: X-Content-Type-Options
+            value: nosniff
+          - name: X-Frame-Options
+            value: SAMEORIGIN
+          - name: Referrer-Policy
+            value: strict-origin-when-cross-origin
+          - name: Permissions-Policy
+            value: camera=(), microphone=(), geolocation=(), payment=(), usb=()
