@@ -19,3 +19,10 @@ The proxy that a base makes SHALL have a `ClusterIP` Service, an image with a di
 #### Scenario: A rendered base
 - **WHEN** `tests/test-agentgateway-bases.sh` builds the test overlays
 - **THEN** each of these cases passes
+
+### Requirement: The private Gateway keeps the headers of the application
+The private `Gateway` SHALL set no response header on each of its routes.
+
+#### Scenario: A rendered private base
+- **WHEN** `tests/test-agentgateway-bases.sh` builds the private overlay
+- **THEN** its policy sets no header
