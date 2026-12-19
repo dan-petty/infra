@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.0](https://github.com/dan-petty/infra/compare/v0.40.4...v0.41.0) (2026-12-19)
+
+
+### Features
+
+* **k8s:** add agentgateway and Gateway API bases ([#587](https://github.com/dan-petty/infra/issues/587)) ([d2124a9](https://github.com/dan-petty/infra/commit/d2124a9ef3dbc1df0e98c6b51bf3ad3797b4863c)), closes [#586](https://github.com/dan-petty/infra/issues/586)
+
 ## [0.40.4](https://github.com/dan-petty/infra/compare/v0.40.3...v0.40.4) (2026-12-18)
 
 
