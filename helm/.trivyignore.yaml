@@ -431,3 +431,28 @@ misconfigurations:
       Longhorn upstream workloads use upstream default security contexts; the owner accepted this
       HIGH judgment on 2026-12-08 for 30 days (dan-petty/infra#478)
     expired_at: 2027-01-07
+  # The agentgateway controller reads the Secrets that Gateways and policies reference, for TLS
+  # certificates and API keys, in each namespace.
+  - id: KSV-0041
+    paths:
+      - "*-helm-agentgateway/ClusterRole-agentgateway-default.yaml"
+    statement: >-
+      The agentgateway controller reads referenced Secrets in each namespace; the owner accepted
+      this CRITICAL judgment on 2026-12-19 for 30 days (dan-petty/infra#586)
+    expired_at: 2027-01-18
+  # The deployer role writes the objects of each proxy. helm/agentgateway/values.yaml binds it with
+  # RoleBindings in the gateway namespaces only; trivy reads the role and not the binding.
+  - id: KSV-0041
+    paths:
+      - "*-helm-agentgateway/ClusterRole-agentgateway-default-deployer.yaml"
+    statement: >-
+      The agentgateway controller writes Secrets in the gateway namespaces; the owner accepted this
+      CRITICAL judgment on 2026-12-19 for 30 days (dan-petty/infra#586)
+    expired_at: 2027-01-18
+  - id: KSV-0056
+    paths:
+      - "*-helm-agentgateway/ClusterRole-agentgateway-default-deployer.yaml"
+    statement: >-
+      The agentgateway controller writes the Service of each proxy in the gateway namespaces; the
+      owner accepted this judgment on 2026-12-19 for 30 days (dan-petty/infra#586)
+    expired_at: 2027-01-18
