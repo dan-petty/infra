@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.1](https://github.com/dan-petty/infra/compare/v0.41.0...v0.41.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **k8s:** set no default response headers on the private Gateway ([#591](https://github.com/dan-petty/infra/issues/591)) ([eb274f5](https://github.com/dan-petty/infra/commit/eb274f58b9c955b2b8688cea3b17ddf398de4428)), closes [#590](https://github.com/dan-petty/infra/issues/590)
+
 ## [0.41.0](https://github.com/dan-petty/infra/compare/v0.40.4...v0.41.0) (2026-12-19)
 
 
