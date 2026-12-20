@@ -11,7 +11,7 @@ The public plane of agentgateway in `ingress-public` (devops-cli ADR 0064 and AD
 
 Label a namespace `public-ingress-routes: "true"` so that its `HTTPRoute` objects attach, and label each backend pod `public-ingress-target: "true"`. Send the tunnel to `http://public.ingress-public.svc.cluster.local:8080`.
 
-Each route gets the rate limit and the security headers of the Gateway. Give a route a smaller body size with a policy of its own:
+Each route gets the limits and the security headers of the Gateway (see Limits). Give a route a smaller body size with a policy of its own:
 
 ```yaml
 apiVersion: agentgateway.dev/v1alpha1
@@ -35,7 +35,7 @@ The Gateway sets these limits on each route. A route policy replaces a field tha
 
 | Limit | Value | Answer |
 | --- | --- | --- |
-| Rate for each client (`Cf-Connecting-Ip`) | 120 requests a minute, burst 60, on each proxy replica | HTTP 429 |
+| Rate for each client (`Cf-Connecting-Ip`) | 120 requests a minute (2 a second, burst 58, bucket 60), on each proxy replica | HTTP 429 |
 | Body of a request | 4 MiB | HTTP 413 |
 | Time to the response headers | 30 seconds | HTTP 504 |
 | Concurrent requests of one proxy replica | 200 | HTTP 503 |
