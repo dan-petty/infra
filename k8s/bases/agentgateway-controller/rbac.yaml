@@ -1,0 +1,26 @@
+# The chart agentgateway grants events only in the namespaces of rbac.gatewayNamespaces. The
+# controller records the Events of its leader election in its own namespace. Do not add that
+# namespace to rbac.gatewayNamespaces: that grants writes of Secrets and Deployments there.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: agentgateway-controller-events
+  namespace: agentgateway-system
+rules:
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: agentgateway-controller-events
+  namespace: agentgateway-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: agentgateway-controller-events
+subjects:
+  - kind: ServiceAccount
+    name: agentgateway
+    namespace: agentgateway-system
