@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.43.0](https://github.com/dan-petty/infra/compare/v0.42.1...v0.43.0) (2026-12-21)
+
+
+### Features
+
+* **k8s:** remove the public Traefik pieces ([#601](https://github.com/dan-petty/infra/issues/601)) ([ccfc97d](https://github.com/dan-petty/infra/commit/ccfc97dbb7da0538c18380d1fbf06a0b1c67293d)), closes [#600](https://github.com/dan-petty/infra/issues/600)
+
 ## [0.42.1](https://github.com/dan-petty/infra/compare/v0.42.0...v0.42.1) (2026-12-21)
 
 
