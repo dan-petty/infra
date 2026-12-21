@@ -53,7 +53,7 @@ check "private: the Gateway sets no response header on each route" \
 
 # The chart grants no events in its own namespace when rbac.gatewayNamespaces is set, so the
 # controller cannot record the Events of its leader election (#589).
-out="$(kustomize build "$root/k8s/tests/agentgateway-controller" 2>/dev/null || true)"
+out="$(kustomize build "$root/k8s/tests/agentgateway-controller")"
 check "controller: the Role grants only the create and patch of core events" \
   'select(.kind == "Role") | .metadata.namespace == "agentgateway-system" and (.rules | length) == 1 and (.rules[0].apiGroups | join(",")) == "" and (.rules[0].resources | join(",")) == "events" and (.rules[0].verbs | join(",")) == "create,patch"' "$out"
 check "controller: the RoleBinding gives the Role to the ServiceAccount of the controller" \
