@@ -55,5 +55,31 @@ out="$(kustomize build "$root/k8s/tests/public-admission-policies")"
 check "a public HTTPRoute must name explicit hosts" \
   'select(.metadata.name == "require-public-route-guardrails") | .spec.validations[0].expression | test("hostnames")' "$out"
 
+# The public Traefik is gone: no public base, policy or test names it (#600).
+out_cf="$(kustomize build "$root/k8s/tests/cloudflared-public")"
+check "public: the tunnel may reach the pods of the Gateway on TCP 8080" \
+  'select(.kind == "NetworkPolicy" and .metadata.name == "cloudflared-public-to-agentgateway") | .spec.egress[0].to[0].podSelector.matchLabels."gateway.networking.k8s.io/gateway-name" == "public" and .spec.egress[0].ports[0].port == 8080' "$(kustomize build "$root/k8s/tests/agentgateway-public")"
+out_svc="$(kustomize build "$root/k8s/tests/public-service")"
+check "public-service: ingress admits the pods of the public Gateway" \
+  'select(.kind == "NetworkPolicy" and .metadata.name == "public-service-ingress") | [.spec.ingress[0].from[].podSelector.matchLabels."gateway.networking.k8s.io/gateway-name"] | contains(["public"])' "$out_svc"
+for built in "$out_otel" "$out_cf" "$out_svc" "$(kustomize build "$root/k8s/tests/public-admission-policies")" "$(kustomize build "$root/k8s/tests/agentgateway-public")"; do
+  cases=$((cases + 1))
+  if grep -qi traefik <<<"$built"; then
+    echo "FAIL a built public root names traefik"
+    failures=$((failures + 1))
+  else
+    echo "ok   a built public root names no traefik"
+  fi
+done
+for gone in k8s/bases/public-ingress-middlewares k8s/tests/public-ingress-middlewares helm/traefik/values-public.yaml tests/test-traefik-values.sh k8s/components/public-admission-policies/require-public-ingress-guardrails.yaml; do
+  cases=$((cases + 1))
+  if [ -e "$root/$gone" ]; then
+    echo "FAIL $gone still exists"
+    failures=$((failures + 1))
+  else
+    echo "ok   $gone is gone"
+  fi
+done
+
 echo "$((cases - failures)) of $cases cases passed"
 [ "$failures" -eq 0 ]

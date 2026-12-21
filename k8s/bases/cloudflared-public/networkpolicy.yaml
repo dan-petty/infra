@@ -1,6 +1,6 @@
 # Single-type kube-router NetworkPolicies for cloudflared-public (devops-cli ADR 0064).
 # Ingress allows Prometheus scraping on TCP 2000 only.
-# Egress allows DNS, traefik-public in the same namespace, and public Cloudflare Edge
+# Egress allows DNS and public Cloudflare Edge
 # (7844/UDP, 7844/TCP, 443/TCP) with all private and metadata ranges excluded. TCP 6443
 # (Kubernetes API) and all private administration namespaces are strictly denied.
 apiVersion: networking.k8s.io/v1
@@ -54,17 +54,7 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
-    # 2. Dedicated traefik-public controller in the same namespace only
-    - to:
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: traefik
-      ports:
-        - protocol: TCP
-          port: 8000
-        - protocol: TCP
-          port: 8443
-    # 3. Cloudflare Edge (QUIC + HTTP/2 fallback); exclude private, CGNAT, and metadata ranges
+    # 2. Cloudflare Edge (QUIC + HTTP/2 fallback); exclude private, CGNAT, and metadata ranges
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0

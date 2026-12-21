@@ -1,5 +1,5 @@
 # Single-type kube-router NetworkPolicies for any future public-* DMZ namespace (ADR 0064).
-# Ingress admits HTTP traffic only from traefik in ingress-public and metrics scrapes from
+# Ingress admits HTTP traffic only from the Gateway public in ingress-public and metrics scrapes from
 # monitoring. Egress allows CoreDNS only; consumers add explicit allowlist policies if needed.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -18,7 +18,7 @@ spec:
               kubernetes.io/metadata.name: ingress-public
           podSelector:
             matchLabels:
-              app.kubernetes.io/name: traefik
+              gateway.networking.k8s.io/gateway-name: public
       ports:
         - protocol: TCP
           port: 8080

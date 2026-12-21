@@ -1,6 +1,6 @@
 # Single-type kube-router NetworkPolicies for namespace otel-ingest (devops-cli ADR 0064).
-# Ingress admits OTLP/HTTP (4318) strictly from traefik and from the Gateway public of agentgateway
-# in ingress-public, and metrics (8888) from monitoring.
+# Ingress admits OTLP/HTTP (4318) strictly from the Gateway public of agentgateway in
+# ingress-public, and metrics (8888) from monitoring.
 # Egress admits CoreDNS and the internal otel collector on TCP 4318 only.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -14,12 +14,6 @@ spec:
     - Ingress
   ingress:
     - from:
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: ingress-public
-          podSelector:
-            matchLabels:
-              app.kubernetes.io/name: traefik
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: ingress-public
