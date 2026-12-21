@@ -27,7 +27,7 @@ shows them. A play, `group_vars` or `host_vars` can replace each default.
 | `nvidia_driver_packages` | `nvidia-driver`, `nvidia-driver-cuda`, `nvidia-kernel-open-dkms` | The driver packages. |
 | `nvidia_container_toolkit_repo_url` | The stable amd64 repository of NVIDIA | The apt repository of the NVIDIA Container Toolkit. |
 | `nvidia_container_toolkit_repo_gpg` | The key of that repository | The URL of the signing key of the Container Toolkit repository. |
-| `nvidia_container_toolkit_repo_gpg_checksum` | The SHA-256 checksum of that key | The checksum of the key. Set it when you set `nvidia_container_toolkit_repo_gpg`. When NVIDIA publishes a new key file, the download fails until the checksum is the new one. |
+| `nvidia_container_toolkit_repo_gpg_checksum` | The SHA-256 checksum of that key | The checksum of the key. Set it when you set `nvidia_container_toolkit_repo_gpg`. When NVIDIA publishes a new key file, a download fails until the checksum is the new one. A host that holds the old file downloads nothing and keeps it until you set the new checksum. |
 | `nvidia_container_toolkit_packages` | The four Container Toolkit packages | The Container Toolkit packages. |
 | `nvidia_ctk_path` | `/usr/bin/nvidia-ctk` | The binary that writes the CDI specification. |
 | `nvidia_gpu_power_limit` | Not set | The GPU power limit in watts ("Set a GPU power limit"). |
