@@ -1,0 +1,51 @@
+---
+# Test of the apt tasks of the roles common and nvidia: a check-mode run of a converged host reports
+# no change. A task that only refreshes the apt package cache changes no configuration, so it
+# reports no change. The Container Toolkit key has a checksum, so get_url compares the file on the
+# host and sends no request. Without it, get_url compares the Last-Modified time of the server with
+# the time of the file, and each publication of the server reads as drift. The tests read the task
+# files of the source tree and run no task on a host.
+- name: Check that the apt tasks of a converged host report no change
+  hosts: gpu_nodes
+  gather_facts: false
+  vars:
+    nvidia_role: "{{ playbook_dir }}/../roles/nvidia"
+    common_role: "{{ playbook_dir }}/../roles/common"
+    refresh_files:
+      - "{{ nvidia_role }}/tasks/apt_sources.yml"
+      - "{{ common_role }}/tasks/main.yml"
+      - "{{ common_role }}/tasks/update.yml"
+    key_tasks: >-
+      {{ lookup('ansible.builtin.file', nvidia_role ~ '/tasks/apt_sources.yml') | from_yaml
+         | select('contains', 'ansible.builtin.get_url') | map('to_json')
+         | select('search', 'nvidia_container_toolkit_repo_gpg') | map('from_json') | list }}
+    nvidia_defaults: "{{ lookup('ansible.builtin.file', nvidia_role ~ '/defaults/main.yml') | from_yaml }}"
+  tasks:
+    - name: Check that a task that only refreshes the apt cache reports no change
+      vars:
+        # An apt task whose only options are update_cache and cache_valid_time. selectattr splits a
+        # module name at its dots, so the filter reads the JSON of each task.
+        refresh_only: '"ansible[.]builtin[.]apt": [{](("update_cache"|"cache_valid_time"): [^,}]+(, )?)+[}]'
+        refresh_tasks: >-
+          {{ lookup('ansible.builtin.file', item) | from_yaml | map('to_json')
+             | select('search', refresh_only) | map('from_json') | list }}
+      ansible.builtin.assert:
+        that:
+          - refresh_tasks | length == 1
+          - refresh_tasks[0].changed_when | default(true) is false
+        fail_msg: "The cache refresh of {{ item }} can report a change."
+        quiet: true
+      loop: "{{ refresh_files }}"
+
+    - name: Check that the Container Toolkit key has a checksum
+      ansible.builtin.assert:
+        that:
+          - key_tasks | length == 1
+          - >-
+            key_tasks[0]['ansible.builtin.get_url'].checksum | default('')
+            == '{' ~ '{ nvidia_container_toolkit_repo_gpg_checksum }' ~ '}'
+          - >-
+            nvidia_defaults.nvidia_container_toolkit_repo_gpg_checksum | default('')
+            is match('^sha256:[0-9a-f]{64}$')
+        fail_msg: The Container Toolkit key has no SHA-256 checksum.
+        quiet: true

@@ -54,9 +54,13 @@
     state: absent
   when: nvidia_driver_branch is not defined
 
+# The checksum makes get_url compare the file on the host and send no request. Without it, a check
+# reports a change after each publication of the server, because get_url compares the Last-Modified
+# time of the server with the time of the file.
 - name: Download the NVIDIA Container Toolkit signing key
   ansible.builtin.get_url:
     url: "{{ nvidia_container_toolkit_repo_gpg }}"
+    checksum: "{{ nvidia_container_toolkit_repo_gpg_checksum }}"
     dest: /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
     mode: "0644"
 
@@ -74,6 +78,9 @@
     signed_by: /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
     state: present
 
+# A refresh of the cache changes no configuration. It has no cache_valid_time: the role common can
+# refresh the cache a moment before, and the new repositories must be read.
 - name: Update the apt package cache after the NVIDIA repositories
   ansible.builtin.apt:
     update_cache: true
+  changed_when: false
