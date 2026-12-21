@@ -9,6 +9,24 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- end }}
 {{- /*
+The repository labels of a namespace of the service, from repoURL: the last two names of its path,
+in lower case, as devops-cli matches them (devops-cli ADR 0022). repoURL is the only source of the
+AppProject, so these name the repository of each workload there. No label when the path does not
+give two names that are both label values.
+*/ -}}
+{{- define "service-tenant.repositoryLabels" -}}
+{{- $path := regexReplaceAll "^([a-z][a-z0-9+.-]*://[^/]+|[^/:]+:)" (lower .Values.repoURL) "" }}
+{{- $names := splitList "/" (trimPrefix "/" ($path | trimSuffix "/" | trimSuffix ".git")) }}
+{{- if ge (len $names) 2 }}
+{{- $names = slice $names (sub (len $names) 2 | int) }}
+{{- $label := "^[a-z0-9]([a-z0-9_.-]{0,61}[a-z0-9])?$" }}
+{{- if and (regexMatch $label (index $names 0)) (regexMatch $label (index $names 1)) -}}
+roadmap.devops-cli/owner: {{ index $names 0 | quote }}
+roadmap.devops-cli/repo: {{ index $names 1 | quote }}
+{{- end }}
+{{- end }}
+{{- end }}
+{{- /*
 "true" when the services entry has the secret store (secrets.store), else an empty string.
 */ -}}
 {{- define "service-tenant.store" -}}

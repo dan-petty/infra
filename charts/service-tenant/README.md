@@ -9,7 +9,7 @@ deploys only namespaced kinds of an allow-list into those namespaces.
 
 | Object | Content |
 | --- | --- |
-| `Namespace` for each namespace of the entry | `pod-security.kubernetes.io/enforce` from `podSecurity` (default `restricted`). `warn` and `audit` are always `restricted`. The label `monitoring-scrape: "true"`, and the label `backup-client: "true"` when `backup.quotaGiB` is set. The sync options `Prune=false,Delete=false`. |
+| `Namespace` for each namespace of the entry | `pod-security.kubernetes.io/enforce` from `podSecurity` (default `restricted`). `warn` and `audit` are always `restricted`. The label `monitoring-scrape: "true"`, and the label `backup-client: "true"` when `backup.quotaGiB` is set. The repository labels ("Repository labels"). The sync options `Prune=false,Delete=false`. |
 | `AppProject` `<name>` in `argocd.namespace` | `sourceRepos`: only `repoURL`. `destinations`: only the namespaces of the entry on `argocd.destinationServer`. `clusterResourceWhitelist: []`. A `namespaceResourceWhitelist` allow-list, then `extraKinds`. `orphanedResources.warn: true`. The annotation `notifications.argoproj.io/subscribe.on-deployed.github`. |
 | `NetworkPolicy` `default-deny-ingress` in each namespace | Type `Ingress` only, with no rule: no ingress. |
 | `NetworkPolicy` `default-deny-egress` in each namespace | Type `Egress` only: DNS on UDP and TCP port 53 to the pods with `dns.podLabels` in `dns.namespace`. |
@@ -36,6 +36,14 @@ another namespace, or send a value out of the cluster (devops-cli ADR 0033). The
 makes a random value in the cluster. Another generator, such as the Webhook generator, can send
 data to an endpoint.
 
+## Repository labels
+
+Each namespace of the entry and the store namespace get `roadmap.devops-cli/owner` and
+`roadmap.devops-cli/repo` from `repoURL`: the last two names of its path, in lower case, without
+`.git`. A project review of devops-cli finds the namespaces of a repository by these labels
+(devops-cli ADR 0022). The namespaces get no repository label when the path does not give two names
+that are both label values.
+
 ## Secrets
 
 An entry with `secrets.store: true` gets one secret store of External Secrets Operator (ESO). The
@@ -43,7 +51,7 @@ cluster has the operator, for example from the values template `helm/external-se
 
 | Object | Content |
 | --- | --- |
-| `Namespace` `<name>-secrets` | The store namespace. `pod-security.kubernetes.io/enforce`, `warn` and `audit` are `restricted`. The sync options `Prune=false,Delete=false`. No pod runs in it. |
+| `Namespace` `<name>-secrets` | The store namespace. `pod-security.kubernetes.io/enforce`, `warn` and `audit` are `restricted`. The repository labels ("Repository labels"). The sync options `Prune=false,Delete=false`. No pod runs in it. |
 | `Role` `eso-store` in the store namespace | `get`, `list`, `watch`, `create` and `update` on `secrets`, and nothing more. |
 | `ServiceAccount` `eso-store` in each namespace of the entry | `automountServiceAccountToken: false`. ESO requests a token of it for the SecretStore. |
 | `SecretStore` `store` in each namespace of the entry | The Kubernetes provider of ESO: `remoteNamespace: <name>-secrets`, `server.url: https://kubernetes.default.svc`, the CA of the ConfigMap `kube-root-ca.crt`, and `auth.serviceAccount.name: eso-store`. |
