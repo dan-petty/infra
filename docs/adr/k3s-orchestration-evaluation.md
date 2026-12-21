@@ -36,7 +36,7 @@ The paths are at tag 1.3.0 of the collection.
 
 | Behaviour here | Does the collection cover it? |
 | --- | --- |
-| Install script, only when the K3s binary is absent | Partly. It downloads `/usr/local/bin/k3s-install.sh` only when K3s is absent or older (`k3s_agent/tasks/main.yml` lines 17-28), but it runs the script on each run (lines 35-49). A node that the roles here installed has no such file, so the first run fails without one more `get_url` task. |
+| Install script, only when the K3s binary is absent | Partly. It downloads `/usr/local/bin/k3s-install.sh` only when K3s is absent or older (`k3s_agent/tasks/main.yml` lines 17-32), but it runs the script on each run (lines 35-49). A node that the roles here installed has no such file, so the first run fails without one more `get_url` task. |
 | `registries.yaml`, then a serial restart | Partly. Only the role `prereq` writes the file (`prereq/tasks/main.yml` lines 339-351). That role also turns on IPv6 forwarding with no variable to stop it (lines 38-44), which by default stops a node that accepts router advertisements from accepting them. `configure_registries.yml` is no install code, so it can stay. |
 | CIS 2.0 kernel sysctls | No. |
 | API server, controller manager and scheduler arguments | Only as free YAML in `server_config_yaml`. |
