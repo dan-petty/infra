@@ -40,7 +40,8 @@ variable "settings" {
       module creates no secret: an agent sets RELEASE_APP_PRIVATE_KEY with devops repos onboard.
     - pages: when set, the module creates the GitHub Pages site with build_type, optional cname
       and https_enforced, and source (branch and path). The build type legacy (the default)
-      requires a source. The build type workflow refuses a source.
+      requires a source. The build type workflow refuses a source. For a site with a cname, do not
+      let an apply change build_type or https_enforced: it removes the custom domain (README.md).
     - github_pages: when true, the module creates the environment github-pages with the branch
       policy main.
     - collaborators: when set, the module manages the authoritative direct user collaborators with
