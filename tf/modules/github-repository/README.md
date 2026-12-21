@@ -64,6 +64,13 @@ differs from the baseline names the live values, so the first plan after an impo
 | `github_pages` | none | `true` creates `github-pages` environment and branch policy `main` |
 | `collaborators` | none | `github_repository_collaborators` (`user` blocks with `username` and `permission`) |
 
+**A change of a Pages site can remove its custom domain.** When an apply changes `pages.https_enforced`
+or `pages.build_type` and not `pages.cname`, the provider `integrations/github` 6.13.0 sends
+`cname: null`, and GitHub removes the custom domain
+([integrations/terraform-provider-github#3752](https://github.com/integrations/terraform-provider-github/issues/3752)).
+The plan shows only the changed field. For a site with a `cname`, change these values in the Pages
+settings of the repository first, and then the value in code, so that the plan changes nothing.
+
 The module cannot write a rule of required status checks with an empty list of checks: the provider
 needs at least one `required_check` (dan-petty/infra#382). The live empty rule of `danielpetty.com`
 was deleted, so a plan removes no rule.
