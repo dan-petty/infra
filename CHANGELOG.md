@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.42.0](https://github.com/dan-petty/infra/compare/v0.41.1...v0.42.0) (2026-12-21)
+
+
+### Features
+
+* **k8s:** limit the public Gateway with v1.8.1 functions ([#594](https://github.com/dan-petty/infra/issues/594)) ([1c81fbd](https://github.com/dan-petty/infra/commit/1c81fbde57c6ae50cfc4e0b1df626980e636c72f)), closes [#593](https://github.com/dan-petty/infra/issues/593)
+
 ## [0.41.1](https://github.com/dan-petty/infra/compare/v0.41.0...v0.41.1) (2026-12-19)
 
 
