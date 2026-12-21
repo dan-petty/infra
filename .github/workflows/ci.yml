@@ -96,6 +96,7 @@ jobs:
         k8s/tests/public-admission-policies
         k8s/tests/public-service
         k8s/tests/gateway-api-crds
+        k8s/tests/agentgateway-controller
         k8s/tests/agentgateway-public
         k8s/tests/agentgateway-private
       helm-charts: |

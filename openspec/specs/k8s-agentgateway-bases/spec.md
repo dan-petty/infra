@@ -54,3 +54,10 @@ The ingress NetworkPolicy of the component `public-service` SHALL admit the pods
 #### Scenario: The rendered policy names the Gateway label
 - **WHEN** `kustomize build k8s/tests/public-service` runs
 - **THEN** the first ingress rule names that label
+
+### Requirement: The controller can record its events
+The base `agentgateway-controller` SHALL grant the `ServiceAccount` of the controller the verbs `create` and `patch` on core `events` in namespace `agentgateway-system`, and no other permission.
+
+#### Scenario: A rendered controller base
+- **WHEN** `tests/test-agentgateway-bases.sh` builds the controller overlay
+- **THEN** its `Role` holds one rule for `events`, and its `RoleBinding` names the `ServiceAccount` `agentgateway`

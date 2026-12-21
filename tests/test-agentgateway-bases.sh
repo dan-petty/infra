@@ -51,6 +51,14 @@ out="$(kustomize build "$root/k8s/tests/agentgateway-private")"
 check "private: the Gateway sets no response header on each route" \
   'select(.kind == "AgentgatewayPolicy") | .spec.traffic.headerModifiers == null' "$out"
 
+# The chart grants no events in its own namespace when rbac.gatewayNamespaces is set, so the
+# controller cannot record the Events of its leader election (#589).
+out="$(kustomize build "$root/k8s/tests/agentgateway-controller" 2>/dev/null || true)"
+check "controller: the Role grants only the create and patch of core events" \
+  'select(.kind == "Role") | .metadata.namespace == "agentgateway-system" and (.rules | length) == 1 and (.rules[0].apiGroups | join(",")) == "" and (.rules[0].resources | join(",")) == "events" and (.rules[0].verbs | join(",")) == "create,patch"' "$out"
+check "controller: the RoleBinding gives the Role to the ServiceAccount of the controller" \
+  'select(.kind == "RoleBinding") | .metadata.namespace == "agentgateway-system" and .roleRef.name == "agentgateway-controller-events" and .subjects[0].kind == "ServiceAccount" and .subjects[0].name == "agentgateway" and .subjects[0].namespace == "agentgateway-system"' "$out"
+
 out="$(kustomize build "$root/k8s/tests/public-admission-policies")"
 check "a public HTTPRoute must name explicit hosts" \
   'select(.metadata.name == "require-public-route-guardrails") | .spec.validations[0].expression | test("hostnames")' "$out"

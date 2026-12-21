@@ -29,6 +29,8 @@ controller:
 
 # The controller writes only into the namespaces of the two planes. Both must exist before the
 # install. A consumer with other namespaces sets its own list.
+# The chart then grants no events in its own namespace: the base k8s/bases/agentgateway-controller
+# grants them.
 rbac:
   gatewayNamespaces:
     - ingress
