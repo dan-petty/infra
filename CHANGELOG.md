@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.44.0](https://github.com/dan-petty/infra/compare/v0.43.0...v0.44.0) (2026-12-21)
+
+
+### Features
+
+* **helm:** label tenant namespaces with their repository ([#606](https://github.com/dan-petty/infra/issues/606)) ([a462806](https://github.com/dan-petty/infra/commit/a462806857afadbe5316de090b9ae8d74c2d603d))
+
+
+### Bug Fixes
+
+* **helm:** lower the runner listener memory request and limit ([#608](https://github.com/dan-petty/infra/issues/608)) ([6ad7f17](https://github.com/dan-petty/infra/commit/6ad7f17f3e167c406bd808ae8f459802a0acb242)), closes [#579](https://github.com/dan-petty/infra/issues/579)
+* **k8s:** let the agentgateway controller write its events ([#607](https://github.com/dan-petty/infra/issues/607)) ([b1b308d](https://github.com/dan-petty/infra/commit/b1b308d0daed2eec5ce8403d0315901d94ef0f55)), closes [#589](https://github.com/dan-petty/infra/issues/589)
+
 ## [0.43.0](https://github.com/dan-petty/infra/compare/v0.42.1...v0.43.0) (2026-12-21)
 
 
