@@ -20,8 +20,8 @@ No consumer sees a change. The change fits one pull request.
 
 ## Feasibility
 
-The collection was read from a clone of tag 1.3.0. `ansible-playbook` on the devtools image finds no
-filter `ansible.utils.ipwrap`, and `python3 -c "import netaddr"` fails.
+The collection was read from a clone of tag 1.3.0. On 2026-12-21 the Ansible Galaxy API returns 404 for
+`k3s.orchestration`.
 
 ## Existing Tool Considered
 

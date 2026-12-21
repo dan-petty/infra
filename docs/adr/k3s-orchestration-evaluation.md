@@ -18,17 +18,17 @@ Do not adopt it now. Keep the 2 roles and the play.
    `--check --diff`. The collection writes the server config and starts or restarts K3s only
    outside check mode (`roles/k3s_server/tasks/main.yml` lines 155-161, 179-184, 293-299 and
    318-323). So the plan shows no change of the API server arguments and no restart. The roles
-   here show both.
-2. **It adds dependencies.** Both roles use the filter `ansible.utils.ipwrap`, which needs the
-   collection `ansible.utils` and the Python library `netaddr` on the control node. The devtools
-   image has neither.
-3. **The join token goes back to disk in a second place.** The agent role writes `K3S_TOKEN` into
-   the env file of the unit. The agent role here removes that line.
-4. **It replaces little code.** The collection replaces the install and service tasks, about 40
+   here show both. The server role also reads no join token in check mode. From the code, a plan
+   of a cluster with no variable `token` then fails in the agent role
+   (`roles/k3s_agent/tasks/main.yml` line 89). We did not run this.
+2. **Each consumer pins it from git.** The collection is not on Ansible Galaxy, and its README
+   installs it from a git URL. So it cannot be a version range in `ansible/galaxy.yml`, as the
+   other dependencies are.
+3. **It replaces little code.** The collection replaces the install and service tasks, about 27
    lines in each role. The CIS sysctls, the audit policy, the API server arguments, the kubelet
    drop-in and the join token read stay here, and they need a new layer that builds
    `server_config_yaml`.
-5. **It has side effects that this cluster does not want.** See the table.
+4. **It has side effects that this cluster does not want.** See the table.
 
 ## Comparison
 
@@ -44,11 +44,12 @@ The paths are at tag 1.3.0 of the collection.
 | Kubelet drop-in and CIS kubelet defaults | No. |
 | Server config file mode `0600` | Yes, with `k3s_server_config_mode`. The default is `0644` (`k3s_server/defaults/main.yml` line 5). |
 | Agent config file mode `0600` | No. The mode is fixed at `0644` (`k3s_agent/tasks/main.yml` lines 60-66). |
-| Join token of an agent | Partly. It takes the token from the server run of the same play run, else from the variable `token`. A run of the agents alone needs the token read of the roles here. It writes the token into the env file (`k3s_agent/tasks/main.yml` lines 85-97). |
+| Join token of an agent | Partly. It takes the token from the variable `token`, and from the server run of the same play run only when `token` is not set. A run of the agents alone needs the token read of the roles here. It writes the token into the env file (`k3s_agent/tasks/main.yml` lines 85-97). |
+| Wait for the server node to report Ready | No. The server role waits for the API port only (`k3s_server/tasks/main.yml` lines 347-366). |
 | One node at a time | No. `serial` is a play keyword, so the play of the consumer sets it. |
 | Restart only on a change | Yes, by a fingerprint of the binary, the unit, the env file and the config files (`tasks/restart_needed.yml`). The first run restarts K3s on each node, because no node has the fingerprint file. |
 | Check mode | No. It skips the server config, the install script and the service (reason 1). |
-| Version pin that Renovate reads | Yes. The collection pin goes into `ansible/galaxy.yml`. |
+| Version pin that Renovate reads | Partly. A consumer pins a git tag in its `requirements.yml`, not a version range in `ansible/galaxy.yml` (reason 2). |
 | A node that system-upgrade-controller moved past `k3s_version` | The roles here skip the install, because the binary exists. The collection downloads nothing, but it runs the install script again with `INSTALL_K3S_SKIP_DOWNLOAD`, which writes the unit and the env file again. |
 | Administrator kubeconfig | Not done here. The server role can copy it to the control node and merge it into `~/.kube/config` (`k3s_server/tasks/main.yml` lines 222-261). |
 | kubectl setup of the SSH user | Not done here. The server role does it unless `user_kubectl` is false (lines 383-415). |
@@ -58,7 +59,7 @@ The paths are at tag 1.3.0 of the collection.
 | Choice | Now | Later |
 | --- | --- | --- |
 | Adopt | About 250,000 tokens and 3 hours of agent work, then a maintenance window that restarts K3s on each node | Collection updates through Renovate |
-| Keep | 0 | The install and service tasks, about 80 lines, which call the maintained script of `https://get.k3s.io` |
+| Keep | 0 | The install and service tasks, about 55 lines, which call the maintained script of `https://get.k3s.io` |
 
 The roles already call the upstream install script, so they hold no install logic of their own.
 system-upgrade-controller does the upgrades.
@@ -66,7 +67,7 @@ system-upgrade-controller does the upgrades.
 ## Rejected: adopt the server and agent roles alone
 
 This leaves out `prereq`, keeps `configure_registries.yml` and sets `user_kubectl` to false. Reasons
-1 to 4 stay.
+1 to 3 stay.
 
 ## When to decide again
 
