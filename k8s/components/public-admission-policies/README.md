@@ -3,7 +3,6 @@
 Native Kubernetes CEL `ValidatingAdmissionPolicy` rules for cluster-wide public ingress hardening (devops-cli ADR 0064):
 
 - `forbid-external-services`: refuses `NodePort`, `LoadBalancer`, and `spec.externalIPs`.
-- `require-public-ingress-guardrails`: refuses `traefik-public` Ingresses without a `rate-limit` middleware or with wildcard/empty hosts.
 - `require-public-route-guardrails`: refuses an `HTTPRoute` of the public `Gateway` with wildcard or empty hosts.
 - `require-image-digests`: refuses pods without `@sha256:` image digests.
 
