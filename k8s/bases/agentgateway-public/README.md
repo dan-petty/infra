@@ -11,7 +11,7 @@ The public plane of agentgateway in `ingress-public` (devops-cli ADR 0064 and AD
 
 Label a namespace `public-ingress-routes: "true"` so that its `HTTPRoute` objects attach, and label each backend pod `public-ingress-target: "true"`. Send the tunnel to `http://public.ingress-public.svc.cluster.local:8080`.
 
-Each route gets the rate limit and the security headers of the Gateway. Give a route a smaller body size with a policy of its own:
+Each route gets the limits and the security headers of the Gateway (see Limits). Give a route a smaller body size with a policy of its own:
 
 ```yaml
 apiVersion: agentgateway.dev/v1alpha1
@@ -29,6 +29,15 @@ spec:
         maxBytes: 65536
 ```
 
-## Limit
+## Limits
 
-agentgateway v1.8.1 has no in-flight limit for each client. Do not move a route that needs one until a stable release has [agentgateway#3350](https://github.com/agentgateway/agentgateway/pull/3350).
+The Gateway sets these limits on each route. A route policy replaces a field that it also sets.
+
+| Limit | Value | Answer |
+| --- | --- | --- |
+| Rate for each client (`Cf-Connecting-Ip`) | 120 requests a minute (2 a second, burst 58, bucket 60), on each proxy replica | HTTP 429 |
+| Body of a request | 4 MiB | HTTP 413 |
+| Time to the response headers | 30 seconds | HTTP 504 |
+| Concurrent requests of one proxy replica | 200 | HTTP 503 |
+
+agentgateway v1.8.1 has no in-flight limit for each client. The time limit and the rate limit keep one client from holding many slots, and the limit of the proxy keeps all clients together from using all of them. A limit for each client needs a release with [agentgateway#3350](https://github.com/agentgateway/agentgateway/pull/3350).

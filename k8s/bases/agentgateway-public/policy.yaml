@@ -11,6 +11,12 @@ spec:
       kind: Gateway
       name: public
   frontend:
+    http:
+      # agentgateway v1.8.1 has no limit of in-flight requests for each client (agentgateway#3350,
+      # v1.9). This limit counts the requests of all clients on one proxy replica, and it answers
+      # HTTP 503 above it. The request timeout and the rate limit of each client keep one client
+      # from holding many slots.
+      maxConcurrentRequests: 200
     accessLog:
       attributes:
         remove:
@@ -18,6 +24,14 @@ spec:
           - http.path
           - jwt.sub
   traffic:
+    # A request that sends no response headers in 30 seconds ends with HTTP 504, so a slow client
+    # holds a slot for a short time.
+    timeouts:
+      request: 30s
+    # The body of a request is 4 MiB at most (HTTP 413 above it). A route policy sets another size.
+    buffer:
+      request:
+        maxBytes: 4Mi
     # One bucket for each client: 120 requests in a minute, at most 60 at one time. The bucket
     # holds requests + burst. Each proxy replica counts on its own.
     rateLimit:

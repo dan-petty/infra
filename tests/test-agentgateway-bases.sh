@@ -39,6 +39,14 @@ out="$(kustomize build "$root/k8s/tests/agentgateway-public")"
 check "public: the Gateway limits the rate of each client" \
   'select(.kind == "AgentgatewayPolicy") | .spec.traffic.rateLimit.local[0].key | test("cf-connecting-ip")' "$out"
 
+check "public: the Gateway ends a slow request" \
+  'select(.kind == "AgentgatewayPolicy") | .spec.traffic.timeouts.request == "30s"' "$out"
+check "public: the Gateway limits the body of a request and the requests of the proxy" \
+  'select(.kind == "AgentgatewayPolicy") | .spec.traffic.buffer.request.maxBytes == "4Mi" and .spec.frontend.http.maxConcurrentRequests > 0' "$out"
+out_otel="$(kustomize build "$root/k8s/tests/otel-ingest")"
+check "otel-ingest: the ingress policy admits the pods of the public Gateway" \
+  'select(.kind == "NetworkPolicy" and .metadata.name == "otel-ingest-ingress") | [.spec.ingress[0].from[].podSelector.matchLabels."gateway.networking.k8s.io/gateway-name"] | contains(["public"])' "$out_otel"
+
 out="$(kustomize build "$root/k8s/tests/agentgateway-private")"
 check "private: the Gateway sets no response header on each route" \
   'select(.kind == "AgentgatewayPolicy") | .spec.traffic.headerModifiers == null' "$out"
