@@ -25,11 +25,12 @@ jobs:
     name: Private-data guard
     # The pin of a long tag can be longer than 120 characters.
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@c9a3aa56805db9bae7261308e1bfd699bb599c67 # v0.19.1
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@0142f5a8e8dae5a2b9f9e912b5c83588f5c2ccd3 # v0.22.12
     permissions:
       contents: read # Check out the repository.
     with:
       runs-on: ${{ vars.RUNNER }}
+      container: ${{ vars.RUNNER == '' }}
       gitleaks-config: .gitleaks.toml
     secrets:
       PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
