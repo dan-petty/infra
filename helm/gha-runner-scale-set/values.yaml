@@ -25,10 +25,10 @@ listenerTemplate:
         resources:
           requests:
             cpu: 10m
-            memory: 64Mi
+            memory: 52Mi
           limits:
             cpu: 250m
-            memory: 256Mi
+            memory: 148Mi
 
 template:
   spec:
