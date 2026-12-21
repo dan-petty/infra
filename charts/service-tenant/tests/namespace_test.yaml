@@ -67,3 +67,51 @@ tests:
           path: metadata.labels["backup-client"]
           value: "true"
         documentIndex: 1
+  # devops-cli finds the namespaces of a repository by these two labels, with casefolded values
+  # (ADR 0022 of devops-cli).
+  - it: names the repository of repoURL on each Namespace
+    set:
+      repoURL: https://git.example.com/Example-Owner/Example.Site.git
+    asserts:
+      - equal:
+          path: metadata.labels["roadmap.devops-cli/owner"]
+          value: example-owner
+      - equal:
+          path: metadata.labels["roadmap.devops-cli/repo"]
+          value: example.site
+  - it: reads the repository of a URL with no .git suffix and a trailing slash
+    set:
+      repoURL: https://git.example.com/example-owner/example-site/
+    asserts:
+      - equal:
+          path: metadata.labels["roadmap.devops-cli/owner"]
+          value: example-owner
+      - equal:
+          path: metadata.labels["roadmap.devops-cli/repo"]
+          value: example-site
+  - it: reads the repository of an SSH address
+    set:
+      repoURL: git@git.example.com:example-owner/example-site.git
+    asserts:
+      - equal:
+          path: metadata.labels["roadmap.devops-cli/owner"]
+          value: example-owner
+      - equal:
+          path: metadata.labels["roadmap.devops-cli/repo"]
+          value: example-site
+  - it: sets no repository label when repoURL names no owner
+    set:
+      repoURL: https://git.example.com/example.git
+    asserts:
+      - notExists:
+          path: metadata.labels["roadmap.devops-cli/owner"]
+      - notExists:
+          path: metadata.labels["roadmap.devops-cli/repo"]
+  - it: sets no repository label when a name is no label value
+    set:
+      repoURL: https://git.example.com/example-owner/.github.git
+    asserts:
+      - notExists:
+          path: metadata.labels["roadmap.devops-cli/owner"]
+      - notExists:
+          path: metadata.labels["roadmap.devops-cli/repo"]
