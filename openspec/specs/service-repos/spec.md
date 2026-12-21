@@ -37,3 +37,14 @@ The ApplicationSet `service-workloads` SHALL list `/spec/syncPolicy/automated/en
 #### Scenario: Pause holds on the cluster
 - **WHEN** after the infra release that holds this change, the bump of the `?ref=` of the consumer and the Argo CD sync, `spec.syncPolicy.automated.enabled: false` is set on a generated Application of `service-workloads`, waits past the reconcile interval of the ApplicationSet, and runs `kubectl -n argocd get application <name> -o jsonpath='{.spec.syncPolicy.automated.enabled}'`
 - **THEN** the command shows `false`, and the value changes only when the field is set back to `true`
+
+### Requirement: Each tenant namespace names its repository
+The chart `service-tenant` SHALL give each Namespace of a services entry, and its store namespace, the labels `roadmap.devops-cli/owner` and `roadmap.devops-cli/repo` with the last two names of the path of `repoURL`, in lower case and without `.git`. It SHALL set neither label when the path does not give two names that are both label values.
+
+#### Scenario: A repository URL with an owner
+- **WHEN** `untt charts/service-tenant` renders an entry with `repoURL` `https://git.example.com/Example-Owner/Example.Site.git`
+- **THEN** each Namespace has the owner `example-owner` and the repository `example.site`
+
+#### Scenario: A repository URL with no owner
+- **WHEN** `untt charts/service-tenant` renders an entry whose `repoURL` path holds one name
+- **THEN** no Namespace has a repository label
