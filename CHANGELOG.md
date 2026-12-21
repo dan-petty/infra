@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.42.1](https://github.com/dan-petty/infra/compare/v0.42.0...v0.42.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update kubernetes-sigs/gateway-api to v1.7.1 ([#597](https://github.com/dan-petty/infra/issues/597)) ([e202409](https://github.com/dan-petty/infra/commit/e20240944f58d481a073925f024a218710fcca86))
+* **deps:** update searxng/searxng Docker tag to v2026.12.20-a2522c85b ([#598](https://github.com/dan-petty/infra/issues/598)) ([083a4e9](https://github.com/dan-petty/infra/commit/083a4e9c525cd6ab900e8291733fd78e20d9efe5))
+
 ## [0.42.0](https://github.com/dan-petty/infra/compare/v0.41.1...v0.42.0) (2026-12-21)
 
 
