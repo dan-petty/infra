@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.1](https://github.com/dan-petty/infra/compare/v0.44.0...v0.44.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **ansible:** report no change for the apt cache and NVIDIA key tasks ([#616](https://github.com/dan-petty/infra/issues/616)) ([d4b32a8](https://github.com/dan-petty/infra/commit/d4b32a8a522de3d58f5a60108f45f6f5249463ad)), refs [#615](https://github.com/dan-petty/infra/issues/615)
+
 ## [0.44.0](https://github.com/dan-petty/infra/compare/v0.43.0...v0.44.0) (2026-12-21)
 
 
