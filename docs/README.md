@@ -6,6 +6,7 @@ document holds no value of one environment.
 
 | Document | Content |
 | --- | --- |
+| [adr/k3s-orchestration-evaluation.md](adr/k3s-orchestration-evaluation.md) | Why the roles `k3s_server` and `k3s_agent` stay, and not the collection `k3s.orchestration`. |
 | [service-repos.md](service-repos.md) | The base `k8s/bases/service-repos`: the services entry, the consumer patches, the objects that a service repository owns, and the secret store with its remote key rule. |
 
 The README of each template folder tells the content and the consumers of its templates. The
