@@ -17,8 +17,8 @@ misconfigurations:
       - "*-helm-external-secrets/ClusterRole-external-secrets-controller.yaml"
     statement: >-
       The ESO controller writes the Secret of each ExternalSecret in each namespace; the owner
-      accepted this CRITICAL judgment on 2026-11-22 for 30 days (dan-petty/infra#12)
-    expired_at: 2026-12-22
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#12)
+    expired_at: 2027-01-21
   # The cert-controller of ESO writes the TLS certificate of the admission webhook into a Secret,
   # and its ClusterRole has two rules on Secrets.
   - id: KSV-0041
@@ -26,8 +26,8 @@ misconfigurations:
       - "*-helm-external-secrets/ClusterRole-external-secrets-cert-controller.yaml"
     statement: >-
       The ESO cert-controller writes the certificate Secret of the admission webhook; the owner
-      accepted this CRITICAL judgment on 2026-11-22 for 30 days (dan-petty/infra#12)
-    expired_at: 2026-12-22
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#12)
+    expired_at: 2027-01-21
   # The cert-controller writes the CA bundle of the webhook certificate into the
   # ValidatingWebhookConfigurations of ESO, so its ClusterRole updates and patches them.
   - id: KSV-0114
@@ -35,85 +35,87 @@ misconfigurations:
       - "*-helm-external-secrets/ClusterRole-external-secrets-cert-controller.yaml"
     statement: >-
       The ESO cert-controller writes the CA bundle into the ValidatingWebhookConfigurations of ESO;
-      the owner accepted this CRITICAL judgment on 2026-11-22 for 30 days (dan-petty/infra#12)
-    expired_at: 2026-12-22
+      the owner renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#12)
+    expired_at: 2027-01-21
   # The CloudNativePG operator manages Secrets for database users, passwords, and TLS certificates.
   - id: KSV-0041
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
       The CloudNativePG operator manages Secrets for Postgres credentials and certificates; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The CloudNativePG operator executes commands in PostgreSQL pods to manage failover and replication.
   - id: KSV-0053
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
-      The CloudNativePG operator executes commands in PostgreSQL pods for lifecycle management (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      The CloudNativePG operator executes commands in PostgreSQL pods for lifecycle management; the
+      owner renewed this judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The CloudNativePG operator manages Services and NetworkPolicies for Postgres clusters.
   - id: KSV-0056
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
-      The CloudNativePG operator manages Services and NetworkPolicies for clusters (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      The CloudNativePG operator manages Services and NetworkPolicies for clusters; the owner
+      renewed this judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The CloudNativePG operator updates webhook configurations for its admission webhook.
   - id: KSV-0114
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
       The CloudNativePG operator updates webhook configurations for its admission webhook; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The Barman Cloud plugin accesses backup store credentials stored in Secrets.
   - id: KSV-0041
     paths:
       - "*-helm-plugin-barman-cloud/ClusterRole-plugin-barman-cloud.yaml"
     statement: >-
       The Barman Cloud plugin accesses object store credentials stored in Secrets; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The Argo Workflows workflow controller reads CA certificate Secrets.
   - id: KSV-0041
     paths:
       - "*-helm-argo-workflows/ClusterRole-argo-workflows-workflow-controller.yaml"
     statement: >-
       The Argo Workflows workflow controller reads CA certificate Secrets; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The Argo Workflows workflow controller executes commands in step pods to monitor processes.
   - id: KSV-0053
     paths:
       - "*-helm-argo-workflows/ClusterRole-argo-workflows-workflow-controller.yaml"
     statement: >-
       The Argo Workflows workflow controller executes commands in step pods to monitor processes (dan-petty/infra#18)
-    expired_at: 2026-12-23
+    expired_at: 2027-01-21
   # Traefik ingress controller reads TLS certificates from Secrets.
   - id: KSV-0041
     paths:
       - "*-helm-traefik/ClusterRole-traefik-*.yaml"
     statement: >-
       Traefik reads TLS Secrets for Ingress TLS termination; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#16)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#16)
+    expired_at: 2027-01-21
   # cert-manager controller and cainjector manage certificate and challenge Secrets.
   - id: KSV-0041
     paths:
       - "*-helm-cert-manager/ClusterRole-cert-manager-*.yaml"
     statement: >-
       cert-manager controller and cainjector manage certificate and challenge Secrets; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#16)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#16)
+    expired_at: 2027-01-21
   # cert-manager cainjector updates webhook configurations to inject CA bundles.
   - id: KSV-0114
     paths:
       - "*-helm-cert-manager/ClusterRole-cert-manager-cainjector.yaml"
     statement: >-
       cert-manager cainjector updates webhook configurations to inject CA bundles; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#16)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#16)
+    expired_at: 2027-01-21
   # cert-manager challenges controller manages solver services and ingresses for HTTP-01 challenges.
   - id: KSV-0056
     paths:
@@ -121,44 +123,44 @@ misconfigurations:
     statement: >-
       cert-manager challenges controller manages solver services and
       ingresses for HTTP-01 challenges (dan-petty/infra#16)
-    expired_at: 2026-12-23
+    expired_at: 2027-01-21
   # kube-state-metrics lists and watches Secrets to produce kube_secret_info metrics.
   - id: KSV-0041
     paths:
       - "*-helm-k8s-monitoring/ClusterRole-k8s-monitoring-kube-state-metrics.yaml"
     statement: >-
       kube-state-metrics reads Secrets to report kube_secret_info telemetry; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#78)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#78)
+    expired_at: 2027-01-21
   # node-exporter requires host networking to collect node network metrics.
   - id: KSV-0009
     paths:
       - "*-helm-k8s-monitoring/*/DaemonSet-k8s-monitoring-node-exporter.yaml"
     statement: >-
       node-exporter requires host networking to collect node network metrics (dan-petty/infra#78)
-    expired_at: 2026-12-23
+    expired_at: 2027-01-21
   # node-exporter requires host PID namespace to collect host process metrics.
   - id: KSV-0010
     paths:
       - "*-helm-k8s-monitoring/*/DaemonSet-k8s-monitoring-node-exporter.yaml"
     statement: >-
       node-exporter requires host PID namespace to collect host process metrics (dan-petty/infra#78)
-    expired_at: 2026-12-23
+    expired_at: 2027-01-21
   # node-exporter mounts host filesystems to collect host metrics.
   - id: KSV-0121
     paths:
       - "*-helm-k8s-monitoring/*/DaemonSet-k8s-monitoring-node-exporter.yaml"
     statement: >-
       node-exporter mounts host filesystems to collect host metrics (dan-petty/infra#78)
-    expired_at: 2026-12-23
+    expired_at: 2027-01-21
   # The Argo CD application controller manages cluster resources.
   - id: KSV-0046
     paths:
       - "*-helm-argo-cd/ClusterRole-argo-cd-argocd-application-controller.yaml"
     statement: >-
       The Argo CD application controller manages cluster resources; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#19)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#19)
+    expired_at: 2027-01-21
   # The Argo CD application controller manages resources with wildcard verbs.
   - id: KSV-0044
     paths:
@@ -166,24 +168,24 @@ misconfigurations:
       - "*-helm-argo-cd/*/Role-argo-cd-argocd-application-controller.yaml"
     statement: >-
       The Argo CD application controller manages resources with wildcard verbs; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#19)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#19)
+    expired_at: 2027-01-21
   # The Argo CD notifications controller accesses Secret credentials for notifications.
   - id: KSV-0041
     paths:
       - "*-helm-argo-cd/ClusterRole-argo-cd-argocd-notifications-controller.yaml"
     statement: >-
       The Argo CD notifications controller accesses Secret credentials for notifications; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#19)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#19)
+    expired_at: 2027-01-21
   # The Argo CD server views and manages cluster resources.
   - id: KSV-0046
     paths:
       - "*-helm-argo-cd/ClusterRole-argo-cd-argocd-server.yaml"
     statement: >-
       The Argo CD server views and manages cluster resources; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#19)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#19)
+    expired_at: 2027-01-21
   # The Argo CD server executes commands in managed pods via web terminal.
   - id: KSV-0053
     paths:
@@ -191,39 +193,39 @@ misconfigurations:
       - "*-helm-argo-cd/*/Role-argo-cd-argocd-server.yaml"
     statement: >-
       The Argo CD server executes commands in managed pods via web terminal (dan-petty/infra#19)
-    expired_at: 2026-12-23
+    expired_at: 2027-01-21
   # The Mattermost operator manages Secrets for database credentials and installation tokens.
   - id: KSV-0041
     paths:
       - "*-helm-mattermost-operator/ClusterRole-mattermost-operator.yaml"
     statement: >-
       The Mattermost operator manages Secrets for installation credentials; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#56)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#56)
+    expired_at: 2027-01-21
   # The Mattermost operator manages wildcard verbs on installation custom resources.
   - id: KSV-0045
     paths:
       - "*-helm-mattermost-operator/ClusterRole-mattermost-operator.yaml"
     statement: >-
       The Mattermost operator uses wildcard verbs on installation custom resources; the owner
-      accepted this HIGH judgment on 2026-11-23 for 30 days (dan-petty/infra#56)
-    expired_at: 2026-12-23
+      renewed this HIGH judgment on 2026-12-22 for 30 days (dan-petty/infra#56)
+    expired_at: 2027-01-21
   # The Mattermost operator reconciles cluster-wide custom resources.
   - id: KSV-0046
     paths:
       - "*-helm-mattermost-operator/ClusterRole-mattermost-operator.yaml"
     statement: >-
       The Mattermost operator manages installation custom resources; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#56)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#56)
+    expired_at: 2027-01-21
   # The Mattermost operator creates and updates Services and Ingresses for installations.
   - id: KSV-0056
     paths:
       - "*-helm-mattermost-operator/ClusterRole-mattermost-operator.yaml"
     statement: >-
       The Mattermost operator configures networking resources for installations; the owner
-      accepted this HIGH judgment on 2026-11-23 for 30 days (dan-petty/infra#56)
-    expired_at: 2026-12-23
+      renewed this HIGH judgment on 2026-12-22 for 30 days (dan-petty/infra#56)
+    expired_at: 2027-01-21
   # The SeaweedFS operator manages Services and Ingresses for SeaweedFS clusters in its namespace.
   - id: KSV-0056
     paths:
