@@ -71,6 +71,11 @@ or `pages.build_type` and not `pages.cname`, the provider `integrations/github` 
 The plan shows only the changed field. For a site with a `cname`, change these values in the Pages
 settings of the repository first, and then the value in code, so that the plan changes nothing.
 
+**Both environments set `wait_timer = 0`.** The provider `integrations/github` 6.13.0 returns from
+the environment create without a read, so the state holds `wait_timer` null until the next refresh,
+which stores `0`. The explicit `0` prevents a one-time drift of `wait_timer` on a newly created
+environment (dan-petty/infra#622). Do not remove it.
+
 The module cannot write a rule of required status checks with an empty list of checks: the provider
 needs at least one `required_check` (dan-petty/infra#382). The live empty rule of `danielpetty.com`
 was deleted, so a plan removes no rule.
