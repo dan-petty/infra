@@ -17,8 +17,8 @@ misconfigurations:
       - "*-helm-external-secrets/ClusterRole-external-secrets-controller.yaml"
     statement: >-
       The ESO controller writes the Secret of each ExternalSecret in each namespace; the owner
-      accepted this CRITICAL judgment on 2026-11-22 for 30 days (dan-petty/infra#12)
-    expired_at: 2026-12-22
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#12)
+    expired_at: 2027-01-21
   # The cert-controller of ESO writes the TLS certificate of the admission webhook into a Secret,
   # and its ClusterRole has two rules on Secrets.
   - id: KSV-0041
@@ -26,8 +26,8 @@ misconfigurations:
       - "*-helm-external-secrets/ClusterRole-external-secrets-cert-controller.yaml"
     statement: >-
       The ESO cert-controller writes the certificate Secret of the admission webhook; the owner
-      accepted this CRITICAL judgment on 2026-11-22 for 30 days (dan-petty/infra#12)
-    expired_at: 2026-12-22
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#12)
+    expired_at: 2027-01-21
   # The cert-controller writes the CA bundle of the webhook certificate into the
   # ValidatingWebhookConfigurations of ESO, so its ClusterRole updates and patches them.
   - id: KSV-0114
@@ -35,38 +35,40 @@ misconfigurations:
       - "*-helm-external-secrets/ClusterRole-external-secrets-cert-controller.yaml"
     statement: >-
       The ESO cert-controller writes the CA bundle into the ValidatingWebhookConfigurations of ESO;
-      the owner accepted this CRITICAL judgment on 2026-11-22 for 30 days (dan-petty/infra#12)
-    expired_at: 2026-12-22
+      the owner renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#12)
+    expired_at: 2027-01-21
   # The CloudNativePG operator manages Secrets for database users, passwords, and TLS certificates.
   - id: KSV-0041
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
       The CloudNativePG operator manages Secrets for Postgres credentials and certificates; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The CloudNativePG operator executes commands in PostgreSQL pods to manage failover and replication.
   - id: KSV-0053
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
-      The CloudNativePG operator executes commands in PostgreSQL pods for lifecycle management (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      The CloudNativePG operator executes commands in PostgreSQL pods for lifecycle management; the
+      owner renewed this judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The CloudNativePG operator manages Services and NetworkPolicies for Postgres clusters.
   - id: KSV-0056
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
-      The CloudNativePG operator manages Services and NetworkPolicies for clusters (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      The CloudNativePG operator manages Services and NetworkPolicies for clusters; the owner
+      renewed this judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The CloudNativePG operator updates webhook configurations for its admission webhook.
   - id: KSV-0114
     paths:
       - "*-helm-cloudnative-pg/ClusterRole-cloudnative-pg.yaml"
     statement: >-
       The CloudNativePG operator updates webhook configurations for its admission webhook; the owner
-      accepted this CRITICAL judgment on 2026-11-23 for 30 days (dan-petty/infra#18)
-    expired_at: 2026-12-23
+      renewed this CRITICAL judgment on 2026-12-22 for 30 days (dan-petty/infra#18)
+    expired_at: 2027-01-21
   # The Barman Cloud plugin accesses backup store credentials stored in Secrets.
   - id: KSV-0041
     paths:
