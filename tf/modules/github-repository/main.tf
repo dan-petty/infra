@@ -122,6 +122,11 @@ resource "github_repository_environment" "release" {
   repository  = github_repository.this.name
   environment = "release"
 
+  # The provider create returns with no read, so the state holds wait_timer = null, and its read
+  # stores 0. An explicit 0 matches the refreshed state and removes the drift after create
+  # (integrations/github v6.13.0).
+  wait_timer = 0
+
   deployment_branch_policy {
     protected_branches     = false
     custom_branch_policies = true
@@ -169,6 +174,11 @@ resource "github_repository_environment" "github_pages" {
 
   repository  = github_repository.this.name
   environment = "github-pages"
+
+  # The provider create returns with no read, so the state holds wait_timer = null, and its read
+  # stores 0. An explicit 0 matches the refreshed state and removes the drift after create
+  # (integrations/github v6.13.0).
+  wait_timer = 0
 
   deployment_branch_policy {
     protected_branches     = false

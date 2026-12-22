@@ -339,6 +339,11 @@ run "release_creates_the_environment" {
   }
 
   assert {
+    condition     = github_repository_environment.release[0].wait_timer == 0
+    error_message = "The environment release must set wait_timer = 0 so a planned environment matches the value that the provider refresh stores."
+  }
+
+  assert {
     condition     = github_repository_environment_deployment_policy.release_main[0].branch_pattern == "main" && github_repository_environment_deployment_policy.release_main[0].environment == "release"
     error_message = "Only the branch main must deploy to the environment release."
   }
@@ -590,6 +595,11 @@ run "github_pages_creates_the_environment" {
       github_repository_environment_deployment_policy.github_pages_main[0].branch_pattern == "main",
     ])
     error_message = "The module must create the environment github-pages with the branch policy main."
+  }
+
+  assert {
+    condition     = github_repository_environment.github_pages[0].wait_timer == 0
+    error_message = "The environment github-pages must set wait_timer = 0 so a planned environment matches the value that the provider refresh stores."
   }
 }
 
