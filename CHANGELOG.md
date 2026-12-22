@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.44.3](https://github.com/dan-petty/infra/compare/v0.44.2...v0.44.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update searxng/searxng Docker tag to v2026.12.22-3d7dbb6a3 ([#635](https://github.com/dan-petty/infra/issues/635)) ([b4f2dde](https://github.com/dan-petty/infra/commit/b4f2ddee287804b25bb9fc35770bace22d19e76a))
+* **deps:** update valkey/valkey Docker digest to 63acba1 ([#633](https://github.com/dan-petty/infra/issues/633)) ([69eb96c](https://github.com/dan-petty/infra/commit/69eb96c2038bdb93fa6540afd1e06b3f6ae6373a))
+
 ## [0.44.2](https://github.com/dan-petty/infra/compare/v0.44.1...v0.44.2) (2026-12-22)
 
 
