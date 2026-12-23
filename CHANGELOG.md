@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.44.4](https://github.com/dan-petty/infra/compare/v0.44.3...v0.44.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **helm:** turn off the usage reports of Pyroscope ([#639](https://github.com/dan-petty/infra/issues/639)) ([e1458af](https://github.com/dan-petty/infra/commit/e1458aff23b1122c8805ec5a3eed758632a68bba))
+
 ## [0.44.3](https://github.com/dan-petty/infra/compare/v0.44.2...v0.44.3) (2026-12-22)
 
 
