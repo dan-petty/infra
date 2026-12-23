@@ -5,6 +5,8 @@ pyroscope:
   replicaCount: 1
   extraArgs:
     log.level: info
+    # Pyroscope sends anonymous usage reports to stats.grafana.org by default.
+    usage-stats.enabled: false
 
   resources:
     requests:

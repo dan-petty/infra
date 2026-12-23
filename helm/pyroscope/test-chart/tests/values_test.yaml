@@ -41,3 +41,9 @@ tests:
             limits:
               cpu: 500m
               memory: 1024Mi
+  - it: sends no anonymous usage reports
+    template: charts/pyroscope/templates/deployments-statefulsets.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: "-usage-stats.enabled=false"
