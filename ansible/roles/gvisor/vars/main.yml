@@ -15,6 +15,17 @@ gvisor_key_fingerprint: 6F1D F85E 3A71 C249 18E7 27D5 6FC6 D554 E32B D943
 # so dpkg never asks about it.
 gvisor_runsc_config: /etc/rancher/k3s/runsc.toml
 
+# The pod annotations that containerd gives to runsc (pod_annotations in files/config-v3.toml.tmpl).
+gvisor_pod_annotations:
+  - dev.gvisor.spec.mount.*
+
+# True when gvisor_cri_runsc, the entry of runsc in the output of `crictl info`, is the runtime that
+# files/config-v3.toml.tmpl sets. containerd gives null for a key with no value.
+gvisor_cri_runsc_ok: >-
+  {{ gvisor_cri_runsc.runtimeType | default('') == 'io.containerd.runsc.v1'
+  and (gvisor_cri_runsc.options | default({}, true)).ConfigPath | default('') == gvisor_runsc_config
+  and gvisor_cri_runsc.PodAnnotations | default([], true) == gvisor_pod_annotations }}
+
 # The containerd 2.x config template of k3s. The role owns the whole file.
 gvisor_template_path: /var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.tmpl
 

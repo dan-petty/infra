@@ -1,7 +1,8 @@
 ---
 # Test of the role gvisor: the node name and the API host follow their sources, the apt suite follows
 # the version that a play sets, the API host is the host itself when the server group has no host,
-# and the role refuses a k3s server unless a play sets gvisor_allow_server. The import has
+# the role accepts only the runtime entry that it sets, and the role refuses a k3s server unless a
+# play sets gvisor_allow_server. The import has
 # `when: false`, so no task of the role runs, but the play still gets the defaults of the role.
 - name: Check that the node name and the API host follow their sources
   hosts: gvisor_nodes
@@ -52,6 +53,68 @@
         that:
           - gvisor_api_host == inventory_hostname
         quiet: true
+
+# The role restarts the node service when containerd does not list the runtime runsc as the role sets
+# it, and it stops when the restart does not change that. Each case is the entry of runsc in the
+# output of `crictl info`.
+- name: Check when the gvisor role accepts the runtime runsc of containerd
+  hosts: gvisor_nodes
+  gather_facts: false
+  vars:
+    gvisor_test_runtime:
+      runtimeType: io.containerd.runsc.v1
+      options:
+        ConfigPath: /etc/rancher/k3s/runsc.toml
+      PodAnnotations:
+        - dev.gvisor.spec.mount.*
+  tasks:
+    - name: Import the gvisor role with no task
+      ansible.builtin.import_role:
+        name: dan_petty.infra.gvisor
+      when: false
+
+    - name: Check the runtime entry of each case
+      ansible.builtin.assert:
+        that:
+          - gvisor_cri_runsc_ok == item.ok
+        fail_msg: "{{ item.case }}: the role gives {{ gvisor_cri_runsc_ok }}"
+        quiet: true
+      vars:
+        gvisor_cri_runsc: "{{ item.runtime }}"
+      loop:
+        - case: the entry of the role
+          runtime: "{{ gvisor_test_runtime }}"
+          ok: true
+        - case: no entry
+          runtime: {}
+          ok: false
+        - case: another runtime type
+          runtime: "{{ gvisor_test_runtime | combine({'runtimeType': 'io.containerd.runc.v2'}) }}"
+          ok: false
+        - case: no pod annotations, as containerd gives them before the restart
+          runtime: "{{ gvisor_test_runtime | combine({'PodAnnotations': none}) }}"
+          ok: false
+        - case: a pattern that also passes the flags of runsc
+          runtime: "{{ gvisor_test_runtime | combine({'PodAnnotations': ['dev.gvisor.*']}) }}"
+          ok: false
+        - case: the entry of a k3s that finds runsc by itself
+          runtime: "{{ gvisor_test_runtime | combine({'options': none}) }}"
+          ok: false
+      loop_control:
+        label: "{{ item.case }}"
+
+    - name: Check that the containerd template passes the annotations that the role checks
+      ansible.builtin.assert:
+        that:
+          - >-
+            ('pod_annotations = ' ~ (gvisor_pod_annotations | to_json))
+            in gvisor_test_table.splitlines() | map('trim')
+        quiet: true
+      vars:
+        # The lines of the table runtimes.runsc: from its header to the header of the next table.
+        gvisor_test_table: >-
+          {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/files/config-v3.toml.tmpl')
+          .split('containerd.runtimes.runsc]')[1]).split('[plugins.')[0] }}
 
 # The role has a gate that keeps a k3s server out: the assert of the role names gvisor_node_role and
 # gvisor_allow_server. The next plays run the role itself on the controller, in check mode, with the

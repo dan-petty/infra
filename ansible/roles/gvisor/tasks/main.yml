@@ -190,14 +190,11 @@
         name: "{{ devops_infra_node_service }}"
         state: restarted
       register: gvisor_restart
-      when: gvisor_template is changed or not gvisor_cri_before_ok
+      when: gvisor_template is changed or not gvisor_cri_runsc_ok
       vars:
-        gvisor_cri_before: >-
+        gvisor_cri_runsc: >-
           {{ (gvisor_crictl_before.stdout | from_json).config.containerd.runtimes.runsc | default({})
           if gvisor_crictl_before.rc == 0 else {} }}
-        gvisor_cri_before_ok: >-
-          {{ gvisor_cri_before.runtimeType | default('') == 'io.containerd.runsc.v1'
-          and (gvisor_cri_before.options | default({})).ConfigPath | default('') == gvisor_runsc_config }}
 
     - name: Wait for the node service to become active
       ansible.builtin.service_facts:
@@ -253,11 +250,11 @@
     - name: Check that containerd has the runtime runsc with the options of the role
       ansible.builtin.assert:
         that:
-          - gvisor_cri_runsc.runtimeType | default('') == 'io.containerd.runsc.v1'
-          - (gvisor_cri_runsc.options | default({})).ConfigPath | default('') == gvisor_runsc_config
+          - gvisor_cri_runsc_ok
         fail_msg: >-
           containerd on {{ inventory_hostname }} does not list the runtime runsc with ConfigPath
-          {{ gvisor_runsc_config }} (got {{ gvisor_cri_runsc | to_json }}). If a later k3s finds
+          {{ gvisor_runsc_config }} and PodAnnotations {{ gvisor_pod_annotations | to_json }} (got
+          {{ gvisor_cri_runsc | to_json }}). If a later k3s finds
           runsc by itself, its entry takes the place of the entry of the role. Read: sudo k3s
           crictl info, and /var/lib/rancher/k3s/agent/etc/containerd/config.toml. The node has no
           new label, so no new pod of the RuntimeClass comes to it.

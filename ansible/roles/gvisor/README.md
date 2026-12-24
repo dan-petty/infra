@@ -21,18 +21,19 @@ The role does these steps on each host:
 4. It writes `/etc/rancher/k3s/runsc.toml` (`systemd-cgroup = "true"`: the kubelet uses the systemd
    cgroup driver).
 5. It writes `/var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.tmpl`. The template starts
-   with the k3s base template and adds the runtime `runsc`. The role owns the whole file. It stops
-   and changes nothing when a template exists that it did not write, or when a legacy
-   `config.toml.tmpl` exists: k3s reads the legacy file only when `config-v3.toml.tmpl` is missing,
-   so the new file would remove its settings with no message.
+   with the k3s base template and adds the runtime `runsc`, which reads the pod annotations
+   `dev.gvisor.spec.mount.*` ([Share a volume](#share-a-volume-between-containers)). The role owns
+   the whole file. It stops and changes nothing when a template exists that it did not write, or when
+   a legacy `config.toml.tmpl` exists: k3s reads the legacy file only when `config-v3.toml.tmpl` is
+   missing, so the new file would remove its settings with no message.
 6. It restarts the node service when the template changes, and also when containerd does not list
-   `runsc` yet (a run that stopped before the restart took effect). Then it waits until the node is
-   Ready. The running containers stay up (`KillMode=process`).
-7. It checks that `k3s crictl info` lists the runtime `runsc` with its `ConfigPath`, and that the
-   kubelet lists the handler `runsc` (`.status.runtimeHandlers` of the node). When a step from the
-   template write to these checks fails, the role puts back the template of before, restarts the
-   node service again, waits for containerd and stops with the first error. The node then has no
-   new label.
+   `runsc` as the template sets it (a run that stopped before the restart took effect). Then it waits
+   until the node is Ready. The running containers stay up (`KillMode=process`).
+7. It checks that `k3s crictl info` lists the runtime `runsc` with its `ConfigPath` and its
+   `PodAnnotations`, and that the kubelet lists the handler `runsc` (`.status.runtimeHandlers` of the
+   node). When a step from the template write to these checks fails, the role puts back the template
+   of before, restarts the node service again, waits for containerd and stops with the first error.
+   The node then has no new label.
 8. It sets the node label `gvisor_node_label=true` as the last step, so no pod of the RuntimeClass
    comes to a node where containerd does not have `runsc`.
 
@@ -77,6 +78,29 @@ RuntimeClass.
    So, before a workload uses the RuntimeClass, start one canary pod with the RuntimeClass on the
    node: `uname -r` in it prints the kernel version that gVisor reports (`4.4.0`), not the host
    kernel.
+
+## Share a volume between containers
+
+Under `runsc`, each container has its own mount of a pod volume. A container sees the files that
+another container writes, but it gets no file event (inotify) for them. A program that waits for
+such an event does not continue. For example, the `wait` container of Argo Workflows 4.1 waits for
+an event at the end of `main`, so the step stays open until its deadline.
+
+To get the events, set these annotations on the pod for each such `emptyDir` volume. `<volume>` is
+the name of the volume in the pod, for example `var-run-argo` for Argo Workflows:
+
+```yaml
+dev.gvisor.spec.mount.<volume>.share: pod
+dev.gvisor.spec.mount.<volume>.type: bind
+dev.gvisor.spec.mount.<volume>.options: rw
+```
+
+Mount the whole volume in each container. A mount with a `subPath` does not become a part of the
+shared mount, so its container and the other containers no longer see the files of each other, and no
+error tells it.
+
+containerd gives only the annotations `dev.gvisor.spec.mount.*` to `runsc`. The annotations
+`dev.gvisor.flag.*`, which set flags of `runsc`, have no effect.
 
 ## Move the pin
 

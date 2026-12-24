@@ -10,6 +10,10 @@
 {{- if not (index .ExtraRuntimes "runsc").RuntimeType }}
 [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runsc]
   runtime_type = "io.containerd.runsc.v1"
+  # The annotations that let the containers of a pod share one volume mount in the sandbox. Without
+  # them, a container gets no file event (inotify) of another container. The pattern leaves out
+  # dev.gvisor.flag.*, which sets flags of runsc.
+  pod_annotations = ["dev.gvisor.spec.mount.*"]
 [plugins.'io.containerd.cri.v1.runtime'.containerd.runtimes.runsc.options]
   TypeUrl = "io.containerd.runsc.v1.options"
   ConfigPath = "/etc/rancher/k3s/runsc.toml"
