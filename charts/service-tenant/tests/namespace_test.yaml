@@ -67,6 +67,34 @@ tests:
           path: metadata.labels["backup-client"]
           value: "true"
         documentIndex: 1
+  - it: opens only a namespace with publicRoutes to the public Gateway, and names its hosts
+    set:
+      namespaces:
+        - name: example
+          publicRoutes:
+            hostnames:
+              - api.example.com
+              - feed.example.com
+        - name: example-db
+    asserts:
+      - equal:
+          path: metadata.labels["public-ingress-routes"]
+          value: "true"
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["public-ingress-hostnames"]
+          value: api.example.com,feed.example.com
+        documentIndex: 0
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-options"]
+          value: Prune=false,Delete=false
+        documentIndex: 0
+      - notExists:
+          path: metadata.labels["public-ingress-routes"]
+        documentIndex: 1
+      - notExists:
+          path: metadata.annotations["public-ingress-hostnames"]
+        documentIndex: 1
   # devops-cli finds the namespaces of a repository by these two labels, with casefolded values
   # (ADR 0022 of devops-cli).
   - it: names the repository of repoURL on each Namespace

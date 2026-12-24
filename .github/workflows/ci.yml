@@ -94,6 +94,7 @@ jobs:
         k8s/tests/cloudflared-public
         k8s/tests/otel-ingest
         k8s/tests/public-admission-policies
+        k8s/tests/tenant-public-route-hosts
         k8s/tests/public-service
         k8s/tests/gateway-api-crds
         k8s/tests/agentgateway-controller

@@ -23,7 +23,15 @@ metadata:
     # The perimeter of the object store admits each namespace with this label to its S3 port.
     backup-client: "true"
     {{- end }}
+    {{- if .publicRoutes }}
+    # The Gateway public admits the routes of each namespace with this label.
+    public-ingress-routes: "true"
+    {{- end }}
   annotations:
     argocd.argoproj.io/sync-options: Prune=false,Delete=false
+    {{- if .publicRoutes }}
+    # The admission policy limit-tenant-public-route-hosts permits only these hosts.
+    public-ingress-hostnames: {{ join "," .publicRoutes.hostnames | quote }}
+    {{- end }}
 {{- end }}
 {{- end }}

@@ -9,7 +9,7 @@ deploys only namespaced kinds of an allow-list into those namespaces.
 
 | Object | Content |
 | --- | --- |
-| `Namespace` for each namespace of the entry | `pod-security.kubernetes.io/enforce` from `podSecurity` (default `restricted`). `warn` and `audit` are always `restricted`. The label `monitoring-scrape: "true"`, and the label `backup-client: "true"` when `backup.quotaGiB` is set. The repository labels ("Repository labels"). The sync options `Prune=false,Delete=false`. |
+| `Namespace` for each namespace of the entry | `pod-security.kubernetes.io/enforce` from `podSecurity` (default `restricted`). `warn` and `audit` are always `restricted`. The label `monitoring-scrape: "true"`, and the label `backup-client: "true"` when `backup.quotaGiB` is set. The label and the annotation of the public Gateway when `publicRoutes` is set ("Public routes"). The repository labels ("Repository labels"). The sync options `Prune=false,Delete=false`. |
 | `AppProject` `<name>` in `argocd.namespace` | `sourceRepos`: only `repoURL`. `destinations`: only the namespaces of the entry on `argocd.destinationServer`. `clusterResourceWhitelist: []`. A `namespaceResourceWhitelist` allow-list, then `extraKinds`. `orphanedResources.warn: true`. The annotation `notifications.argoproj.io/subscribe.on-deployed.github`. |
 | `NetworkPolicy` `default-deny-ingress` in each namespace | Type `Ingress` only, with no rule: no ingress. |
 | `NetworkPolicy` `default-deny-egress` in each namespace | Type `Egress` only: DNS on UDP and TCP port 53 to the pods with `dns.podLabels` in `dns.namespace`. |
@@ -77,6 +77,33 @@ A pod of a service namespace gets no ingress and reaches only the cluster DNS. N
 to each other, so the service adds its own allow policies, also between its own pods. Write each
 allow policy with one type, and make each egress rule as narrow as the ingress of its destination.
 
+## Public routes
+
+A namespace can attach routes to the Gateway `public` of the base `k8s/bases/agentgateway-public`
+only when its entry sets `publicRoutes.hostnames`. The list names each permitted host. A host is a
+full name in lower case, with no wildcard.
+
+```yaml
+namespaces:
+  - name: example
+    publicRoutes:
+      hostnames:
+        - api.example.com
+```
+
+| Object | Content |
+| --- | --- |
+| The label `public-ingress-routes: "true"` of the namespace | The Gateway admits the routes of the namespace. |
+| The annotation `public-ingress-hostnames` of the namespace | The permitted hosts, separated by commas. |
+
+The label alone does not limit the hosts. Add the component
+[`tenant-public-route-hosts`](../../k8s/components/tenant-public-route-hosts/README.md) to the cluster
+before the first entry sets `publicRoutes`. Its admission policy refuses a route for a host that the
+annotation does not name. The chart cannot check that the cluster has this policy.
+
+To close all the public routes of a namespace, remove `publicRoutes` from its entry. The Gateway then
+detaches the routes. A change of the list does not remove a route that the cluster already has.
+
 ## Values
 
 The values are the platform values of the consumer and one services entry. The consumer gives two
@@ -105,7 +132,7 @@ Keys of the services entry:
 | `repoURL` | Yes | The git repository of the service. No glob and no `!`. |
 | `path` | Yes | The folder of the manifests of the service in `repoURL`. |
 | `targetRevision` | Yes | The branch, tag or commit that Argo CD deploys. |
-| `namespaces` | Yes | The namespaces of the service, each with `name`, `podSecurity` (`restricted` or `baseline`, default `restricted`) and optional `backup.quotaGiB`. |
+| `namespaces` | Yes | The namespaces of the service, each with `name`, `podSecurity` (`restricted` or `baseline`, default `restricted`), optional `backup.quotaGiB` and optional `publicRoutes.hostnames` ("Public routes"). |
 | `images` | No | The images that Argo CD Image Updater updates, each with `alias` and `image`. |
 | `extraKinds` | No | Namespaced kinds, each with `group` and `kind`, that an admin reviewed. No glob. |
 | `patches` | No | Kustomize patches of the service Application (docs/service-repos.md, "Environment values"). The chart does not use them. |

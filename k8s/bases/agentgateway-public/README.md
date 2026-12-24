@@ -6,10 +6,11 @@ The public plane of agentgateway in `ingress-public` (devops-cli ADR 0064 and AD
 
 - `../gateway-api-crds`, the chart `agentgateway-crds` and the chart `agentgateway` with [`helm/agentgateway/values.yaml`](../../../helm/agentgateway/values.yaml).
 - The component `public-admission-policies`, with a binding of `require-public-route-guardrails`. Bind it before the first route.
+- The component `tenant-public-route-hosts`, before a services entry sets `publicRoutes`.
 
 ## Use
 
-Label a namespace `public-ingress-routes: "true"` so that its `HTTPRoute` objects attach, and label each backend pod `public-ingress-target: "true"`. Send the tunnel to `http://public.ingress-public.svc.cluster.local:8080`.
+Label a namespace `public-ingress-routes: "true"` so that its `HTTPRoute` objects attach. For a service tenant, the chart [`service-tenant`](../../../charts/service-tenant/README.md) writes the label from `publicRoutes`. Also label each backend pod `public-ingress-target: "true"`. Send the tunnel to `http://public.ingress-public.svc.cluster.local:8080`.
 
 Each route gets the limits and the security headers of the Gateway (see Limits). Give a route a smaller body size with a policy of its own:
 
