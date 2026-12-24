@@ -1,10 +1,40 @@
 # infra
 
-The shared infrastructure templates of the repositories of dan-petty, and the checks that test
-them. A template that two or more consumers use, or a platform stack that any service can use, is
-here. A template of one consumer stays with that consumer (devops-cli ADR 0032, "Infrastructure
-templates live in four homes"). The reusable GitHub Actions workflows and the Copier template of a
-new repository are in [dan-petty/github-workflows](https://github.com/dan-petty/github-workflows),
+Infrastructure templates: OpenTofu modules for EKS, AKS, GKE and GitHub, Ansible roles for k3s,
+Kustomize bases and Helm values, validated in CI. They are for engineers who run a Kubernetes
+platform and want tested defaults. Each release has a version tag, and a consumer pins that tag. A
+private k3s homelab uses the templates in this way.
+
+## What is in here
+
+| Area | Templates |
+| --- | --- |
+| Cloud clusters (`tf/modules/`) | `aws-eks`, `azure-aks` and `gcp-gke`, each with an example |
+| GitHub and Cloudflare as code (`tf/modules/`) | `github-repository` and `cloudflare-public-ingress`, each with an example |
+| Observability (`helm/`) | Prometheus, Prometheus Operator CRDs, Grafana, Loki, Tempo, Pyroscope, OpenTelemetry Collector, k8s-monitoring |
+| Delivery (`helm/`) | Argo CD, Argo CD Image Updater, Argo Workflows, Actions Runner Controller with its runner scale set, Renovate, Gitea |
+| Platform (`helm/`) | cert-manager, External Secrets, Traefik, agentgateway, CloudNativePG with its Barman Cloud plugin, Longhorn, SeaweedFS operator, K8up, Kured, Descheduler, Trivy Operator, Mattermost operator |
+| GPU and AI (`helm/`) | NVIDIA device plugin, DCGM exporter, Qdrant, Open WebUI |
+| Service onboarding (`charts/`, `k8s/bases/`) | The chart `service-tenant` and the base `service-repos` ([docs/service-repos.md](docs/service-repos.md)) |
+| Kustomize (`k8s/`) | Bases such as Valkey, cloudflared, SearXNG and the Gateway API CRDs; components for network policy, admission policy and gVisor |
+| Nodes (`ansible/`) | The roles `common`, `k3s_server`, `k3s_agent`, `nvidia`, `gvisor`, `cpu_tuning` and `data_disk`, and generic playbooks |
+
+To see what a template gives, render it from a clone. This needs no cluster:
+
+```sh
+git clone https://github.com/dan-petty/infra.git
+kustomize build infra/k8s/bases/valkey
+```
+
+To use a template, pin it at a release tag ("Pin a release").
+
+## Which templates are here
+
+A template that two or more consumers use, or a platform stack that any service can use, is here. A
+template of one consumer stays with that consumer (devops-cli ADR 0032, "Infrastructure templates
+live in four homes"). The live OpenTofu roots are in a private repository, not in this public
+template repository (#477). The reusable GitHub Actions workflows and the Copier template of a new
+repository are in [dan-petty/github-workflows](https://github.com/dan-petty/github-workflows),
 which releases only when they change.
 
 ## infra holds no private data
@@ -34,17 +64,6 @@ The private-data guard of CI refuses each of these values ("Private-data guard")
 The README of each folder tells its content and the consumers of each template. Each folder that
 a CI job checks has an `example` fixture, so CI proves that each check runs; the test chart of
 each values template is the fixture of `helm/`.
-The real templates so far are the Renovate presets in `renovate/` (dan-petty/infra#6), the chart
-`charts/service-tenant` (dan-petty/infra#10, with its secret store from dan-petty/infra#12), the
-Ansible roles `common`, `data_disk`, `nvidia`, `gvisor` and `cpu_tuning`, and the generic plays (dan-petty/infra#7, dan-petty/infra#8), the base `k8s/bases/valkey`
-with its components `valkey-persistence`, `valkey-exporter` and `valkey-acl` (dan-petty/infra#13),
-the base `k8s/bases/service-repos` (dan-petty/infra#11, [docs/service-repos.md](docs/service-repos.md)),
-the base `k8s/bases/cloudflared` (dan-petty/infra#16; the upstream chart `cloudflare-tunnel-remote` lacks the required 2-replica default with anti-affinity, fixed Secret name `cloudflared-token`, and PodDisruptionBudget),
-the values template `helm/external-secrets` of External Secrets Operator (dan-petty/infra#12), the
-values templates `helm/cert-manager` and `helm/traefik` (dan-petty/infra#16), the
-OpenTofu modules `aws-eks`, `azure-aks` and `gcp-gke` with their examples (dan-petty/infra#9), and the OpenTofu module `github-repository` with its example (dan-petty/infra#240). Live account OpenTofu roots live in environment repositories (`dan-petty/homelab`), not in this public template repository (#477).
-More templates come with later items, such as #14 to
-#19 (Kubernetes bases and components, and Helm values templates).
 
 ## Pin a release
 
