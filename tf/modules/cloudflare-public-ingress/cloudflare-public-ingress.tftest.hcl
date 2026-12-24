@@ -194,3 +194,64 @@ run "rejects_unknown_tier" {
 
   expect_failures = [var.routes]
 }
+
+run "manages_no_dns_record_of_a_host_that_opts_out" {
+  command = plan
+
+  variables {
+    routes = {
+      github_webhook = {
+        hostname    = "hooks.example.com"
+        path        = "^/webhooks/github$"
+        tier        = "webhook_bypass"
+        access_path = "/webhooks/github"
+      }
+      site_feed = {
+        hostname   = "api.example.org"
+        path       = "^/feed\\.json$"
+        tier       = "public_waf"
+        manage_dns = false
+      }
+    }
+  }
+
+  assert {
+    condition     = keys(cloudflare_dns_record.this) == ["hooks.example.com"]
+    error_message = "Only a host with manage_dns must get a DNS record."
+  }
+
+  assert {
+    condition = [
+      for rule in cloudflare_zero_trust_tunnel_cloudflared_config.this.config.ingress : [rule.hostname, rule.path]
+      if rule.hostname == "api.example.org"
+    ] == [["api.example.org", "^/feed\\.json$"]]
+    error_message = "A host with manage_dns = false must keep its tunnel rule."
+  }
+
+  assert {
+    condition     = keys(cloudflare_zero_trust_access_application.this) == ["github_webhook"]
+    error_message = "A public_waf route with manage_dns = false must not create a Cloudflare Access application."
+  }
+}
+
+run "rejects_one_host_with_two_values_of_manage_dns" {
+  command = plan
+
+  variables {
+    routes = {
+      feed = {
+        hostname   = "api.example.org"
+        path       = "^/feed\\.json$"
+        tier       = "public_waf"
+        manage_dns = false
+      }
+      status = {
+        hostname = "api.example.org"
+        path     = "^/status$"
+        tier     = "public_waf"
+      }
+    }
+  }
+
+  expect_failures = [var.routes]
+}

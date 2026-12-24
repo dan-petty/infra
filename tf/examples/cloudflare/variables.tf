@@ -27,6 +27,7 @@ variable "routes" {
     path                = optional(string)
     service             = optional(string)
     tier                = string
+    manage_dns          = optional(bool, true)
     access_app_name     = optional(string)
     access_path         = optional(string)
     service_token_names = optional(list(string), [])

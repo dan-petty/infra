@@ -4,12 +4,12 @@ output "tunnel_id" {
 }
 
 output "tunnel_cname" {
-  description = "Cloudflare Tunnel CNAME target (<tunnel_id>.cfargotunnel.com)."
+  description = "Cloudflare Tunnel CNAME target (<tunnel_id>.cfargotunnel.com). A host with manage_dns = false needs a proxied CNAME to it."
   value       = "${cloudflare_zero_trust_tunnel_cloudflared.this.id}.cfargotunnel.com"
 }
 
 output "dns_record_ids" {
-  description = "Map of public hostnames to created proxied CNAME record IDs."
+  description = "Map of public hostnames to created proxied CNAME record IDs. A host with manage_dns = false has no entry."
   value       = { for host, rec in cloudflare_dns_record.this : host => rec.id }
 }
 
