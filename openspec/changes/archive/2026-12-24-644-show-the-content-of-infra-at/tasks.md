@@ -1,0 +1,10 @@
+# Tasks
+
+## 1. Documents
+
+- [x] 1.1 Write the opening, "What is in here" and "Which templates are here", and delete the old paragraph
+  - Verification: `$ grep -q '^## What is in here$' README.md && ! grep -q -e 'templates so far' -e '#14 to' README.md`
+- [x] 1.2 Compare the table with the folders of the repository
+  - Verification: `$ ls helm k8s/bases k8s/components ansible/roles tf/modules charts`
+- [x] 1.3 Run the command of the example
+  - Verification: `$ kustomize build k8s/bases/valkey`
