@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.45.0](https://github.com/dan-petty/infra/compare/v0.44.4...v0.45.0) (2026-12-24)
+
+
+### Features
+
+* **helm:** limit the public route hosts of a service tenant ([#651](https://github.com/dan-petty/infra/issues/651)) ([0de6e3c](https://github.com/dan-petty/infra/commit/0de6e3ced45de17e7ca0d18441c668d42dc169ed)), refs [#647](https://github.com/dan-petty/infra/issues/647)
+* **tf:** let a public route opt out of DNS management ([#649](https://github.com/dan-petty/infra/issues/649)) ([beab457](https://github.com/dan-petty/infra/commit/beab457b520598c0679c5f98549493fc4ef1d46a)), refs [#648](https://github.com/dan-petty/infra/issues/648)
+
 ## [0.44.4](https://github.com/dan-petty/infra/compare/v0.44.3...v0.44.4) (2026-12-23)
 
 
