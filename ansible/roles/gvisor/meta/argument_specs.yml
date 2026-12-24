@@ -61,6 +61,32 @@ argument_specs:
         description:
           - The host that runs kubectl for the node checks and the label. The default is the first
             host of gvisor_server_group, or the host itself when the group has no host.
+      gvisor_nvproxy_enabled:
+        type: bool
+        default: false
+        description:
+          - Turn on the NVIDIA GPU support of runsc (nvproxy) for each sandbox of the node. No
+            sandbox starts on a node that has no NVIDIA driver or a driver that the pinned runsc
+            does not support.
+      gvisor_nvproxy_allowed_driver_capabilities:
+        type: list
+        elements: str
+        default:
+          - compute
+          - utility
+        choices:
+          - all
+          - compute
+          - fabric-imex-mgmt
+          - graphics
+          - ngx
+          - profiling
+          - rdma
+          - utility
+          - video
+        description:
+          - The NVIDIA driver capabilities that a container can use. The choices are the names
+            that runsc accepts. With another name in the file, no sandbox starts.
       gvisor_k3s_bin:
         type: str
         default: /usr/local/bin/k3s

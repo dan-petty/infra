@@ -30,5 +30,14 @@ gvisor_api_host: "{{ groups[gvisor_server_group] | default([inventory_hostname],
 # runs on a server only when a reviewed change sets this value to true.
 gvisor_allow_server: false
 
+# The NVIDIA GPU support of runsc (nvproxy) and the NVIDIA driver capabilities that a container can
+# use. Both apply to each sandbox of the node: with nvproxy on, no sandbox starts on a node that
+# has no NVIDIA driver or a driver that the pinned runsc does not support (README.md, "Use an NVIDIA
+# GPU"). The capabilities are the default of runsc. Each other one opens more of the host driver.
+gvisor_nvproxy_enabled: false
+gvisor_nvproxy_allowed_driver_capabilities:
+  - compute
+  - utility
+
 # The k3s binary, which holds kubectl and crictl.
 gvisor_k3s_bin: /usr/local/bin/k3s

@@ -1,8 +1,8 @@
 ---
 # Test of the role gvisor: the argument check of the role stops a host that has no
-# devops_infra_node_service or no valid gvisor_node_role, before the first task of the role. When
-# the check lets the host pass, the next task connects to the RFC 5737 address of the host and
-# fails, so the test fails.
+# devops_infra_node_service, no valid gvisor_node_role or a bad nvproxy value, before the first task
+# of the role. When the check lets the host pass, the next task connects to the RFC 5737 address of
+# the host and fails, so the test fails.
 - name: Check that the gvisor role needs the node service and the node role
   hosts: gvisor_nodes
   gather_facts: false
@@ -40,5 +40,31 @@
             that:
               - ansible_failed_result.argument_errors is defined
               - "'gvisor_node_role' in ansible_failed_result.msg"
+            fail_msg: "The role did not stop at the argument check: {{ ansible_failed_result.msg | default('') }}"
+            quiet: true
+
+# runsc stops at a capability that it does not know, so a bad name would stop each sandbox of the node.
+- name: Check that the gvisor role refuses bad nvproxy values
+  hosts: gvisor_nodes
+  gather_facts: false
+  vars:
+    devops_infra_node_service: k3s-agent
+    gvisor_node_role: agent
+    gvisor_nvproxy_enabled: not-a-bool
+    gvisor_nvproxy_allowed_driver_capabilities: [compute, no-such-capability]
+  tasks:
+    - name: Run the gvisor role with bad nvproxy values
+      block:
+        - name: Run the gvisor role
+          ansible.builtin.include_role:
+            name: dan_petty.infra.gvisor
+      rescue:
+        - name: Check that the argument check named both nvproxy variables
+          ansible.builtin.assert:
+            that:
+              - ansible_failed_result.argument_errors is defined
+              - "'gvisor_nvproxy_enabled' in ansible_failed_result.msg"
+              - "'gvisor_nvproxy_allowed_driver_capabilities' in ansible_failed_result.msg"
+              - "'no-such-capability' in ansible_failed_result.msg"
             fail_msg: "The role did not stop at the argument check: {{ ansible_failed_result.msg | default('') }}"
             quiet: true
