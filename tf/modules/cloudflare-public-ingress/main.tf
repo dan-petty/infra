@@ -1,5 +1,7 @@
 locals {
-  distinct_hostnames = toset([for _, route in var.routes : route.hostname])
+  # The hosts whose DNS record this module writes. The owner of a host with manage_dns = false adds
+  # its record by hand, so the API token needs no DNS edit rights on the zone of that host.
+  dns_hostnames = toset([for _, route in var.routes : route.hostname if route.manage_dns])
 
   ordered_route_keys = sort(keys(var.routes))
 
@@ -72,7 +74,7 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "this" {
 }
 
 resource "cloudflare_dns_record" "this" {
-  for_each = local.distinct_hostnames
+  for_each = local.dns_hostnames
 
   zone_id = var.zone_id
   name    = each.value

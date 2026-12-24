@@ -53,12 +53,13 @@ variable "origin_server_name" {
 }
 
 variable "routes" {
-  description = "Explicit public ingress routes pinned by exact hostname and path, plus their Cloudflare Access exposure tier."
+  description = "Explicit public ingress routes pinned by exact hostname and path, plus their Cloudflare Access exposure tier. Set manage_dns to false for a host whose DNS record this module must not write."
   type = map(object({
     hostname            = string
     path                = optional(string)
     service             = optional(string)
     tier                = string
+    manage_dns          = optional(bool, true)
     access_app_name     = optional(string)
     access_path         = optional(string)
     service_token_names = optional(list(string), [])
@@ -77,6 +78,14 @@ variable "routes" {
       length(trimspace(route.hostname)) > 0 && !strcontains(route.hostname, "*")
     ])
     error_message = "Every route hostname must be non-empty and must not use a wildcard (*)."
+  }
+
+  validation {
+    condition = alltrue([
+      for hostname in distinct([for _, route in var.routes : route.hostname]) :
+      length(distinct([for _, route in var.routes : route.manage_dns if route.hostname == hostname])) == 1
+    ])
+    error_message = "All routes of one hostname must have the same value of manage_dns."
   }
 
   validation {
