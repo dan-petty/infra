@@ -10,6 +10,7 @@ The README of infra reads as an early stub (#644). The opening names no Kubernet
 - The new section "What is in here" lists the templates of each area and one command that renders a base.
 - The new section "Which templates are here" holds the ownership text of the old opening. It says that the live OpenTofu roots are in a private repository.
 - The paragraph "The real templates so far are" goes away. The README of each folder names its templates and consumers.
+- The lists in `k8s/bases/README.md` and `k8s/components/README.md` get their missing rows: `cloudflared-public`, `otel-ingest`, `public-admission-policies` and `public-service`.
 
 The change is a document only, so it has no spec delta. It fits one pull request.
 
@@ -19,7 +20,7 @@ None.
 
 ## Impact
 
-`README.md` only. Each old heading keeps its text, so each link and each reference of `AGENTS.md` stays correct. No consumer must change a pin.
+`README.md`, `k8s/bases/README.md` and `k8s/components/README.md`. Each old heading keeps its text, so each link and each reference of `AGENTS.md` stays correct. No consumer must change a pin.
 
 ## Feasibility
 

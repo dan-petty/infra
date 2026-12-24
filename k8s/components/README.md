@@ -21,6 +21,8 @@ The README of each component names its consumers.
 | `argocd-networkpolicy` | Generic NetworkPolicies for the argocd namespace: intra-namespace, Traefik ingress, metrics scrape and API/Git egress. | dan-petty/homelab#94. |
 | `monitoring-scrape` | Single-type Ingress NetworkPolicy admitting namespace `monitoring` to pods labelled `monitoring.devops-cli/scrape: "true"` on named TCP port `metrics`. | Planned: service repositories and platform workloads. |
 | `searxng-monitoring` | ServiceMonitor `searxng` on port `http` (`/metrics` with `searxng-metrics-auth`) and NetworkPolicy `searxng-monitoring-ingress` admitting namespace `monitoring`. | dan-petty/homelab (`research`). |
+| [`public-admission-policies`](public-admission-policies/README.md) | ValidatingAdmissionPolicies for public ingress: no external Services, guardrails for public routes, and image digests. | dan-petty/homelab#1225. |
+| [`public-service`](public-service/README.md) | A ResourceQuota, a LimitRange and NetworkPolicies for the namespace of a public service. | None yet. Planned: public services. |
 
 A consumer pins a component at a release tag of infra:
 

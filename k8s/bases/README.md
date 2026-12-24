@@ -15,6 +15,8 @@ The README of each base names its consumers.
 | [`valkey`](valkey/README.md) | One Valkey store for a cache or a queue: a Deployment, a Service, two NetworkPolicies and the settings in a ConfigMap. | None yet. Planned: dan-petty/homelab#88, a service queue store and the stores of devops-cli. |
 | [`service-repos`](../../docs/service-repos.md) | The ApplicationSets `service-tenants` and `service-workloads`, the AppProject `services-admin` and the ImageUpdater `service-repos`: each service repository from one services entry. | dan-petty/homelab (planned, dan-petty/homelab#80). |
 | [`cloudflared`](cloudflared/README.md) | The Cloudflare tunnel connector: a Deployment, a PodDisruptionBudget and two NetworkPolicies. | dan-petty/homelab (dan-petty/homelab#89). |
+| [`cloudflared-public`](cloudflared-public/README.md) | The connector of a dedicated public Cloudflare tunnel, with restricted egress. | dan-petty/homelab#1225. |
+| [`otel-ingest`](otel-ingest/README.md) | The NetworkPolicies, the ResourceQuota and the LimitRange of the isolated namespace `otel-ingest`. | dan-petty/homelab#1225. |
 | [`searxng`](searxng/README.md) | SearXNG metasearch engine returning JSON, with a ServiceMonitor and single-type NetworkPolicies. | dan-petty/homelab (namespace `research`). |
 | [`browser`](browser/README.md) | A Playwright server that gives each client its own browser, behind single-type NetworkPolicies. | dan-petty/homelab (namespace `research`). |
 | `gateway-api-crds` | The standard channel of the Gateway API CRDs. | dan-petty/homelab#1837. |
