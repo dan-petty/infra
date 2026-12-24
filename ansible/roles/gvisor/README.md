@@ -95,6 +95,10 @@ dev.gvisor.spec.mount.<volume>.type: bind
 dev.gvisor.spec.mount.<volume>.options: rw
 ```
 
+Mount the whole volume in each container. A mount with a `subPath` does not become a part of the
+shared mount, so its container and the other containers no longer see the files of each other, and no
+error tells it.
+
 containerd gives only the annotations `dev.gvisor.spec.mount.*` to `runsc`. The annotations
 `dev.gvisor.flag.*`, which set flags of `runsc`, have no effect.
 

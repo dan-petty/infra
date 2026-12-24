@@ -17,5 +17,5 @@
 - **A change of Argo Workflows that polls the file as well as watches it:** it repairs one program, and
   the fault stays for each other program that uses inotify between containers. It is the way to go if the
   live check fails.
-- **Fewer inotify instances on the node, so that Argo polls:** the limit applies to each program of the
-  node.
+- **Fewer inotify instances, so that Argo polls:** Argo polls only when inotify has no free instance.
+  `runsc` has its own inotify and no such limit, so a lower limit of the node has no effect in the sandbox.

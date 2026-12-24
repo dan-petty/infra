@@ -88,6 +88,9 @@
         - case: no entry
           runtime: {}
           ok: false
+        - case: another runtime type
+          runtime: "{{ gvisor_test_runtime | combine({'runtimeType': 'io.containerd.runc.v2'}) }}"
+          ok: false
         - case: no pod annotations, as containerd gives them before the restart
           runtime: "{{ gvisor_test_runtime | combine({'PodAnnotations': none}) }}"
           ok: false
@@ -105,9 +108,13 @@
         that:
           - >-
             ('pod_annotations = ' ~ (gvisor_pod_annotations | to_json))
-            in lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/files/config-v3.toml.tmpl').splitlines()
-            | map('trim')
+            in gvisor_test_table.splitlines() | map('trim')
         quiet: true
+      vars:
+        # The lines of the table runtimes.runsc: from its header to the header of the next table.
+        gvisor_test_table: >-
+          {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/files/config-v3.toml.tmpl')
+          .split('containerd.runtimes.runsc]')[1]).split('[plugins.')[0] }}
 
 # The role has a gate that keeps a k3s server out: the assert of the role names gvisor_node_role and
 # gvisor_allow_server. The next plays run the role itself on the controller, in check mode, with the
