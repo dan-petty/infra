@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.45.1](https://github.com/dan-petty/infra/compare/v0.45.0...v0.45.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ansible:** pass the mount annotations of a pod to runsc ([#654](https://github.com/dan-petty/infra/issues/654)) ([7a006a3](https://github.com/dan-petty/infra/commit/7a006a30f42d9cfc07a286451d8e8fae9fc4e3d6)), refs [#653](https://github.com/dan-petty/infra/issues/653)
+
 ## [0.45.0](https://github.com/dan-petty/infra/compare/v0.44.4...v0.45.0) (2026-12-24)
 
 
