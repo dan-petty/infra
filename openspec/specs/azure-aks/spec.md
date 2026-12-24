@@ -23,10 +23,10 @@ The module `tf/modules/azure-aks` SHALL set `network_plugin = "azure"`,
 - **THEN** the command exits 0
 
 ### Requirement: The private-data guard admits the AKS default pod CIDR
-The private-data guard configuration `.gitleaks.toml` SHALL allowlist the exact AKS default pod
-CIDR `10.244.0.0/16` in the `private-ipv4` rule while continuing to reject host or pod addresses
-within `10.0.0.0/8`.
+The private-data guard that infra runs SHALL admit the exact AKS default pod CIDR `10.244.0.0/16` and
+SHALL refuse a host or pod address within `10.0.0.0/8`. The shared rules of dan-petty/github-workflows
+hold this exception.
 
 #### Scenario: Private-data guard tests pass for the AKS default pod CIDR
-- **WHEN** `tests/test-private-data-scan.sh` runs
-- **THEN** the `aks-pod-cidr` case exits 0, the `aks-pod-address` case exits 1, and all cases pass
+- **WHEN** `../github-workflows/tests/test-private-data-scan.sh` runs at the tag of the pin of `ci.yml`
+- **THEN** the `aks-overlay-pod-cidr` case exits 0, the `aks-overlay-pod-host` case exits 1, and all cases pass
