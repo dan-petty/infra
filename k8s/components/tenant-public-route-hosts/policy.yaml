@@ -1,0 +1,40 @@
+# Permit a route of a service tenant on the Gateway public only for the hosts that its services entry
+# names (publicRoutes.hostnames of the chart service-tenant). The chart writes them into an
+# annotation of the Namespace, and the AppProject of the service admits no Namespace, so the service
+# cannot change them. Without this policy, a tenant could take the requests of another host: an Exact
+# path match of a route wins over a prefix match of another route.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: limit-tenant-public-route-hosts
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["gateway.networking.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["httproutes", "grpcroutes"]
+  matchConditions:
+    - name: attaches-to-the-public-gateway
+      expression: >-
+        has(object.spec.parentRefs) && object.spec.parentRefs.exists(p,
+        p.name == "public" &&
+        (has(p.namespace) ? p.namespace : object.metadata.namespace) == "ingress-public")
+  variables:
+    # A namespace with no annotation permits no host.
+    - name: permitted
+      expression: >-
+        has(namespaceObject.metadata.annotations) &&
+        "public-ingress-hostnames" in namespaceObject.metadata.annotations
+        ? namespaceObject.metadata.annotations["public-ingress-hostnames"].split(",") : []
+  validations:
+    - expression: >-
+        has(object.spec.hostnames) && size(object.spec.hostnames) > 0 &&
+        object.spec.hostnames.all(h, h in variables.permitted)
+      messageExpression: >-
+        "A public route of this namespace must name hosts, and only these: [" +
+        variables.permitted.join(", ") + "] (publicRoutes.hostnames of the services entry)."
+      reason: Forbidden

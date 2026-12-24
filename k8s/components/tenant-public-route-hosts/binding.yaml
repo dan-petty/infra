@@ -1,0 +1,15 @@
+# The binding denies from the start. It selects only the namespaces that the chart service-tenant
+# makes. The chart gives the label public-ingress-routes only together with a list of hosts.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: limit-tenant-public-route-hosts
+  labels:
+    app.kubernetes.io/part-of: public-ingress
+spec:
+  policyName: limit-tenant-public-route-hosts
+  validationActions: ["Deny", "Audit"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/name: service-tenant

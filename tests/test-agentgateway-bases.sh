@@ -36,6 +36,7 @@ for plane in public private; do
 done
 
 out="$(kustomize build "$root/k8s/tests/agentgateway-public")"
+out_public="$out"
 check "public: the Gateway limits the rate of each client" \
   'select(.kind == "AgentgatewayPolicy") | .spec.traffic.rateLimit.local[0].key | test("cf-connecting-ip")' "$out"
 
@@ -62,6 +63,28 @@ check "controller: the RoleBinding gives the Role to the ServiceAccount of the c
 out="$(kustomize build "$root/k8s/tests/public-admission-policies")"
 check "a public HTTPRoute must name explicit hosts" \
   'select(.metadata.name == "require-public-route-guardrails") | .spec.validations[0].expression | test("hostnames")' "$out"
+
+# The chart service-tenant, the Gateway public and the policy of the component
+# tenant-public-route-hosts share one label and one annotation, and only this test reads all three.
+tenant="$(helm template tenant "$root/charts/service-tenant" --values "$root/charts/service-tenant/ci/test-values.yaml" \
+  --set-json 'namespaces=[{"name": "example", "publicRoutes": {"hostnames": ["api.example.com"]}}]' |
+  yq 'select(.kind == "Namespace")')"
+hosts="$(kustomize build "$root/k8s/tests/tenant-public-route-hosts")"
+binding="$(yq 'select(.kind == "ValidatingAdmissionPolicyBinding")' <<<"$hosts")"
+# shellcheck disable=SC2016 # $l is a variable of yq.
+selected='.metadata.labels as $l | env(SELECTOR) | to_entries | all_c($l[.key] == .value)'
+SELECTOR="$(yq -o=json -I0 'select(.kind == "Gateway") | .spec.listeners[0].allowedRoutes.namespaces.selector.matchLabels' <<<"$out_public")" \
+  check "tenant hosts: the Gateway admits a tenant namespace with publicRoutes" \
+  "$selected" "$tenant"
+SELECTOR="$(yq -o=json -I0 '.spec.matchResources.namespaceSelector.matchLabels' <<<"$binding")" \
+  check "tenant hosts: the binding selects each tenant namespace" \
+  "$selected" "$tenant"
+check "tenant hosts: the binding denies" \
+  '.spec.validationActions | contains(["Deny"])' "$binding"
+POLICY="$(yq '.spec.policyName' <<<"$binding")" check "tenant hosts: the bound policy reads the annotation that the chart writes" \
+  'select(.kind == "ValidatingAdmissionPolicy" and .metadata.name == strenv(POLICY)) | .spec.variables[0].expression | contains("annotations[\"public-ingress-hostnames\"]")' "$hosts"
+check "tenant hosts: the chart writes the hosts into that annotation" \
+  '.metadata.annotations["public-ingress-hostnames"] == "api.example.com"' "$tenant"
 
 # The public Traefik is gone: no public base, policy or test names it (#600).
 out_cf="$(kustomize build "$root/k8s/tests/cloudflared-public")"

@@ -47,6 +47,8 @@ limitRange:
 #     podSecurity: restricted
 #     backup:
 #       quotaGiB: 10
+#     publicRoutes:
+#       hostnames: [api.example.com]
 # images: []
 # extraKinds: []
 # secrets:

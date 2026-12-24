@@ -28,6 +28,56 @@ tests:
     asserts:
       - failedTemplate:
           errorPattern: "properties 'name' required, if 'repoURL' exists"
+  - it: refuses publicRoutes that names no host
+    values:
+      - ../ci/test-values.yaml
+    set:
+      namespaces:
+        - name: example
+          publicRoutes: {}
+    asserts:
+      - failedTemplate:
+          errorPattern: "missing property 'hostnames'"
+  - it: refuses an empty list of public hosts
+    values:
+      - ../ci/test-values.yaml
+    set:
+      namespaces:
+        - name: example
+          publicRoutes: {hostnames: []}
+    asserts:
+      - failedTemplate:
+          errorPattern: "publicRoutes/hostnames"
+  - it: refuses a wildcard in a public host
+    values:
+      - ../ci/test-values.yaml
+    set:
+      namespaces:
+        - name: example
+          publicRoutes: {hostnames: ["*.example.com"]}
+    asserts:
+      - failedTemplate:
+          errorPattern: "publicRoutes/hostnames/0"
+  - it: refuses a comma in a public host, which separates the hosts of the annotation
+    values:
+      - ../ci/test-values.yaml
+    set:
+      namespaces:
+        - name: example
+          publicRoutes: {hostnames: ["api.example.com,hooks.example.com"]}
+    asserts:
+      - failedTemplate:
+          errorPattern: "publicRoutes/hostnames/0"
+  - it: refuses an unknown key in publicRoutes
+    values:
+      - ../ci/test-values.yaml
+    set:
+      namespaces:
+        - name: example
+          publicRoutes: {hostnames: [api.example.com], paths: [/]}
+    asserts:
+      - failedTemplate:
+          errorPattern: "paths"
   - it: refuses platform values that the consumer removes
     values:
       - ../ci/test-values.yaml

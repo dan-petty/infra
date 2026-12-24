@@ -68,7 +68,7 @@ stops the sync of `tenant-<name>`.
 | `repoURL` | Yes | The git repository of the service. |
 | `path` | Yes | The folder of the manifests of the service in `repoURL`. For image updates, this is a Kustomize folder. |
 | `targetRevision` | Yes | The branch, tag or commit that Argo CD deploys. |
-| `namespaces` | Yes | The namespaces of the service, each with `name`, `podSecurity` and `backup.quotaGiB` (charts/service-tenant/README.md, "Values"). The first namespace is the destination of the service Application. |
+| `namespaces` | Yes | The namespaces of the service, each with `name`, `podSecurity`, `backup.quotaGiB` and `publicRoutes.hostnames` (charts/service-tenant/README.md, "Values"). The first namespace is the destination of the service Application. |
 | `images` | No | The images that Argo CD Image Updater updates, each with `alias` and `image`. `image` names the tag that Image Updater follows, such as `registry.example.com/example/web:main`. |
 | `extraKinds` | No | Namespaced kinds, each with `group` and `kind`, that an admin reviewed. The chart adds them to the AppProject of the service. |
 | `secrets` | No | `store: true` gives the service its secret store ("Secrets"). Default `store: false`. |
