@@ -7,6 +7,11 @@ resource "github_repository" "this" {
 
   homepage_url = var.settings.homepage_url
 
+  # GitHub reads both arguments only when it creates the repository. The first commit gives it the
+  # branch main, which the environments, the template pull request and the first clone need.
+  auto_init        = true
+  license_template = var.settings.visibility == "public" ? "mit" : null
+
   has_issues      = var.settings.has_issues
   has_projects    = var.settings.has_projects
   has_wiki        = var.settings.has_wiki
@@ -35,7 +40,9 @@ resource "github_repository" "this" {
     prevent_destroy = true
     # The provider reads this deprecated field and reports a change that the module cannot set.
     # The module manages GitHub Pages through github_repository_pages, not the deprecated block.
-    ignore_changes = [ignore_vulnerability_alerts_during_read, pages]
+    # The provider never reads auto_init and license_template back, so an imported repository would
+    # show a change of both in each plan.
+    ignore_changes = [ignore_vulnerability_alerts_during_read, pages, auto_init, license_template]
   }
 }
 

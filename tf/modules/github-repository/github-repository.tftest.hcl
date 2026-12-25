@@ -48,6 +48,38 @@ run "settings_with_only_a_name" {
   }
 }
 
+run "new_public_repository_gets_a_first_commit_and_the_mit_license" {
+  command = plan
+
+  variables {
+    settings = {
+      name       = "example"
+      visibility = "public"
+    }
+  }
+
+  assert {
+    condition     = github_repository.this.auto_init && github_repository.this.license_template == "mit"
+    error_message = "A new public repository must start with a first commit that holds the MIT license."
+  }
+}
+
+run "new_private_repository_gets_a_first_commit_and_no_license" {
+  command = plan
+
+  variables {
+    settings = {
+      name       = "example"
+      visibility = "private"
+    }
+  }
+
+  assert {
+    condition     = github_repository.this.auto_init && github_repository.this.license_template == null
+    error_message = "A new private repository must start with a first commit and with no license file."
+  }
+}
+
 run "main_ruleset_holds_the_rules" {
   command = plan
 
