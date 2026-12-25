@@ -6,7 +6,7 @@ is the configuration of that provider and has no code of its own.
 
 | Resource | Content |
 | --- | --- |
-| `github_repository` | The merge settings, the features, the description, the visibility and secret scanning with push protection. `prevent_destroy` is on, `archive_on_destroy` is off, and `ignore_changes` skips the deprecated field `ignore_vulnerability_alerts_during_read`. |
+| `github_repository` | The merge settings, the features, the description, the visibility and secret scanning with push protection. A new repository starts with a first commit on `main` (`auto_init`), and a public one with the MIT license. `prevent_destroy` is on, `archive_on_destroy` is off, and `ignore_changes` skips the deprecated field `ignore_vulnerability_alerts_during_read` and the two arguments that GitHub reads only at the creation, `auto_init` and `license_template`. |
 | `github_repository_vulnerability_alerts` | The alerts of a vulnerable dependency. |
 | `github_workflow_repository_permissions` | The permissions of the job token, and whether a workflow can approve a pull request. |
 | `github_repository_ruleset` `main` | The rules deletion, non fast-forward, pull request, required status checks and code scanning. The rule of the status checks exists only when `required_checks` has a check. The rule of code scanning exists unless `code_scanning` is false. |

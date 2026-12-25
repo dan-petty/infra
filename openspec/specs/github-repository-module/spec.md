@@ -19,11 +19,15 @@ The input `settings` MUST fail its validation when `visibility` is not `public` 
 - **THEN** The run fails on the validation of `settings`.
 
 ### Requirement: The repository is kept
-The module SHALL set `prevent_destroy = true` on the repository, SHALL NOT set `archive_on_destroy`, and SHALL ignore the changes of `ignore_vulnerability_alerts_during_read` and `pages`.
+The module SHALL set `prevent_destroy = true` on the repository, SHALL NOT set `archive_on_destroy`, and SHALL ignore the changes of `ignore_vulnerability_alerts_during_read`, `pages`, `auto_init` and `license_template`.
 
 #### Scenario: The module files
 - **WHEN** A maintainer reads `tf/modules/github-repository/main.tf`.
-- **THEN** The block `lifecycle` of `github_repository` holds `prevent_destroy = true` and `ignore_changes` with `ignore_vulnerability_alerts_during_read` and `pages`, and the file has no `archive_on_destroy`.
+- **THEN** The block `lifecycle` of `github_repository` holds `prevent_destroy = true` and `ignore_changes` with `ignore_vulnerability_alerts_during_read`, `pages`, `auto_init` and `license_template`, and the file has no `archive_on_destroy`.
+
+#### Scenario: A repository that exists
+- **WHEN** A root plans the module for a repository that it imported.
+- **THEN** The plan shows no change of `auto_init` and of `license_template`.
 
 ### Requirement: The main ruleset
 The module SHALL create the ruleset `main` with the deletion, non fast-forward, pull request and code scanning rules, and MUST NOT set a `code_quality` rule or a `code_coverage` rule.
@@ -120,3 +124,14 @@ The module SHALL set `wait_timer = 0` in both `github_repository_environment` re
 #### Scenario: The github-pages environment plans wait_timer zero
 - **WHEN** `tofu test` runs `tf/modules/github-repository/github-repository.tftest.hcl` with `settings.github_pages = true`.
 - **THEN** The run asserts `github_repository_environment.github_pages[0].wait_timer == 0`.
+
+### Requirement: A new repository starts with a first commit
+The module SHALL create a repository with `auto_init = true`, and with `license_template = "mit"` when `visibility` is `public`.
+
+#### Scenario: A public repository
+- **WHEN** `tofu test` plans the module with `visibility = "public"`.
+- **THEN** The repository has `auto_init` true and the license template `mit`.
+
+#### Scenario: A private repository
+- **WHEN** `tofu test` plans the module with `visibility = "private"`.
+- **THEN** The repository has `auto_init` true and no license template.
