@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/dan-petty/infra/compare/v0.45.1...v0.46.0) (2026-12-25)
+
+
+### Features
+
+* **ansible:** add nvproxy options to the gvisor role ([#656](https://github.com/dan-petty/infra/issues/656)) ([2c0e778](https://github.com/dan-petty/infra/commit/2c0e7785ad72b13e57f6c8ef752ca9d68c4d645f)), refs [#643](https://github.com/dan-petty/infra/issues/643)
+
 ## [0.45.1](https://github.com/dan-petty/infra/compare/v0.45.0...v0.45.1) (2026-12-24)
 
 
