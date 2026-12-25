@@ -57,7 +57,7 @@ The `Releases` table of `README.md` SHALL have a row that states a `fix(deps)` u
 
 #### Scenario: The README passes the private-data guard
 
-- **WHEN** I run `scripts/private-data-scan.sh dir .` after I add the row
+- **WHEN** I run `../github-workflows/scripts/private-data-scan.sh dir .` after I add the row
 - **THEN** the command exits with status 0 and reports no finding
 
 ### Requirement: Pending a person after the merge

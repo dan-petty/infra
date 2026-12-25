@@ -163,7 +163,7 @@ gives the inputs, the outputs and the permissions of each workflow.
 | The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/`, `trivy config` and `tofu validate` of each folder of `tf/examples/` | `OpenTofu / OpenTofu` |
 | The job `ansible` of `ci.yml` | `ansible.yml`: ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
 | The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
-| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-private-data-scan.sh`, `tests/test-k8s-bases.sh`, and `tests/test-github-repository-module.sh` | `Repository checks / Repository checks` |
+| The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` | `Repository checks / Repository checks` |
 | `pr-title.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
 | `release.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
 
@@ -198,31 +198,30 @@ local run takes it from a clone of that tag next to infra:
 
 | Job | Command |
 | --- | --- |
-| Private-data guard | `scripts/private-data-scan.sh dir .` |
+| Private-data guard | `../github-workflows/scripts/private-data-scan.sh dir .` before the other commands, because it also reads their output, such as `.terraform/` and `ansible/.ansible/`. After them, `../github-workflows/scripts/private-data-scan.sh git --log-opts=origin/main..HEAD` scans the new commits only |
 | K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS="$(yq -r '.jobs["k8s-validate"].with["helm-charts"]' .github/workflows/ci.yml)" PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh`, `tests/test-browser-base.sh`, `tests/test-traefik-values.sh`, `tests/test-otel-ingest-values.sh` and `tests/test-agentgateway-bases.sh` |
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
-| Repository checks | `tests/test-private-data-scan.sh`, `tests/test-k8s-bases.sh`, and `tests/test-github-repository-module.sh` |
+| Repository checks | `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` |
 
 ## Private-data guard
 
-`scripts/private-data-scan.sh` runs gitleaks with `.gitleaks.toml`: the default rules of gitleaks
-for secrets, and rules for RFC 1918, CGNAT and link-local addresses, for names that end in `.lan`
-or `.local`, and for device paths. The allowlist admits the k3s default cluster CIDR
-`10.42.0.0/16` and Service CIDR `10.43.0.0/16`, the block of each private range (such as
-`10.0.0.0/8`), the Kubernetes cluster domain and the pseudo-devices such as `/dev/null`.
-`tests/test-private-data-scan.sh` holds a case for each rule.
+The workflow `private-data.yml` of dan-petty/github-workflows runs gitleaks with the shared rules:
+the default rules of gitleaks for secrets, and rules for private addresses, for names of a local
+network, and for device paths. infra adds no rule and no exception. The
+[README of github-workflows](https://github.com/dan-petty/github-workflows#private-data-guard)
+describes the rules, and its tests hold a case for each one.
 
-The guard also refuses each domain of the environment variable `PRIVATE_DOMAINS` (one domain on
-each line) and each subdomain of it. In CI, the value comes from the Actions secret
-`PRIVATE_DOMAINS`, so no file holds a real domain. When the secret is not set, the job writes a
-warning in its log and its summary, and runs the other rules.
+The guard also refuses each domain of the Actions secret `PRIVATE_DOMAINS` (one domain on each line)
+and each subdomain of it, so no file holds a real domain. When the secret is not set, the job writes
+a warning in its log and its summary, and runs the other rules.
 
 ## Pre-commit hooks
 
 Run `pre-commit install` once in each clone. The hooks of `.pre-commit-config.yaml` refuse a commit
-on `main` and run the private-data guard on the staged changes.
+on `main`, check the syntax and the format of the files, and run the private-data guard on the staged
+changes.
 
 ## License
 

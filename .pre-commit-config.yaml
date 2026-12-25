@@ -1,20 +1,45 @@
-# The checks of each commit. `pre-commit install` installs the hook, once per clone. CI runs the same
-# checks in .github/workflows/ci.yml.
+# The checks of each commit. `pre-commit install` installs the hook, once per clone. The workflow
+# .github/workflows/pre-commit.yml runs the same hooks on each pull request. Renovate updates rev.
 #
-# no-commit-to-branch refuses a commit on main: each change goes through a pull request. The gitleaks
-# hook runs the private-data guard on the staged changes, with the gitleaks of the devtools image. Set
-# PRIVATE_DOMAINS (one domain on each line) in the environment to also refuse those domains.
+# no-commit-to-branch refuses a commit on main: each change goes through a pull request. The other
+# hooks of pre-commit-hooks check the syntax of the YAML, JSON and TOML files, refuse a private key,
+# a large file, a conflict marker, a file name that differs only in letter case, a broken symlink and
+# a script with no shebang or no executable bit, and write each line ending as LF with no trailing
+# whitespace. private-data-guard of dan-petty/github-workflows scans the staged changes for secrets
+# and private data with the shared rules, with the gitleaks of the devtools image. Set PRIVATE_DOMAINS
+# (one domain on each line) in the environment to also refuse those domains.
+minimum_pre_commit_version: 4.4.0
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
       - id: no-commit-to-branch
         args: [--branch, main]
+      - id: check-merge-conflict
+        args: [--assume-in-merge] # Without it, the hook reads a file only during a merge, so never in CI.
+      - id: check-case-conflict
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+        exclude: \.j2$ # The role sets the mode of the file that it writes.
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+        # A template of a Helm chart is no YAML before its render, and the job K8s run renders each
+        # chart. The Ansible test uses the tag !unsafe, which the check does not know.
+        exclude: ^((charts|helm)/.*/templates/|ansible/tests/common_ufw_route\.yml$)
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: [--enforce-all] # Without it, the hook reads only staged files, so none in CI.
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: mixed-line-ending
+        args: [--fix=lf]
 
-  - repo: local
+  - repo: https://github.com/dan-petty/github-workflows
+    rev: cf66b3d3ff4d977b91a9d5e41c4cf68f6d6ca337 # frozen: v0.25.0
     hooks:
-      - id: gitleaks
-        name: private-data guard (gitleaks)
-        entry: scripts/private-data-scan.sh git --pre-commit --staged
-        language: unsupported
-        pass_filenames: false
+      - id: private-data-guard
