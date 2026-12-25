@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.1](https://github.com/dan-petty/infra/compare/v0.46.0...v0.46.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **tf:** create a repository with a first commit ([#664](https://github.com/dan-petty/infra/issues/664)) ([20b53ae](https://github.com/dan-petty/infra/commit/20b53ae519dcf4d9aa0735a6cbcc95b72f41a727)), refs [#663](https://github.com/dan-petty/infra/issues/663)
+
 ## [0.46.0](https://github.com/dan-petty/infra/compare/v0.45.1...v0.46.0) (2026-12-25)
 
 
