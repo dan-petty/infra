@@ -1,9 +1,10 @@
 ---
 # Test of the role gvisor: the node name and the API host follow their sources, the apt suite follows
 # the version that a play sets, the API host is the host itself when the server group has no host,
-# the role accepts only the runtime entry that it sets, and the role refuses a k3s server unless a
-# play sets gvisor_allow_server. The import has
-# `when: false`, so no task of the role runs, but the play still gets the defaults of the role.
+# the role accepts only the runtime entry that it sets, the runsc options keep nvproxy off unless a
+# play turns it on, and the role refuses a k3s server unless a play sets gvisor_allow_server. The
+# import has `when: false`, so no task of the role runs, but the play still gets the defaults of the
+# role.
 - name: Check that the node name and the API host follow their sources
   hosts: gvisor_nodes
   gather_facts: false
@@ -115,6 +116,60 @@
         gvisor_test_table: >-
           {{ (lookup('ansible.builtin.file', playbook_dir ~ '/../roles/gvisor/files/config-v3.toml.tmpl')
           .split('containerd.runtimes.runsc]')[1]).split('[plugins.')[0] }}
+
+# The shim gives each key of [runsc_config] to runsc as a flag. The play compares the whole file with
+# no comments, so a key in another table or a value that is not a string fails the test.
+- name: Check the runsc options that the gvisor role writes
+  hosts: gvisor_nodes
+  gather_facts: false
+  vars:
+    gvisor_test_options: >-
+      {{ lookup('ansible.builtin.template', playbook_dir ~ '/../roles/gvisor/templates/runsc.toml.j2')
+      .splitlines() | map('trim') | reject('match', '#|$') }}
+  tasks:
+    - name: Import the gvisor role with no task
+      ansible.builtin.import_role:
+        name: dan_petty.infra.gvisor
+      when: false
+
+    - name: Check that the defaults keep nvproxy off
+      ansible.builtin.assert:
+        that:
+          - gvisor_nvproxy_enabled == false
+          - gvisor_nvproxy_allowed_driver_capabilities == ['compute', 'utility']
+          - gvisor_test_options == gvisor_test_expected
+        fail_msg: "The role writes {{ gvisor_test_options | to_json }}"
+        quiet: true
+      vars:
+        gvisor_test_expected:
+          - "[runsc_config]"
+          - systemd-cgroup = "true"
+          - nvproxy = "false"
+          - nvproxy-allowed-driver-capabilities = "compute,utility"
+
+    - name: Check the runsc options with nvproxy on
+      ansible.builtin.assert:
+        that:
+          - gvisor_test_options == gvisor_test_expected
+        fail_msg: "{{ item.case }}: the role writes {{ gvisor_test_options | to_json }}"
+        quiet: true
+      vars:
+        gvisor_nvproxy_enabled: "{{ item.enabled }}"
+        gvisor_nvproxy_allowed_driver_capabilities: "{{ item.capabilities }}"
+        gvisor_test_expected:
+          - "[runsc_config]"
+          - systemd-cgroup = "true"
+          - nvproxy = "true"
+          - nvproxy-allowed-driver-capabilities = "compute,utility,graphics"
+      loop:
+        - case: the values of an inventory
+          enabled: true
+          capabilities: [compute, utility, graphics]
+        - case: the strings that -e <variable>=<value> gives, which pass the argument check
+          enabled: "yes"
+          capabilities: compute,utility,graphics
+      loop_control:
+        label: "{{ item.case }}"
 
 # The role has a gate that keeps a k3s server out: the assert of the role names gvisor_node_role and
 # gvisor_allow_server. The next plays run the role itself on the controller, in check mode, with the

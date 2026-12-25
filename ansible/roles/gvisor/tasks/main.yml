@@ -147,8 +147,8 @@
 # Step 4: the runsc options. The shim reads runsc.toml when it starts each sandbox, so a change of
 # runsc.toml needs no restart.
 - name: Write the runsc options
-  ansible.builtin.copy:
-    src: runsc.toml
+  ansible.builtin.template:
+    src: runsc.toml.j2
     dest: "{{ gvisor_runsc_config }}"
     owner: root
     group: root

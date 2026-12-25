@@ -18,8 +18,8 @@ The role does these steps on each host:
    check a new key.
 3. It holds `runsc` at `gvisor_version` with an apt preference, so a dist-upgrade does not move it,
    and installs it.
-4. It writes `/etc/rancher/k3s/runsc.toml` (`systemd-cgroup = "true"`: the kubelet uses the systemd
-   cgroup driver).
+4. It writes `/etc/rancher/k3s/runsc.toml`: `systemd-cgroup = "true"`, because the kubelet uses the
+   systemd cgroup driver, and the options of nvproxy ([Use an NVIDIA GPU](#use-an-nvidia-gpu)).
 5. It writes `/var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.tmpl`. The template starts
    with the k3s base template and adds the runtime `runsc`, which reads the pod annotations
    `dev.gvisor.spec.mount.*` ([Share a volume](#share-a-volume-between-containers)). The role owns
@@ -57,6 +57,8 @@ key values that the files of the role name are in `vars/main.yml`.
 | `gvisor_node_name` | `inventory_hostname` | The Kubernetes node name. Set it when the node name is not the inventory name. |
 | `gvisor_server_group` | `k3s_server` | The inventory group of the k3s servers. |
 | `gvisor_api_host` | The first host of `gvisor_server_group`, else the host itself | The host that runs kubectl for the node checks and the label. |
+| `gvisor_nvproxy_enabled` | `false` | Turn on nvproxy, the NVIDIA GPU support of `runsc`, for each sandbox of the node. |
+| `gvisor_nvproxy_allowed_driver_capabilities` | `[compute, utility]` | The NVIDIA driver capabilities that a container can use. |
 | `gvisor_k3s_bin` | `/usr/local/bin/k3s` | The k3s binary, which holds kubectl and crictl. |
 
 The NodeRestriction admission plugin of k3s stops a kubelet from setting a label under
@@ -76,8 +78,8 @@ RuntimeClass.
 3. Check: `kubectl get node -l node-restriction.kubernetes.io/gvisor=true` shows the node, and
    `sudo k3s crictl info` on the node lists the runtime `runsc`. The role does not start a sandbox.
    So, before a workload uses the RuntimeClass, start one canary pod with the RuntimeClass on the
-   node: `uname -r` in it prints the kernel version that gVisor reports (`4.4.0`), not the host
-   kernel.
+   node: `uname -r` in it prints the kernel version that gVisor reports (`4.19.0-gvisor`), not the
+   host kernel.
 
 ## Share a volume between containers
 
@@ -101,6 +103,36 @@ error tells it.
 
 containerd gives only the annotations `dev.gvisor.spec.mount.*` to `runsc`. The annotations
 `dev.gvisor.flag.*`, which set flags of `runsc`, have no effect.
+
+## Use an NVIDIA GPU
+
+nvproxy gives a sandbox access to the NVIDIA driver of the host ([GPU support of
+gVisor](https://gvisor.dev/docs/user_guide/gpu/)). It is off by default, so a GPU pod cannot use the
+RuntimeClass. Set the two variables in the `host_vars` of the GPU node. For example, OpenGL and
+Vulkan need the capability `graphics`:
+
+```yaml
+gvisor_nvproxy_enabled: true
+gvisor_nvproxy_allowed_driver_capabilities: [compute, utility, graphics]
+```
+
+The options apply to each sandbox that starts on the node after the run, also of a pod with no GPU:
+
+- With nvproxy on, no sandbox starts when the node has no NVIDIA driver, or a driver that the pinned
+  `runsc` does not support. Before the run, compare the version of `nvidia-smi` with the output of
+  `runsc nvproxy list-supported-drivers`. Do it again before each change of the driver or of the pin.
+  The checks of the role do not find this fault, so start the canary pod of [Run it](#run-it) after
+  the run.
+- With nvproxy on, the host filter of each sandbox also admits the calls to the NVIDIA driver. Each
+  capability more than `compute` and `utility` opens more of the driver, so add only what a pod needs.
+
+nvproxy refuses each call to the driver that needs a capability that is not in the list. The role
+installs no driver and gives no GPU to a pod: the role [`nvidia`](../nvidia/README.md) installs the
+driver, and the device plugin of the cluster adds the GPU to the pod.
+
+`runsc flags` calls the flag `nvproxy` a legacy flag, because `runsc` turns nvproxy on by itself when
+the first container of a sandbox has an NVIDIA device. In a pod, the first container is the pause
+container, which has no device. So a GPU pod needs the variable.
 
 ## Move the pin
 
@@ -132,7 +164,6 @@ server needs its own plan, its own review and `gvisor_allow_server: true`.
 
 - Under `runsc`, the seccomp profile of the pod is not loaded in the sandbox (`oci-seccomp` stays
   off). The host filter of gVisor applies in its place.
-- GPU pods cannot use the RuntimeClass: nvproxy is not configured.
 - If a later k3s release finds `runsc` by itself, its base template writes the table of `runsc`,
   and the template of the role adds no second table, so containerd still starts. But the entry of
   k3s has no `ConfigPath`, so the runsc options of the role do not apply. So after each k3s upgrade,
