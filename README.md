@@ -80,8 +80,10 @@ A consumer pins infra at a release tag `vX.Y.Z`, never at `main`. Renovate updat
 
 A caller of a reusable workflow pins `<sha>`, the commit of the tag (`git rev-parse vX.Y.Z^{commit}`),
 with the tag in a comment: the github-actions manager of Renovate writes this form for a digest pin
-(`pinDigests` of [renovate/base.json](renovate/base.json)), and a repository with a supply-chain
-rule refuses a bare tag. Each pin has one owner. The template of dan-petty/github-workflows renders
+(`pinDigests` of
+[renovate/base.json](https://github.com/dan-petty/github-workflows/blob/main/renovate/base.json) of
+dan-petty/github-workflows), and a repository with a supply-chain rule refuses a bare tag. Each pin
+has one owner. The template of dan-petty/github-workflows renders
 the callers `.github/workflows/pr-title.yml` and `.github/workflows/release.yml` of a
 repository, and the copier update of the template moves their
 pins. Renovate moves each other pin, such as the workflow callers in `ci.yml`. A release of infra
@@ -108,11 +110,9 @@ commit subjects of the branch land on `main`. Thus write the pull request title 
 subject as a Conventional Commit. `.github/workflows/pr-title.yml` calls the reusable workflow
 `pr-title.yml` of dan-petty/github-workflows, which checks the title of each pull request into
 `main`. It checks no commit subject: `github/repository.yaml` gives the squash commit the pull
-request title (`squash_merge_commit_title` `PR_TITLE`). The scope is optional. A scope that a title
-gives must be in the input `scopes` of the caller, which holds the scopes of the Copier answer
-`scopes`, and `ci`, `deps`, `docs`, `main` and `spec` of every repository. The template writes the
-`scope/*` labels of `.github/labels.yml` from the same answer. The workflow reads no file, so change
-the scopes with `copier update --data scopes=<scopes>`, not in the caller or in the labels file.
+request title (`squash_merge_commit_title` `PR_TITLE`). The scope is optional and can be
+any name. The template writes the `scope/*` labels of `.github/labels.yml` from the Copier answer
+`scopes`, so change them with `copier update --data scopes=<scopes>`, not in the labels file.
 The next version comes from the types:
 
 | Commit | Next version |

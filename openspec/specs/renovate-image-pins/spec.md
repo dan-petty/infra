@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The shared Renovate preset `renovate/k8s.json` writes the digest of an image next to its tag in the manifests under `k8s/`, and reads the digest of a CloudNativePG image, so a tag that moves in a registry does not change a pull.
+Each image of a Kustomize base or component has one pin, which Renovate updates.
 
 ## Requirements
 

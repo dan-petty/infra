@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shared Kubernetes Kustomize bases, test overlays, CI validation, and Renovate rules for the SearXNG metasearch engine and the Crawl4AI page fetcher under `k8s/bases/`.
+The Kustomize base, the test overlays and the CI validation of the SearXNG metasearch engine under `k8s/bases/`.
 
 ## Requirements
 

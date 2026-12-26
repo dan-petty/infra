@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The titles that the shared Renovate preset `renovate/base.json` gives the update pull requests, so that they pass the title check.
+The release that an update of a base image gives, so that a consumer who pins a release tag gets the image.
 
 ## Requirements
 
