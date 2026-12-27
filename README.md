@@ -55,6 +55,7 @@ The private-data guard of CI refuses each of these values ("Private-data guard")
 | `charts/` | The Helm charts that infra writes, with their test values and unit tests. |
 | `helm/` | The values templates of upstream Helm charts, each with a floating test chart that CI validates against the latest upstream chart. |
 | `ansible/` | The Ansible collection `dan_petty.infra`: `galaxy.yml`, `roles/`, `playbooks/` and its `tests/`. |
+| `collections/` | `requirements.yml`: the collections that `ansible/` depends on, each by its git repository and release tag, for the checks. |
 | `tf/modules/` | OpenTofu modules. |
 | `tf/examples/` | An example for each OpenTofu module. |
 | `renovate/` | Compatibility shims forwarding to the shared Renovate presets in `dan-petty/github-workflows`. |
@@ -161,7 +162,7 @@ gives the inputs, the outputs and the permissions of each workflow.
 | The job `private-data` of `ci.yml` | `private-data.yml`: gitleaks with the shared rules | `Private-data guard / Scan` |
 | The job `k8s-validate` of `ci.yml` | `k8s-validate.yml`: the Kustomize roots, Helm charts and Prometheus rules of infra, with the judgments of `helm/.trivyignore.yaml` and per-chart `.kube-linter-exclude` files ([helm/README.md](helm/README.md)), the tests of the service-repos base and the base browser, and the renders of the public Traefik and OTLP ingest overlays | `K8s run / Validate` and `K8s run / Repository checks` |
 | The job `tofu` of `ci.yml` | `opentofu.yml`: `tofu fmt`, tflint, `trivy config` and `tofu validate` of `tf/`, `trivy config` and `tofu validate` of each folder of `tf/examples/` | `OpenTofu / OpenTofu` |
-| The job `ansible` of `ci.yml` | `ansible.yml`: ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
+| The job `ansible` of `ci.yml` | `ansible.yml`: the install of `collections/requirements.yml`, ansible-lint, the build of the collection and `tests/test-ansible-collection.sh` | `Ansible / Ansible` |
 | The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
 | The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` | `Repository checks / Repository checks` |
 | `pr-title.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
@@ -201,7 +202,7 @@ local run takes it from a clone of that tag next to infra:
 | Private-data guard | `../github-workflows/scripts/private-data-scan.sh dir .` before the other commands, because it also reads their output, such as `.terraform/` and `ansible/.ansible/`. After them, `../github-workflows/scripts/private-data-scan.sh git --log-opts=origin/main..HEAD` scans the new commits only |
 | K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS="$(yq -r '.jobs["k8s-validate"].with["helm-charts"]' .github/workflows/ci.yml)" PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh`, `tests/test-browser-base.sh`, `tests/test-traefik-values.sh`, `tests/test-otel-ingest-values.sh` and `tests/test-agentgateway-bases.sh` |
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
-| Ansible | `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
+| Ansible | `ansible-galaxy collection install -r collections/requirements.yml`, `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
 | Repository checks | `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` |
 

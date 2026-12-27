@@ -67,9 +67,13 @@ Then call a role or a play by its full name, for example
 From the folder `ansible/`, with ansible-core and ansible-lint on `PATH` (the devtools image holds them):
 
 ```sh
+ansible-galaxy collection install -r ../collections/requirements.yml
 ansible-lint
 ansible-galaxy collection build --output-path ..
 ```
+
+The first command installs the dependencies of `galaxy.yml` from their git repositories. Without it,
+`ansible-lint` takes them from Ansible Galaxy, and fails while Galaxy is down.
 
 The build writes `dan_petty-infra-<version>.tar.gz`, with the version of `galaxy.yml`.
 

@@ -21,6 +21,19 @@
       "matchPackageNames": ["mcr.microsoft.com/playwright", "playwright", "playwright-core"],
       "matchFileNames": ["k8s/bases/browser/**"],
       "groupName": "playwright"
+    },
+    {
+      "description": "collections/requirements.yml names the git repository and the release tag of each Ansible collection, so the checks need no Ansible Galaxy (#673). The ansible-galaxy manager reads the tags with the datasource github-tags and gives the URL as the package name, but the lookup needs <owner>/<repository>.",
+      "matchManagers": ["ansible-galaxy"],
+      "matchDatasources": ["github-tags"],
+      "matchPackageNames": ["/^https://github\\.com/.+$/"],
+      "overridePackageName": "{{{replace '^https://github\\.com/(.+?)(\\.git)?$' '$1' packageName}}}",
+      "commitMessageTopic": "{{{replace '^.+/' '' depName}}}"
+    },
+    {
+      "description": "ansible/galaxy.yml and collections/requirements.yml name the same collections and move in one pull request. When galaxy.yml asks for a newer version than the installed one, ansible-lint takes it from Ansible Galaxy.",
+      "matchManagers": ["ansible-galaxy"],
+      "groupName": "ansible collections"
     }
   ]
 }
