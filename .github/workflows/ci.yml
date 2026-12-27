@@ -51,6 +51,7 @@ jobs:
         ansible:
           - *tools
           - ansible/**
+          - collections/requirements.yml
           - tests/test-ansible-collection.sh
 
   private-data:
@@ -170,6 +171,7 @@ jobs:
       lint-directory: ansible
       collection-directory: ansible
       test-script: tests/test-ansible-collection.sh
+      requirements-file: collections/requirements.yml
 
   workflows:
     name: Workflows
