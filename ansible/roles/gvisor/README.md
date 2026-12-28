@@ -19,7 +19,8 @@ The role does these steps on each host:
 3. It holds `runsc` at `gvisor_version` with an apt preference, so a dist-upgrade does not move it,
    and installs it.
 4. It writes `/etc/rancher/k3s/runsc.toml`: `systemd-cgroup = "true"`, because the kubelet uses the
-   systemd cgroup driver, and the options of nvproxy ([Use an NVIDIA GPU](#use-an-nvidia-gpu)).
+   systemd cgroup driver, the platform ([Choose the platform](#choose-the-platform)) and the options of
+   nvproxy ([Use an NVIDIA GPU](#use-an-nvidia-gpu)).
 5. It writes `/var/lib/rancher/k3s/agent/etc/containerd/config-v3.toml.tmpl`. The template starts
    with the k3s base template and adds the runtime `runsc`, which reads the pod annotations
    `dev.gvisor.spec.mount.*` ([Share a volume](#share-a-volume-between-containers)). The role owns
@@ -57,6 +58,7 @@ key values that the files of the role name are in `vars/main.yml`.
 | `gvisor_node_name` | `inventory_hostname` | The Kubernetes node name. Set it when the node name is not the inventory name. |
 | `gvisor_server_group` | `k3s_server` | The inventory group of the k3s servers. |
 | `gvisor_api_host` | The first host of `gvisor_server_group`, else the host itself | The host that runs kubectl for the node checks and the label. |
+| `gvisor_platform` | `systrap` | The platform of `runsc`, for each sandbox of the node: `systrap` or `kvm`. |
 | `gvisor_nvproxy_enabled` | `false` | Turn on nvproxy, the NVIDIA GPU support of `runsc`, for each sandbox of the node. |
 | `gvisor_nvproxy_allowed_driver_capabilities` | `[compute, utility]` | The NVIDIA driver capabilities that a container can use. |
 | `gvisor_k3s_bin` | `/usr/local/bin/k3s` | The k3s binary, which holds kubectl and crictl. |
@@ -103,6 +105,28 @@ error tells it.
 
 containerd gives only the annotations `dev.gvisor.spec.mount.*` to `runsc`. The annotations
 `dev.gvisor.flag.*`, which set flags of `runsc`, have no effect.
+
+## Choose the platform
+
+The platform is the way that `runsc` catches the system calls of a sandbox ([platform
+guide](https://gvisor.dev/docs/user_guide/platforms/)). The default is `systrap`, which works on each
+host. gVisor recommends `kvm` on a physical server only: in a virtual machine, `systrap` is often
+faster, and gVisor does not recommend nested virtualization for production.
+
+To use `kvm`, set this variable in the `host_vars` of the node:
+
+```yaml
+gvisor_platform: kvm
+```
+
+The role stops before its first change when the host has no KVM device. The value applies to each
+sandbox that starts after the run. A sandbox that runs keeps its platform, and the node service does
+not restart. The role starts no sandbox, so start the canary pod of [Run it](#run-it) after the run.
+To go back, set `systrap` and run the role again.
+
+Measure your own workload with the two platforms before you keep `kvm`. For a GPU workload, first read
+the limits of `kvm` in the [GPU guide](https://gvisor.dev/docs/user_guide/gpu/): for example,
+`cudaMallocManaged()` can fail there.
 
 ## Use an NVIDIA GPU
 

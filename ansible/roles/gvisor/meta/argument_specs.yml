@@ -61,6 +61,15 @@ argument_specs:
         description:
           - The host that runs kubectl for the node checks and the label. The default is the first
             host of gvisor_server_group, or the host itself when the group has no host.
+      gvisor_platform:
+        type: str
+        default: systrap
+        choices:
+          - systrap
+          - kvm
+        description:
+          - The platform of runsc, for each sandbox of the node. The platform kvm needs the KVM
+            device of the host. gVisor recommends kvm on a physical server only.
       gvisor_nvproxy_enabled:
         type: bool
         default: false
