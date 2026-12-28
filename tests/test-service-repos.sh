@@ -393,13 +393,17 @@ else
 fi
 
 # The schema describes the CRD: the strict mode refuses an unknown field under spec, so an empty or
-# permissive schema fails this case. The call takes the same options as the call above.
+# permissive schema fails this case. The call takes the same options as the call above. The case
+# requires the error of the unknown field, so a missing schema or a failed run does not pass it.
 mkdir -p "$work/bad-application"
 yq '.spec.bogusField = true' "$work/applications/example.yaml" >"$work/bad-application/example.yaml"
-if kubeconform -strict -summary -schema-location "$crd_schemas" "$work/bad-application" >/dev/null 2>&1; then
+if kubeconform -strict -summary -schema-location "$crd_schemas" "$work/bad-application" \
+  >"$work/bad-application.log" 2>&1; then
   fail "kubeconform refuses an Application with an unknown field"
-else
+elif grep -q "additional properties 'bogusField' not allowed" "$work/bad-application.log"; then
   pass "kubeconform refuses an Application with an unknown field"
+else
+  fail "kubeconform names the unknown field bogusField: $(cat "$work/bad-application.log")"
 fi
 
 echo "$((cases - failures)) of $cases cases passed"
