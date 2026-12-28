@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.3](https://github.com/dan-petty/infra/compare/v0.46.2...v0.46.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **ci:** read the Application schema from the devtools image ([#688](https://github.com/dan-petty/infra/issues/688)) ([e6f837e](https://github.com/dan-petty/infra/commit/e6f837eee366463b607c44ea7902ac0496ccb591))
+
 ## [0.46.2](https://github.com/dan-petty/infra/compare/v0.46.1...v0.46.2) (2026-12-28)
 
 
