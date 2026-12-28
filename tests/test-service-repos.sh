@@ -382,14 +382,28 @@ for bad in '[{"patch": "x"}]' '[{"path": "patch.yaml", "target": {"kind": "Confi
   fi
 done
 
-# kubeconform reads the schema of the CRD Application from the CRDs catalog of datreeio, as the
-# kubeconform step of k8s-validate.yml of dan-petty/github-workflows does.
-crd_schemas='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
-if kubeconform -strict -summary -schema-location default -schema-location "$crd_schemas" \
-  "$work/applications"; then
+# kubeconform reads the schema of the CRD Application from the folder of the devtools image, as the
+# kubeconform step of k8s-validate.yml of dan-petty/github-workflows does. The call names no schema
+# on the network: the test renders objects of the kind Application only.
+crd_schemas='/usr/local/share/kubeconform/crds/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+if kubeconform -strict -summary -schema-location "$crd_schemas" "$work/applications"; then
   pass "kubeconform accepts each generated Application"
 else
   fail "kubeconform accepts each generated Application"
+fi
+
+# The schema describes the CRD: the strict mode refuses an unknown field under spec, so an empty or
+# permissive schema fails this case. The call takes the same options as the call above. The case
+# requires the error of the unknown field, so a missing schema or a failed run does not pass it.
+mkdir -p "$work/bad-application"
+yq '.spec.bogusField = true' "$work/applications/example.yaml" >"$work/bad-application/example.yaml"
+if kubeconform -strict -summary -schema-location "$crd_schemas" "$work/bad-application" \
+  >"$work/bad-application.log" 2>&1; then
+  fail "kubeconform refuses an Application with an unknown field"
+elif grep -q "additional properties 'bogusField' not allowed" "$work/bad-application.log"; then
+  pass "kubeconform refuses an Application with an unknown field"
+else
+  fail "kubeconform names the unknown field bogusField: $(cat "$work/bad-application.log")"
 fi
 
 echo "$((cases - failures)) of $cases cases passed"
