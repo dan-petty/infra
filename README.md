@@ -110,7 +110,7 @@ gives the next version. The merge settings of the repository decide if the pull 
 commit subjects of the branch land on `main`. Thus write the pull request title and each commit
 subject as a Conventional Commit. `.github/workflows/pr-title.yml` calls the reusable workflow
 `pr-title.yml` of dan-petty/github-workflows, which checks the title of each pull request into
-`main`. It checks no commit subject: `github/repository.yaml` gives the squash commit the pull
+`main`. It checks no commit subject: the merge settings give the squash commit the pull
 request title (`squash_merge_commit_title` `PR_TITLE`). The scope is optional and can be
 any name. The template writes the `scope/*` labels of `.github/labels.yml` from the Copier answer
 `scopes`, so change them with `copier update --data scopes=<scopes>`, not in the labels file.
@@ -188,9 +188,9 @@ run on each of these events. Each other check job runs only when a change touche
 tool. A manual run runs every check job.
 
 The check `CI gate` needs each check job and the job `Changes`. It always reports. It fails when
-one of these jobs failed or was cancelled; a skipped job passes. In `github/repository.yaml`, the
-ruleset `main` requires the status checks `CI gate` and `PR title / Semantic PR title`. Thus add
-each new check job to `needs` of the job `gate`.
+one of these jobs failed or was cancelled; a skipped job passes. The ruleset `main`, which the root
+`tf/github/dan-petty` of dan-petty/homelab holds, requires the status checks `CI gate` and
+`PR title / Semantic PR title`. Thus add each new check job to `needs` of the job `gate`.
 
 To run a job locally, run its command from the repository root. The job `K8s run` runs the script
 `scripts/k8s-validate.sh` of dan-petty/github-workflows at the tag of the pin of `ci.yml`, so a

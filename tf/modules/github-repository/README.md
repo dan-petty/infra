@@ -20,13 +20,12 @@ either one (integrations/terraform-provider-github#3664). `devops tf converge` m
 a second ruleset `quality` before it applies, and the module does not manage `quality`. The module creates no secret and no
 webhook, because the state would hold the secret value. An agent sets the
 secret `RELEASE_APP_PRIVATE_KEY` of the environment `release` with `devops repos onboard`, with the
-limit and the review that the README of `tf/github/dan-petty` gives. The module does not replace
-`github/repository.yaml`, which stays the baseline of `devops repos onboard`.
+limit and the review that the README of `tf/github/dan-petty` in dan-petty/homelab gives.
 
 ## Consumers
 
-- The root `tf/github/dan-petty` of this repository, which calls the module by a relative path.
-- The private root of dan-petty/homelab, which pins the module at a release tag.
+- The roots `tf/github/dan-petty` and `tf/github/dan-petty-private` of dan-petty/homelab, which pin
+  the module at a release tag.
 - Each other root module that manages a GitHub repository.
 
 ```hcl
@@ -45,7 +44,7 @@ module "github_repository" {
 
 ## Live rulesets
 
-The defaults write the baseline of `github/repository.yaml`. A repository whose live ruleset `main`
+The defaults of the module are the baseline of a repository. A repository whose live ruleset `main`
 differs from the baseline names the live values, so the first plan after an import shows no change
 (ADR 0041 of dan-petty/devops-cli). Each field below maps to one argument of the provider.
 
@@ -105,7 +104,7 @@ rulesets.
 
 | Name | Type | Default | Description |
 | --- | --- | --- | --- |
-| `settings` | `object` | None | The settings of the repository. Only `name` is required. The variable documents each field, and each default is the baseline of `github/repository.yaml`. |
+| `settings` | `object` | None | The settings of the repository. Only `name` is required. The variable documents each field, and each default is the baseline of a repository. |
 
 `settings.visibility` accepts `public` and `private` and defaults to `private`: a value of
 `internal` fails the validation.
