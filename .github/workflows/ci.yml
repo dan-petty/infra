@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: dan-petty/github-workflows/.github/workflows/changes.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/changes.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
     with:
       filters: |
         tools: &tools
@@ -59,7 +59,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/private-data.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
     secrets:
       PRIVATE_DOMAINS: ${{ secrets.PRIVATE_DOMAINS }}
 
@@ -71,7 +71,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
     with:
       kustomize-roots: |
         k8s/tests/example
@@ -151,7 +151,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).tofu
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/opentofu.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
     with:
       directory: tf
       examples: |
@@ -166,7 +166,7 @@ jobs:
       !cancelled() && fromJSON(needs.changes.outputs.changes).ansible
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/ansible.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
     with:
       lint-directory: ansible
       collection-directory: ansible
@@ -177,7 +177,7 @@ jobs:
     name: Workflows
     permissions:
       contents: read
-    uses: dan-petty/github-workflows/.github/workflows/lint.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/lint.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
 
   # The scripts of infra that test its own files, with the tools of the devtools image. The call has
   # no condition: each script takes seconds.
@@ -186,7 +186,7 @@ jobs:
     permissions:
       contents: read
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@bcfccce2b293b76d1345c0ca2e67654f7d5eb1c4 # v0.28.6
+    uses: dan-petty/github-workflows/.github/workflows/k8s-validate.yml@691ae126daecafb7947d94a8e894ccdd02c90b34 # v0.28.7
     with:
       check-targets: |
         tests/test-k8s-bases.sh 2
