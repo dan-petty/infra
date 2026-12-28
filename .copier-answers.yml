@@ -1,13 +1,11 @@
 # Copier writes this file. Change an answer with `copier update --data <question>=<answer>`, not here.
-_commit: v0.25.0
+_commit: v0.28.1
 _src_path: https://github.com/dan-petty/github-workflows.git
-code_coverage: false
 code_owner: '@dan-petty'
 extra_labels: {}
 private_data_workflow: false
 release_flow: true
 release_type: simple
-required_checks: CI gate
 scope_descriptions:
     ansible: Ansible roles and playbook templates
     argocd: Argo CD ApplicationSet and AppProject templates
