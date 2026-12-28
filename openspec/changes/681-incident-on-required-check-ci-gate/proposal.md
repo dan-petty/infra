@@ -10,19 +10,22 @@ error for each of the 4 generated Applications, and the jobs `K8s run / Reposito
 `CI gate` failed although no manifest is wrong. The failure reproduces in this checkout: the same 4
 errors, `56 of 57 cases passed`.
 
+The fix on the data side is in dan-petty/devtools#602, which puts the schemas in
+`/usr/local/share/kubeconform` of the devtools image from release 1.20.0, and in
+dan-petty/github-workflows#354, which pins that image and reads the folder. This issue waits for
+their release, because the test runs in the image of that workflow.
+
 ## What Changes
 
-- Add `tests/schemas/argoproj.io/application_v1alpha1.json`: the file of that name of
-  datreeio/CRDs-catalog at commit `b2fda0af6c83ddb67f0f3190d0170c5daac622e6` (blob
-  `e3f84ef58fa00c2a422862f53f0a6df1517d4746`), byte for byte.
-- Add `tests/schemas/README.md` with the source, the commit and the steps to update the copy.
-- `tests/test-service-repos.sh`: give kubeconform the schema location of this repository first and
-  keep `default` after it, and correct the comment above the call.
+- `tests/test-service-repos.sh`: give kubeconform the one schema location
+  `/usr/local/share/kubeconform/crds/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json` of
+  the devtools image, and delete `-schema-location default`. Correct the comment above the call: the
+  schema of the `Application` comes from the image, and the call names no schema on the network.
 - `tests/test-service-repos.sh`: add the case that an Application with an unknown field under `spec`
-  fails kubeconform with that schema location, so a permissive or empty fixture cannot pass.
-- The spec `service-repos` gains the requirements that the repository pins the Application schema,
-  that the test validates each generated Application from it with no request for a schema, and that
-  an Application which does not conform fails the check.
+  fails kubeconform with that location, so an empty or permissive schema cannot pass.
+- The spec `service-repos` gains the requirements that the test validates each generated Application
+  from the folder of the devtools image with no schema location on the network, and that an
+  Application which does not conform fails the check.
 - The change fits one pull request.
 
 ## Capabilities
@@ -33,61 +36,51 @@ None.
 
 ### Modified Capabilities
 
-- `service-repos`: the schema of the Application is pinned in the repository, the test
-  `tests/test-service-repos.sh` validates each generated Application from it with no request for a
-  schema, and an Application that does not conform to it fails the check.
+- `service-repos`: the test `tests/test-service-repos.sh` validates each generated Application from
+  the schema in `/usr/local/share/kubeconform` of the devtools image, names no schema location on
+  the network, and fails an Application that does not conform to the schema.
 
 ## Impact
 
-- Tests: `tests/test-service-repos.sh`, and the new folder `tests/schemas/`.
+- Tests: `tests/test-service-repos.sh`. No file is added.
 - Checks: the job `K8s run / Repository checks` of `.github/workflows/ci.yml` runs the test through
   `k8s-validate.yml` of dan-petty/github-workflows. The change edits no workflow.
-- Dependencies: no new tool. kubeconform already runs the check.
+- Dependencies: the devtools image from release 1.20.0, which holds `/usr/local/share/kubeconform`
+  (#602), and the release of dan-petty/github-workflows that pins it (#354). kubeconform already
+  runs the check, so the change adds no tool.
 
 ## Feasibility
 
 **Premise verdict:** holds
-
-Confirmed in this checkout on 2026-12-28:
 
 - The failure: `tests/test-service-repos.sh` exits 1 with kubeconform v0.8.0 and prints, for each of
   `example`, `minimal`, `tenant-example` and `tenant-minimal`, `failed downloading schema at
   https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/argoproj.io/application_v1alpha1.json:
   ... giving up after 3 attempt(s)`, then `Summary: 4 resources found in 4 files - Valid: 0,
   Invalid: 0, Errors: 4, Skipped: 0`, `FAIL kubeconform accepts each generated Application` and
-  `56 of 57 cases passed`. The one location template is `tests/test-service-repos.sh:387`.
-- The fix: with a copy of the schema at `tests/schemas/argoproj.io/application_v1alpha1.json` and the
-  call `kubeconform -strict -summary -schema-location
-  "$root/tests/schemas/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" -schema-location
-  default`, the same test run with `HTTPS_PROXY=http://127.0.0.1:9`, which refuses each connection,
-  exits 0 and prints `Summary: 4 resources found in 4 files - Valid: 4, Invalid: 0, Errors: 0,
-  Skipped: 0` and `57 of 57 cases passed`. The run made no request for a schema.
-- The negative case: kubeconform v0.8.0 with that schema location exits 1 for an Application with
-  `spec.bogusField: true` (`at '/spec': additional properties 'bogusField' not allowed`) and for one
-  with `spec.project` a list (`at '/spec/project': got array, want string`).
+  `56 of 57 cases passed`. The two schema locations are `tests/test-service-repos.sh:387-388`.
+- The location: dan-petty/devtools#602 puts the schema of each kind at
+  `/usr/local/share/kubeconform/crds/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json` in
+  release 1.20.0, and dan-petty/github-workflows#354 pins that image and reads the folder. The
+  comment of the issue gives the one location of the call and the deletion of
+  `-schema-location default`.
 - The option: the `Readme.md` of yannh/kubeconform ("Overriding schemas location") says that
   `-schema-location` takes an HTTP(s) URL or a local filesystem path, that a value which ends with
   `.json` is a Go template of the schema file name, and that kubeconform reads `HTTPS_PROXY`. It
   documents `{{.Group}}`, `{{.ResourceKind}}` and `{{.ResourceAPIVersion}}` as the variables.
-- The fixture: the GitHub contents API answers for `argoproj.io/application_v1alpha1.json` of
-  datreeio/CRDs-catalog at commit `b2fda0af6c83ddb67f0f3190d0170c5daac622e6` (2026-12-27) with 423308
-  bytes and blob `e3f84ef58fa00c2a422862f53f0a6df1517d4746`; the copy of the test run has that
-  `git hash-object`. The file is a JSON Schema of the object, with `type`, `properties`, `required`
-  and `description`.
-- The hooks of `.pre-commit-config.yaml`: `check-json` reads the file, `check-added-large-files`
-  allows 500 kB by default and the file has 413 KiB, so no hook refuses it.
-- The image: the job `K8s run / Repository checks` runs in the devtools image of the shared workflow
-  at the pin of `.github/workflows/ci.yml` (`v0.28.3`), which is
-  `ghcr.io/dan-petty/devtools:1.19.10`. The folder `/usr/local/share/kubeconform` arrives with
-  devtools `v1.20.0`, released at 2026-12-28T03:03Z after that pin; dan-petty/github-workflows#354,
-  open on 2026-12-28, moves the shared workflow to read that folder. The change therefore keeps the
-  schema in this repository, and the check works as it stands in the image of the current pin.
-- The tools of the test, kustomize, yq, helm and kubeconform, ran here; the two offline runs above
-  need no cluster and no other repository.
+- The negative case: kubeconform v0.8.0 with a local schema location exits 1 for an Application
+  with `spec.bogusField: true` (`at '/spec': additional properties 'bogusField' not allowed`) and
+  for one with `spec.project` a list (`at '/spec/project': got array, want string`).
+- The pin: `.github/workflows/ci.yml` at `39ad74b` calls the reusable workflows of
+  dan-petty/github-workflows at `v0.28.2`, whose devtools image predates release 1.20.0. The folder
+  `/usr/local/share/kubeconform` is not in this checkout, so the run of the changed test waits for
+  the release of #602 and #354 and the pin move of `ci.yml`.
+- The tools of the test, kustomize, yq, helm and kubeconform, run in this checkout. The full test
+  run needs the devtools image that holds the folder.
 
 ## Existing Tool Considered
 
-kubeconform runs this check today and takes a local path in `-schema-location`, and the check
-already names the schema it needs. The change adopts no new tool or library: the repository cost is
-one pinned JSON file and a few lines of the existing test, with no program to build, keep or fix. The
+kubeconform runs this check today and takes a local path in `-schema-location`, and the devtools
+image now holds the schema it needs. The change adopts no new tool or library: the repository cost
+is a few lines of the existing test, with no fixture and no program to build, keep or fix. The
 change deletes no internal code.
