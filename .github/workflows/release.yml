@@ -27,7 +27,7 @@ jobs:
     name: Release
     # The pin of a long tag can be longer than 120 characters.
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/release.yml@cf66b3d3ff4d977b91a9d5e41c4cf68f6d6ca337 # v0.25.0
+    uses: dan-petty/github-workflows/.github/workflows/release.yml@52fb6a903336fd75182d2a96d4df08c8e61d5ca0 # v0.28.1
     # The token of the release App writes the release; the job token gets no permission.
     permissions: {}
     secrets:
@@ -44,7 +44,7 @@ jobs:
     if: ${{ !cancelled() && needs.release.outputs.release_created == 'true' }}
     # The pin of a long tag can be longer than 120 characters.
     # yamllint disable-line rule:line-length
-    uses: dan-petty/github-workflows/.github/workflows/advisories.yml@cf66b3d3ff4d977b91a9d5e41c4cf68f6d6ca337 # v0.25.0
+    uses: dan-petty/github-workflows/.github/workflows/advisories.yml@52fb6a903336fd75182d2a96d4df08c8e61d5ca0 # v0.28.1
     permissions:
       contents: read
     with:
