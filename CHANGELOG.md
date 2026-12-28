@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/dan-petty/infra/compare/v0.46.3...v0.47.0) (2026-12-28)
+
+
+### Features
+
+* **gvisor:** add a platform option to the gVisor role ([#694](https://github.com/dan-petty/infra/issues/694)) ([445cc60](https://github.com/dan-petty/infra/commit/445cc6066541f71d7dd3b3b971feaf280b1976d5)), refs [#693](https://github.com/dan-petty/infra/issues/693)
+
 ## [0.46.3](https://github.com/dan-petty/infra/compare/v0.46.2...v0.46.3) (2026-12-28)
 
 
