@@ -15,6 +15,10 @@ gvisor_key_fingerprint: 6F1D F85E 3A71 C249 18E7 27D5 6FC6 D554 E32B D943
 # so dpkg never asks about it.
 gvisor_runsc_config: /etc/rancher/k3s/runsc.toml
 
+# The kernel has this entry when the KVM module made the KVM device. runsc opens the device with the
+# platform kvm. Without it, no sandbox starts.
+gvisor_kvm_sysfs: /sys/class/misc/kvm
+
 # The pod annotations that containerd gives to runsc (pod_annotations in files/config-v3.toml.tmpl).
 gvisor_pod_annotations:
   - dev.gvisor.spec.mount.*

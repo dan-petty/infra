@@ -30,6 +30,11 @@ gvisor_api_host: "{{ groups[gvisor_server_group] | default([inventory_hostname],
 # runs on a server only when a reviewed change sets this value to true.
 gvisor_allow_server: false
 
+# How runsc catches the system calls of a sandbox: systrap or kvm. It applies to each sandbox of the
+# node. gVisor recommends kvm on a physical server and systrap in a virtual machine (README.md,
+# "Choose the platform").
+gvisor_platform: systrap
+
 # The NVIDIA GPU support of runsc (nvproxy) and the NVIDIA driver capabilities that a container can
 # use. Both apply to each sandbox of the node: with nvproxy on, no sandbox starts on a node that
 # has no NVIDIA driver or a driver that the pinned runsc does not support (README.md, "Use an NVIDIA

@@ -1,8 +1,9 @@
 ---
 # Test of the role gvisor: the node name and the API host follow their sources, the apt suite follows
 # the version that a play sets, the API host is the host itself when the server group has no host,
-# the role accepts only the runtime entry that it sets, the runsc options keep nvproxy off unless a
-# play turns it on, and the role refuses a k3s server unless a play sets gvisor_allow_server. The
+# the role accepts only the runtime entry that it sets, the runsc options keep nvproxy off and the
+# platform systrap unless a play sets them, the role refuses the platform kvm on a host with no KVM
+# device, and the role refuses a k3s server unless a play sets gvisor_allow_server. The
 # import has `when: false`, so no task of the role runs, but the play still gets the defaults of the
 # role.
 - name: Check that the node name and the API host follow their sources
@@ -132,9 +133,10 @@
         name: dan_petty.infra.gvisor
       when: false
 
-    - name: Check that the defaults keep nvproxy off
+    - name: Check that the defaults keep nvproxy off and the platform systrap
       ansible.builtin.assert:
         that:
+          - gvisor_platform == 'systrap'
           - gvisor_nvproxy_enabled == false
           - gvisor_nvproxy_allowed_driver_capabilities == ['compute', 'utility']
           - gvisor_test_options == gvisor_test_expected
@@ -144,6 +146,7 @@
         gvisor_test_expected:
           - "[runsc_config]"
           - systemd-cgroup = "true"
+          - platform = "systrap"
           - nvproxy = "false"
           - nvproxy-allowed-driver-capabilities = "compute,utility"
 
@@ -159,6 +162,7 @@
         gvisor_test_expected:
           - "[runsc_config]"
           - systemd-cgroup = "true"
+          - platform = "systrap"
           - nvproxy = "true"
           - nvproxy-allowed-driver-capabilities = "compute,utility,graphics"
       loop:
@@ -170,6 +174,50 @@
           capabilities: compute,utility,graphics
       loop_control:
         label: "{{ item.case }}"
+
+    - name: Check the runsc options with the platform kvm
+      ansible.builtin.assert:
+        that:
+          - "'platform = \"kvm\"' in gvisor_test_options"
+        fail_msg: "The role writes {{ gvisor_test_options | to_json }}"
+        quiet: true
+      vars:
+        gvisor_platform: kvm
+
+# No sandbox starts with the platform kvm on a host with no KVM device. The check reads a path that
+# does not exist, so a KVM device of the controller does not change the result.
+- name: Check that the gvisor role refuses the platform kvm on a host with no KVM device
+  hosts: gvisor_nodes
+  gather_facts: false
+  connection: local
+  check_mode: true
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    ansible_facts:
+      architecture: x86_64
+    devops_infra_node_service: k3s-agent
+    gvisor_node_role: agent
+    gvisor_platform: kvm
+  tasks:
+    - name: Run the gvisor role with no KVM device
+      block:
+        - name: Run the gvisor role
+          ansible.builtin.include_role:
+            name: dan_petty.infra.gvisor
+          vars:
+            gvisor_kvm_sysfs: /sys/class/misc/no-such-device
+      rescue:
+        - name: Keep the failure
+          ansible.builtin.set_fact:
+            gvisor_kvm_failed_msg: "{{ ansible_failed_result.msg }}"
+
+    - name: Check that the role named the missing device
+      ansible.builtin.assert:
+        that:
+          - gvisor_kvm_failed_msg is defined
+          - "'/sys/class/misc/no-such-device' in gvisor_kvm_failed_msg"
+        fail_msg: "The role did not stop at the KVM check: {{ gvisor_kvm_failed_msg | default('no failure') }}"
+        quiet: true
 
 # The role has a gate that keeps a k3s server out: the assert of the role names gvisor_node_role and
 # gvisor_allow_server. The next plays run the role itself on the controller, in check mode, with the

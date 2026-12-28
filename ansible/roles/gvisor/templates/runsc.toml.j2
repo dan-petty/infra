@@ -5,6 +5,8 @@
   # The kubelet uses the systemd cgroup driver, and all runtimes must use the same driver. containerd
   # reads the driver of runsc from this key (runsc default: false).
   systemd-cgroup = "true"
+  # How runsc catches the system calls of a sandbox (gvisor_platform).
+  platform = "{{ gvisor_platform }}"
   # The NVIDIA GPU support of runsc, for each sandbox of the node (gvisor_nvproxy_enabled).
   nvproxy = "{{ gvisor_nvproxy_enabled | bool | lower }}"
   # The NVIDIA driver capabilities that a container can use.

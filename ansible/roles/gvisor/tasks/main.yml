@@ -32,6 +32,27 @@
       {{ gvisor_cgroup2.stat.exists }}.
     quiet: true
 
+# With the platform kvm, runsc opens the KVM device of the host for each sandbox. On a host that has
+# no such device, no sandbox starts, and the later checks of the role do not find this fault.
+- name: Read the state of the KVM device
+  ansible.builtin.stat:
+    path: "{{ gvisor_kvm_sysfs }}"
+  register: gvisor_kvm_stat
+  changed_when: false
+  check_mode: false
+  when: gvisor_platform == 'kvm'
+
+- name: Check that the host has the KVM device of the platform kvm
+  ansible.builtin.assert:
+    that:
+      - gvisor_kvm_stat.stat.exists
+    fail_msg: >-
+      {{ inventory_hostname }} has no KVM device ({{ gvisor_kvm_sysfs }} is missing), so no sandbox starts with
+      gvisor_platform: kvm. Load the KVM module of the CPU, or set gvisor_platform: systrap. The play
+      changed nothing.
+    quiet: true
+  when: gvisor_platform == 'kvm'
+
 # The key file of the role is the key that a person checked (vars/main.yml).
 - name: Check the gVisor signing key of the role
   ansible.builtin.assert:
