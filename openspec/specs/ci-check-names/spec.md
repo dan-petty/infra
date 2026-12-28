@@ -7,7 +7,7 @@ The checks of `ci.yml` that a ruleset can require keep one name, whether their w
 ## Requirements
 
 ### Requirement: One gate check reports the result of every check job
-The job `gate` of `.github/workflows/ci.yml` SHALL report `CI gate`, run with `if: always()` and need `changes` and each job that runs or calls a check. It SHALL fail when a needed job fails or is cancelled. It SHALL pass when each needed job succeeds or is skipped. `github/repository.yaml` SHALL require `CI gate` and `PR title / Semantic PR title` of GitHub Actions in the ruleset `main`.
+The job `gate` of `.github/workflows/ci.yml` SHALL report `CI gate`, run with `if: always()` and need `changes` and each job that runs or calls a check. It SHALL fail when a needed job fails or is cancelled. It SHALL pass when each needed job succeeds or is skipped. The ruleset `main`, which the root `tf/github/dan-petty` of dan-petty/homelab holds, SHALL require `CI gate` and `PR title / Semantic PR title` of GitHub Actions.
 
 #### Scenario: A change of documents only
 - **WHEN** a pull request changes only `README.md`
