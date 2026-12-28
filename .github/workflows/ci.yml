@@ -194,9 +194,9 @@ jobs:
         tests/test-cloudflare-public-ingress-module.sh 3
       timeout-minutes: 10
 
-  # The one check of this workflow that a ruleset requires (github/repository.yaml). It always
-  # reports, and it fails when a needed job failed or was cancelled. A skipped job passes. Add each
-  # new check job to needs.
+  # The one check of this workflow that the ruleset main requires (root tf/github/dan-petty of
+  # dan-petty/homelab). It always reports, and it fails when a needed job failed or was cancelled. A
+  # skipped job passes. Add each new check job to needs.
   gate:
     name: CI gate
     needs:

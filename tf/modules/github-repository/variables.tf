@@ -1,7 +1,7 @@
 variable "settings" {
   description = <<-EOT
     The settings of one GitHub repository. Each field after name is optional, and its default is the
-    baseline of github/repository.yaml in this repository.
+    baseline of a repository.
 
     - name: the name of the repository.
     - description: the description of the repository.
