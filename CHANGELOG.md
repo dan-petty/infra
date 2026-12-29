@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.1](https://github.com/dan-petty/infra/compare/v0.47.0...v0.47.1) (2026-12-29)
+
+
+### Performance Improvements
+
+* **helm:** raise trivy-operator default scan job CPU limit to 2 ([#701](https://github.com/dan-petty/infra/issues/701)) ([58cbb3a](https://github.com/dan-petty/infra/commit/58cbb3a1cf1f5f43ddd455a7784a5d00e8a3bf08)), refs [#700](https://github.com/dan-petty/infra/issues/700)
+
 ## [0.47.0](https://github.com/dan-petty/infra/compare/v0.46.3...v0.47.0) (2026-12-28)
 
 
