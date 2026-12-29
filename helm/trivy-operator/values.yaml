@@ -32,6 +32,13 @@ trivy:
   ignoreUnfixed: true
   timeout: 15m0s
   storageClassEnabled: false
+  resources:
+    requests:
+      cpu: 100m
+      memory: 100M
+    limits:
+      cpu: "2"
+      memory: 500M
   server:
     podSecurityContext:
       runAsNonRoot: true
