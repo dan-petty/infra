@@ -40,6 +40,6 @@ repos:
         args: [--fix=lf]
 
   - repo: https://github.com/dan-petty/github-workflows
-    rev: 691ae126daecafb7947d94a8e894ccdd02c90b34 # frozen: v0.28.7
+    rev: 3fa57aaf395fa51841d4d974c0136a0037c974ba # frozen: v0.29.0
     hooks:
       - id: private-data-guard
