@@ -2,7 +2,7 @@
 
 ## Why
 
-The judgment `GCP-0057` in `tf/.trivyignore.yaml` expires on 2027-01-02 (#251). Then the `trivy config` step of the job `OpenTofu` fails on `tf/examples/gcp`, so `CI gate` fails. The 14 days of the rule for a finding with no released fix ended on 2026-12-06, so a renewal needs a decision of the owner.
+The judgment `GCP-0057` in `tf/.trivyignore.yaml` expires on 2027-01-02 (#705). Then the `trivy config` step of the job `OpenTofu` fails on `tf/examples/gcp`, so `CI gate` fails. The 14 days of the rule for a finding with no released fix ended on 2026-12-06, so a renewal needs a decision of the owner.
 
 ## What Changes
 
