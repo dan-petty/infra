@@ -18,14 +18,14 @@ misconfigurations:
   # A false finding: the private-cluster submodule of the GKE module sets
   # workload_metadata_config.mode to GKE_METADATA in a dynamic block of node_config, and trivy does
   # not expand a dynamic block in node_config. The same value in a static block passes the check.
-  # On 2026-12-02 trivy 0.77.0, published on 2026-12-01, was the newest release and still reported
-  # the finding. The 14 days that need no owner decision end on 2026-12-06, so the owner decided on
-  # 2026-12-02 to renew the entry to 2027-01-02 (#363).
+  # On 2026-12-30 trivy 0.77.0 and version 47.2.0 of the GKE module were the newest releases, and
+  # trivy still reported the finding. The 14 days that need no owner decision ended on 2026-12-06,
+  # so the owner decided on 2026-12-30 to renew the entry to 2027-02-02 (#251).
   - id: GCP-0057
     paths:
       - terraform-google-modules/kubernetes-engine/google/modules/private-cluster/modules/private-cluster/cluster.tf
     statement: >-
       False finding: trivy does not expand the dynamic workload_metadata_config block of the GKE
-      private-cluster submodule, which sets mode GKE_METADATA; the owner renewed it on 2026-12-02
-      to 2027-01-02 (dan-petty/infra#251)
-    expired_at: 2027-01-02
+      private-cluster submodule, which sets mode GKE_METADATA; the owner renewed it on 2026-12-30
+      to 2027-02-02 (dan-petty/infra#251)
+    expired_at: 2027-02-02
