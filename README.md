@@ -1,9 +1,14 @@
 # infra
 
-Infrastructure templates: OpenTofu modules for EKS, AKS, GKE and GitHub, Ansible roles for k3s,
-Kustomize bases and Helm values, validated in CI. They are for engineers who run a Kubernetes
-platform and want tested defaults. Each release has a version tag, and a consumer pins that tag. A
-private k3s homelab uses the templates in this way.
+Tested infrastructure templates for people who run a Kubernetes platform and want good defaults to
+start from: OpenTofu modules for EKS, AKS, GKE and GitHub, Ansible roles for k3s, Kustomize bases
+and Helm values. Every change is checked in CI.
+
+Each release has a version tag, so you can pin the one you tested and move up when you're ready. I
+use the templates the same way for my own k3s homelab.
+
+Built by [Daniel Petty](https://danielpetty.com), who takes on consulting work in Kubernetes, CI/CD
+and DevSecOps.
 
 ## What is in here
 
@@ -19,7 +24,7 @@ private k3s homelab uses the templates in this way.
 | Kustomize (`k8s/`) | Bases such as Valkey, cloudflared, SearXNG and the Gateway API CRDs; components for network policy, admission policy and gVisor |
 | Nodes (`ansible/`) | The roles `common`, `k3s_server`, `k3s_agent`, `nvidia`, `gvisor`, `cpu_tuning` and `data_disk`, and generic playbooks |
 
-To see what a template gives, render it from a clone. This needs no cluster:
+You can try a template without a cluster. Clone the repository and render one:
 
 ```sh
 git clone https://github.com/dan-petty/infra.git
@@ -30,20 +35,20 @@ To use a template, pin it at a release tag ("Pin a release").
 
 ## Which templates are here
 
-A template that two or more consumers use, or a platform stack that any service can use, is here. A
-template of one consumer stays with that consumer (devops-cli ADR 0032, "Infrastructure templates
-live in four homes"). The live OpenTofu roots are in a private repository, not in this public
-template repository (#477). The reusable GitHub Actions workflows and the Copier template of a new
-repository are in [dan-petty/github-workflows](https://github.com/dan-petty/github-workflows),
-which releases only when they change.
+A template belongs here when two or more projects use it, or when it's a platform part that any
+service can use. A template that only one project uses stays with that project
+([the decision and its reasons](https://github.com/dan-petty/devops-cli/blob/main/docs/adr/0032-infrastructure-templates-live-in-four-homes.md)).
+The OpenTofu code that runs my own accounts is in a private repository. The reusable GitHub Actions
+workflows and the template for a new repository are in
+[dan-petty/github-workflows](https://github.com/dan-petty/github-workflows).
 
 ## infra holds no private data
 
-infra is public. It holds no secret and no value of one environment: no real domain, no host or
-node name, no private address, no device path, no inventory, no Secret and no token. Templates,
+This repository is public, so it holds no secrets and nothing about a real environment: no real
+domain, host or node name, private address, device path, inventory or token. Templates,
 tests and documents use the placeholder `<domain>`, the domain `example.com` and the RFC 5737
-addresses 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. The consumer gives its own values.
-The private-data guard of CI refuses each of these values ("Private-data guard").
+addresses 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. You supply your own values.
+A check in CI refuses real ones ("Private-data guard").
 
 ## Layout
 
