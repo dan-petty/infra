@@ -13,7 +13,7 @@ values of a test: `example.com` and RFC 5737 addresses. An example has no backen
 | `cloudflare` | `cloudflare-public-ingress` | In `cloudflare.tfvars.example`. |
 
 The examples `aws`, `azure`, `gcp` and `github` configure the provider of their cloud or service,
-pin its exact version in `versions.tf`, and pin each provider of the modules in
+pin its exact version in `versions.tofu`, and pin each provider of the modules in
 `.terraform.lock.hcl`. Each one declares the inputs of its module as variables, and
 `<folder>.tfvars.example` gives a value to each variable. For a cloud example, in an infra checkout,
 devops-cli `devops tf deploy-cloud -p <folder>` runs `tofu init` and `tofu apply` in the example
