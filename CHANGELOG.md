@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.3](https://github.com/dan-petty/infra/compare/v0.47.2...v0.47.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **tf:** enforce OpenTofu minimum version in .tofu files ([#717](https://github.com/dan-petty/infra/issues/717)) ([911e0f8](https://github.com/dan-petty/infra/commit/911e0f806f866ddb9deca7fe51bbc58256f81bb7))
+
 ## [0.47.2](https://github.com/dan-petty/infra/compare/v0.47.1...v0.47.2) (2026-12-30)
 
 
