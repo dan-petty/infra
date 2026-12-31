@@ -44,6 +44,14 @@ jobs:
           - k8s/**
           - charts/**
           - helm/**
+        agent-sandbox:
+          - *tools
+          - ansible/roles/gvisor/defaults/main.yml
+          - k8s/bases/agent-sandbox/**
+          - k8s/components/gvisor-runtimeclass/**
+          - k8s/tests/agent-sandbox/**
+          - tests/agent-sandbox/**
+          - tests/test-agent-sandbox.sh
         tofu:
           - *tools
           - .tflint.hcl
@@ -99,6 +107,7 @@ jobs:
         k8s/tests/agentgateway-controller
         k8s/tests/agentgateway-public
         k8s/tests/agentgateway-private
+        k8s/tests/agent-sandbox
       helm-charts: |
         charts/example
         charts/service-tenant
@@ -194,6 +203,27 @@ jobs:
         tests/test-cloudflare-public-ingress-module.sh 3
       timeout-minutes: 10
 
+  # The attacks on the base agent-sandbox, on a k3s cluster with gVisor that lives in this runner. The
+  # test starts containers of its own, so it runs on the runner and not in the devtools image.
+  agent-sandbox:
+    name: Agent sandbox
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).agent-sandbox
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Attack the sandbox on a throwaway cluster
+        timeout-minutes: 12
+        run: tests/test-agent-sandbox.sh
+
   # The one check of this workflow that the ruleset main requires (root tf/github/dan-petty of
   # dan-petty/homelab). It always reports, and it fails when a needed job failed or was cancelled. A
   # skipped job passes. Add each new check job to needs.
@@ -207,6 +237,7 @@ jobs:
       - ansible
       - workflows
       - repository-checks
+      - agent-sandbox
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

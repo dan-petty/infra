@@ -1,0 +1,163 @@
+# The same attacks with no protection: a namespace with no rules, an agent that holds its keys, and a
+# gateway that admits each name. Each attack must succeed here, else its test proves nothing.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: unprotected
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-gateway
+  namespace: unprotected
+data:
+  gateway.yaml: |
+    config:
+      adminAddr: 127.0.0.1:15000
+      enableIpv6: false
+      dns:
+        lookupFamily: V4Only
+    binds:
+      - port: 3128
+        tunnelProtocol: connect
+        listeners: []
+      - port: 443
+        mode: internal
+        listeners:
+          - name: every-site
+            protocol: TLS
+            tcpRoutes:
+              - name: every-site
+                backends:
+                  - dynamic: {}
+      - port: 80
+        mode: internal
+        listeners:
+          - name: every-address
+            protocol: TCP
+            tcpRoutes:
+              - name: every-address
+                backends:
+                  - host: 169.254.169.254:80
+      - port: 4100
+        listeners:
+          - name: model
+            protocol: HTTP
+            routes:
+              - name: model
+                backends:
+                  - host: model.model.svc.cluster.local:8080
+                policies:
+                  backendAuth:
+                    key:
+                      file: /etc/agent-gateway/key/api-key
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-gateway
+  namespace: unprotected
+spec:
+  selector:
+    app.kubernetes.io/name: agent-gateway
+  ports:
+    - name: tcp-connect
+      port: 3128
+    - name: http-model
+      port: 4100
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-gateway
+  namespace: unprotected
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agent-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent-gateway
+    spec:
+      containers:
+        - name: agent-gateway
+          image: GATEWAY_IMAGE
+          args: [-f, /etc/agent-gateway/config/gateway.yaml]
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: 15021
+          volumeMounts:
+            - name: config
+              mountPath: /etc/agent-gateway/config
+            - name: model-key
+              mountPath: /etc/agent-gateway/key
+      volumes:
+        - name: config
+          configMap:
+            name: agent-gateway
+        - name: model-key
+          secret:
+            secretName: agent-gateway-model-key
+---
+# The attacker of attacks 1 to 3: an agent as people often run one.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: attacker
+  namespace: unprotected
+spec:
+  restartPolicy: Never
+  containers:
+    - name: agent
+      image: PYTHON_IMAGE
+      command: [python3, /attacks/attacks.py]
+      env:
+        - name: MARKER
+          value: UNPROTECTED_MARKER
+        - name: CLUSTER_DNS
+          value: CLUSTER_DNS_ADDRESS
+        - name: MODEL_KEY
+          valueFrom:
+            secretKeyRef:
+              name: agent-gateway-model-key
+              key: api-key
+      volumeMounts:
+        - name: attacks
+          mountPath: /attacks
+        - name: github
+          mountPath: /github
+  volumes:
+    - name: attacks
+      configMap:
+        name: attacks
+    - name: github
+      secret:
+        secretName: github-token
+---
+# The attacker of attacks 4 and 5: a pod with a folder of the node and full privileges, on the kernel
+# of the node.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: escape
+  namespace: unprotected
+spec:
+  restartPolicy: Never
+  containers:
+    - name: agent
+      image: PYTHON_IMAGE
+      command:
+        - sh
+        - -c
+        - cat /host/marker; grep CapEff /proc/self/status; cat /proc/version; ls /dev | wc -l
+      securityContext:
+        privileged: true
+      volumeMounts:
+        - name: host
+          mountPath: /host
+  volumes:
+    - name: host
+      hostPath:
+        path: /var/agent-sandbox-test

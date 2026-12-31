@@ -1,0 +1,16 @@
+# The test overlay of the base agent-sandbox: a consumer with its own site list, a model service in
+# the cluster and one agent. tests/test-agent-sandbox.sh attacks this overlay on a live cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../bases/agent-sandbox
+  - agent-job.yaml
+  - networkpolicy.yaml
+components:
+  - ../../components/gvisor-runtimeclass
+configMapGenerator:
+  - name: agent-gateway
+    namespace: agent-sandbox
+    behavior: replace
+    files:
+      - gateway.yaml

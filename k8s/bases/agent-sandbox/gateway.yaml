@@ -1,0 +1,50 @@
+# The two ways out of the sandbox, on agentgateway in its standalone mode. A consumer replaces this
+# file (README.md, "Use it").
+config:
+  # The admin page answers in the pod only.
+  adminAddr: 127.0.0.1:15000
+  # The egress policy admits public IPv4 addresses only.
+  dns:
+    lookupFamily: V4Only
+binds:
+  # 1. Listed sites. An agent sends `CONNECT <host>:443`. The gateway reads the server name of the TLS
+  #    handshake and connects only to a name of `hostnames`. It does not decrypt the connection. It
+  #    writes one log line for each name that it refuses.
+  - port: 3128
+    tunnelProtocol: connect
+    listeners: []
+  # No socket: the target of each `CONNECT <host>:443`. A `CONNECT` to another port finds no bind.
+  - port: 443
+    mode: internal
+    listeners:
+      - name: listed-sites
+        protocol: TLS
+        tcpRoutes:
+          - name: listed-sites
+            # Write exact names. A site that accepts uploads can receive data from an agent.
+            hostnames:
+              - pypi.org
+              - files.pythonhosted.org
+              - registry.npmjs.org
+            backends:
+              - dynamic: {}
+  # 2. The model service. The gateway replaces the `Authorization` header with the key of the Secret
+  #    `agent-gateway-model-key`, so an agent uses the model and never holds the key. Only the listed
+  #    paths get the key.
+  - port: 4100
+    listeners:
+      - name: model
+        protocol: HTTP
+        routes:
+          - name: model
+            matches:
+              - path:
+                  exact: /v1/chat/completions
+                method: POST
+            policies:
+              backendTLS: {}
+              backendAuth:
+                key:
+                  file: /etc/agent-gateway/key/api-key
+            backends:
+              - host: model.example.com:443

@@ -1,0 +1,92 @@
+# One agent. Copy it, and change the image, the command and the limits of the container `agent`.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent
+  namespace: agent-sandbox
+  annotations:
+    ignore-check.kube-linter.io/no-liveness-probe: An agent runs to its end and serves no traffic.
+    ignore-check.kube-linter.io/no-readiness-probe: An agent runs to its end and serves no traffic.
+spec:
+  ttlSecondsAfterFinished: 3600
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent
+    spec:
+      restartPolicy: Never
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      # An agent has no name service. The gateway looks up the names of the listed sites.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers:
+          - 127.0.0.1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # The network rules of a new pod can come after its first container starts. This container ends
+        # when the gateway answers and the Kubernetes API does not, so the agent starts behind the
+        # rules.
+        - name: wait-for-network-rules
+          image: docker.io/library/busybox:1.37@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - >-
+              until nc -z -w 1 "$AGENT_GATEWAY_SERVICE_HOST" 3128 &&
+              ! nc -z -w 1 "$KUBERNETES_SERVICE_HOST" "$KUBERNETES_SERVICE_PORT"; do sleep 0.2; done
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+              ephemeral-storage: 8Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+              ephemeral-storage: 16Mi
+      containers:
+        - name: agent
+          # yamllint disable-line rule:line-length
+          image: docker.io/library/python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+          imagePullPolicy: IfNotPresent
+          command:
+            - python3
+            - -c
+            - print("Replace this command with your agent.")
+          env:
+            - name: HTTPS_PROXY
+              value: http://$(AGENT_GATEWAY_SERVICE_HOST):3128
+            - name: OPENAI_BASE_URL
+              value: http://$(AGENT_GATEWAY_SERVICE_HOST):4100/v1
+          securityContext: *locked
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+              ephemeral-storage: 64Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+              ephemeral-storage: 1Gi
+          volumeMounts:
+            - name: work
+              mountPath: /tmp
+      volumes:
+        - name: work
+          emptyDir:
+            sizeLimit: 1Gi

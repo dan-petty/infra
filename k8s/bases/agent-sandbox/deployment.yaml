@@ -1,0 +1,107 @@
+# The gateway of the agents: the only pods of the namespace with a path out of the cluster, and the
+# only pods that hold the model key. While no replica runs, an agent has no way out.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-gateway
+  namespace: agent-sandbox
+  labels:
+    app.kubernetes.io/name: agent-gateway
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agent-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent-gateway
+    spec:
+      runtimeClassName: gvisor
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: agent-gateway
+      # Each name that the gateway looks up is a full name, so no search domain applies.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent-gateway
+          # yamllint disable-line rule:line-length
+          image: ghcr.io/agentgateway/agentgateway:v1.9.0@sha256:0901adf21d6f3826ecefb63724e1501704815eb7e60fd09e9382200624f10673
+          imagePullPolicy: IfNotPresent
+          args:
+            - -f
+            - /etc/agent-gateway/config/gateway.yaml
+          ports:
+            - name: tcp-connect
+              containerPort: 3128
+              protocol: TCP
+            - name: http-model
+              containerPort: 4100
+              protocol: TCP
+            - name: http-ready
+              containerPort: 15021
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http-ready
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: http-ready
+            periodSeconds: 15
+            failureThreshold: 4
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 32Mi
+            limits:
+              cpu: "1"
+              memory: 128Mi
+              ephemeral-storage: 64Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/agent-gateway/config
+              readOnly: true
+            - name: model-key
+              mountPath: /etc/agent-gateway/key
+              readOnly: true
+      volumes:
+        - name: config
+          configMap:
+            name: agent-gateway
+        - name: model-key
+          secret:
+            secretName: agent-gateway-model-key
+            defaultMode: 288 # 0440 in octal
