@@ -171,6 +171,7 @@ gives the inputs, the outputs and the permissions of each workflow.
 | The job `workflows` of `ci.yml` | `lint.yml`: actionlint on the workflows, shellcheck on each tracked `*.sh` file, [zizmor](https://docs.zizmor.sh/) on `.github/`, yamllint and the Renovate config validator | `Workflows / Lint` |
 | The job `repository-checks` of `ci.yml` | `k8s-validate.yml`, job `Repository checks`: `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` | `Repository checks / Repository checks` |
 | `pr-title.yml` | `pr-title.yml` | `PR title / Semantic PR title` |
+| `rerun-transient.yml` | `rerun-transient.yml`: runs the failed jobs of a pull request again, one time, when each cause is temporary | No check of a pull request |
 | `release.yml` | `release.yml`, in the environment `release` | `Release / Release Please` |
 
 The zizmor step of `lint.yml` checks the workflows: each action and each reusable workflow has a pin
