@@ -17,7 +17,7 @@ and DevSecOps.
 
 _Figure 1. How the parts work together. Your repository pins infra at a release tag. The OpenTofu
 modules make a cloud cluster (EKS, AKS or GKE), or the Ansible roles make a k3s cluster on your own
-nodes. The Helm values and the Kustomize bases install the platform add-ons, such as Grafana and
+nodes. The Helm values and the Kustomize bases set up the platform add-ons, such as Grafana and
 Argo CD. The package `service-tenant`, a Helm chart, gives each of your workloads its namespaces and
 limits. The dotted line is a step beside that flow: Renovate proposes the next release._
 

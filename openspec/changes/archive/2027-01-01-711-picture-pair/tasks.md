@@ -2,7 +2,7 @@
 
 ## 1. The picture
 
-Kind: documents. Changes: `docs/assets/` and `README.md`.
+Kind: documents. Changes: `docs/assets/`, `docs/README.md` and `README.md`.
 
 - [x] 1.1 Write the text of the picture and draw the pair
   - Verification: `$ cd docs/assets && sha256sum --check parts.sha256`
