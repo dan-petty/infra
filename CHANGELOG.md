@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.49.0](https://github.com/dan-petty/infra/compare/v0.48.0...v0.49.0) (2027-01-01)
+
+
+### Features
+
+* **charts:** add signed-images, to run only images with proof ([#728](https://github.com/dan-petty/infra/issues/728)) ([ae0341a](https://github.com/dan-petty/infra/commit/ae0341a2672faca83f033d0b7e0ae80ba67d2c55))
+
 ## [0.48.0](https://github.com/dan-petty/infra/compare/v0.47.3...v0.48.0) (2027-01-01)
 
 
