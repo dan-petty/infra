@@ -190,12 +190,11 @@ to a commit SHA, no job gets more permissions than it needs and no call passes `
 
 ## Tools
 
-The repository pins no tool. Each called workflow runs in the devtools image of
-dan-petty/github-workflows, which holds the tools at the versions of the image tag of the pin of
-the workflow ("Call the reusable workflows"). A local run uses the same tools from the devtools
-image on `PATH`, such as the devcontainer of the repository. The command of the job `K8s run` uses
-`yq` of the image to read the input `helm-charts` of `ci.yml`. To run a check with the image alone:
-`podman run --rm -v "$PWD":/w -w /w ghcr.io/dan-petty/devtools:<tag> <command>`.
+The repository pins no tool and has no dev container. Each called workflow runs in the devtools
+image of dan-petty/github-workflows, which holds the tools at the versions of the image tag of the
+pin of the workflow ("Call the reusable workflows"). To run a check locally, use the same image:
+`podman run --rm -v "$PWD":/w -w /w ghcr.io/dan-petty/devtools:<tag> <command>`. The command of the
+job `K8s run` uses `yq` of the image to read the input `helm-charts` of `ci.yml`.
 
 ## Checks
 
