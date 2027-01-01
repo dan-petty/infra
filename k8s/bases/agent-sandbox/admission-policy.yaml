@@ -1,0 +1,76 @@
+# The rules for each pod of the namespace that the Pod Security level `restricted` does not hold. A
+# pod that breaks one of them does not start.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: agent-sandbox
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "pods/ephemeralcontainers"]
+  variables:
+    - name: isGateway
+      expression: >-
+        has(object.metadata.labels) && 'app.kubernetes.io/name' in object.metadata.labels &&
+        object.metadata.labels['app.kubernetes.io/name'] == 'agent-gateway'
+    - name: volumes
+      expression: "has(object.spec.volumes) ? object.spec.volumes : []"
+    - name: initContainers
+      expression: "has(object.spec.initContainers) ? object.spec.initContainers : []"
+    # Ephemeral containers have another type in CEL, so they have their own variable.
+    - name: debugContainers
+      expression: "has(object.spec.ephemeralContainers) ? object.spec.ephemeralContainers : []"
+  validations:
+    - expression: has(object.spec.runtimeClassName) && object.spec.runtimeClassName == 'gvisor'
+      message: A pod of an agent sandbox must set runtimeClassName gvisor.
+      reason: Forbidden
+    - expression: >-
+        has(object.spec.automountServiceAccountToken) && !object.spec.automountServiceAccountToken &&
+        !variables.volumes.exists(v, has(v.projected) && has(v.projected.sources) &&
+        v.projected.sources.exists(s, has(s.serviceAccountToken)))
+      message: A pod of an agent sandbox must not hold a Kubernetes token.
+      reason: Forbidden
+    - expression: >-
+        object.spec.containers.all(c, has(c.securityContext) &&
+        has(c.securityContext.readOnlyRootFilesystem) && c.securityContext.readOnlyRootFilesystem) &&
+        variables.initContainers.all(c, has(c.securityContext) &&
+        has(c.securityContext.readOnlyRootFilesystem) && c.securityContext.readOnlyRootFilesystem)
+      message: Each container of an agent sandbox must set readOnlyRootFilesystem.
+      reason: Forbidden
+    - expression: >-
+        variables.isGateway || (
+        !variables.volumes.exists(v, has(v.secret) || (has(v.projected) &&
+        has(v.projected.sources) && v.projected.sources.exists(s, has(s.secret)))) &&
+        !object.spec.containers.exists(c,
+        (has(c.env) && c.env.exists(e, has(e.valueFrom) && has(e.valueFrom.secretKeyRef))) ||
+        (has(c.envFrom) && c.envFrom.exists(e, has(e.secretRef)))) &&
+        !variables.initContainers.exists(c,
+        (has(c.env) && c.env.exists(e, has(e.valueFrom) && has(e.valueFrom.secretKeyRef))) ||
+        (has(c.envFrom) && c.envFrom.exists(e, has(e.secretRef)))) &&
+        !variables.debugContainers.exists(c,
+        (has(c.env) && c.env.exists(e, has(e.valueFrom) && has(e.valueFrom.secretKeyRef))) ||
+        (has(c.envFrom) && c.envFrom.exists(e, has(e.secretRef)))))
+      message: An agent must not read a Secret. The gateway holds the model key.
+      reason: Forbidden
+    # The network rules of a new pod can come after its first container starts (README.md, "Limits").
+    - expression: >-
+        variables.isGateway || (size(variables.initContainers) > 0 &&
+        variables.initContainers[0].name == 'wait-for-network-rules')
+      message: The first init container of an agent must be wait-for-network-rules.
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: agent-sandbox
+spec:
+  policyName: agent-sandbox
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        agent-sandbox: enforced

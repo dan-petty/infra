@@ -32,7 +32,7 @@ limits. The dotted line is a step beside that flow: Renovate proposes the next r
 | Platform (`helm/`) | cert-manager, External Secrets, Traefik, agentgateway, CloudNativePG with its Barman Cloud plugin, Longhorn, SeaweedFS operator, K8up, Kured, Descheduler, Trivy Operator, Mattermost operator |
 | GPU and AI (`helm/`) | NVIDIA device plugin, DCGM exporter, Qdrant, Open WebUI |
 | Service onboarding (`charts/`, `k8s/bases/`) | The chart `service-tenant` and the base `service-repos` ([docs/service-repos.md](docs/service-repos.md)) |
-| Kustomize (`k8s/`) | Bases such as Valkey, cloudflared, SearXNG and the Gateway API CRDs; components for network policy, admission policy and gVisor |
+| Kustomize (`k8s/`) | Bases such as an [agent sandbox](k8s/bases/agent-sandbox/README.md), Valkey, cloudflared, SearXNG and the Gateway API CRDs; components for network policy, admission policy and gVisor |
 | Nodes (`ansible/`) | The roles `common`, `k3s_server`, `k3s_agent`, `nvidia`, `gvisor`, `cpu_tuning` and `data_disk`, and generic playbooks |
 
 You can try a template without a cluster. Clone the repository and render one:
@@ -221,6 +221,7 @@ local run takes it from a clone of that tag next to infra:
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-galaxy collection install -r collections/requirements.yml`, `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
+| Agent sandbox | `tests/test-agent-sandbox.sh`, which starts a k3s cluster with gVisor in Docker and deletes it |
 | Repository checks | `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` |
 
 ## Private-data guard

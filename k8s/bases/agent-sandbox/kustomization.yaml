@@ -1,0 +1,16 @@
+# The base agent-sandbox: a namespace for AI agents that run commands, with one gateway as the only
+# way out. The hash in the name of the ConfigMap makes each change of the site list a rollout.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - admission-policy.yaml
+  - networkpolicy.yaml
+  - deployment.yaml
+  - service.yaml
+  - pdb.yaml
+configMapGenerator:
+  - name: agent-gateway
+    namespace: agent-sandbox
+    files:
+      - gateway.yaml
