@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/dan-petty/infra/compare/v0.47.3...v0.48.0) (2027-01-01)
+
+
+### Features
+
+* **k8s:** add an agent sandbox base with attack tests ([#722](https://github.com/dan-petty/infra/issues/722)) ([1cc5104](https://github.com/dan-petty/infra/commit/1cc5104ef308717f56d72409a932c0a26c312d7d))
+
 ## [0.47.3](https://github.com/dan-petty/infra/compare/v0.47.2...v0.47.3) (2026-12-31)
 
 
