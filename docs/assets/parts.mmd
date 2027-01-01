@@ -2,29 +2,29 @@ flowchart LR
     bot["Renovate"]
     repo["Your repository"]
 
-    subgraph infra["infra, at a release tag"]
-        code["OpenTofu modules"]
+    subgraph infra["infra"]
+        modules["OpenTofu modules"]
         automation["Ansible roles"]
         config["Helm values"]
-        manifests["Kustomize bases"]
-        tenant["Chart service-tenant"]
+        artifact["Kustomize bases"]
+        package["service-tenant package"]
     end
 
     subgraph cluster["Your cluster"]
         cloud["EKS, AKS or GKE"]
-        nodes["k3s nodes"]
-        platform["Platform services"]
-        services["Your services"]
+        nodes["or k3s on your nodes"]
+        platform["Platform add-ons"]
+        container["Your workloads"]
     end
 
-    bot -.->|next release| repo
-    repo -->|pins| code
+    bot -.->|proposes a release| repo
+    repo -->|pins| modules
     repo --> automation
     repo --> config
-    repo --> manifests
-    repo --> tenant
-    code --> cloud
+    repo --> artifact
+    repo --> package
+    modules --> cloud
     automation --> nodes
     config --> platform
-    manifests --> platform
-    tenant --> services
+    artifact --> platform
+    package --> container

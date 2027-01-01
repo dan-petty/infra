@@ -12,12 +12,13 @@ and DevSecOps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/parts-dark.png">
-  <img src="docs/assets/parts-light.png" width="1200" height="630" alt="Your repository pins the templates of infra at a release tag, and the templates make a cluster and fill it with services">
+  <img src="docs/assets/parts-light.png" width="1200" height="630" alt="Your repository pins the templates of infra at a release tag, and the templates make a cloud or a k3s cluster and fill it">
 </picture>
 
 _Figure 1. How the parts work together. Your repository pins infra at a release tag. The OpenTofu
-modules and the Ansible roles make a cluster. The Helm values and the Kustomize bases add platform
-services to it, and the chart `service-tenant` gives each of your own services its namespaces and
+modules make a cloud cluster (EKS, AKS or GKE), or the Ansible roles make a k3s cluster on your own
+nodes. The Helm values and the Kustomize bases install the platform add-ons, such as Grafana and
+Argo CD. The package `service-tenant`, a Helm chart, gives each of your workloads its namespaces and
 limits. The dotted line is a step beside that flow: Renovate proposes the next release._
 
 ## What is in here

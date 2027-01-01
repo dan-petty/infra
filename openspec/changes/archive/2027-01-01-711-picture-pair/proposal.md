@@ -1,7 +1,7 @@
 # Proposal: #711
 
 ## Why
-`README.md` names about 40 templates in tables. A new reader has no overview of how they work together (#711)
+`README.md` names its templates in tables. A new reader has no overview of how they work together (#711)
 
 ## What Changes
 - `docs/assets/parts.mmd` is the text of the picture. `parts-light.png` and `parts-dark.png` are drawn from it, and `parts.sha256` holds its hash.
@@ -13,10 +13,10 @@ The change is documentation and alters no behavior that a consumer observes, so 
 None: no spec changes.
 
 ## Impact
-`README.md` and the new folder `docs/assets/`. The home page of the docs site and its link preview show the picture.
+`README.md`, `docs/README.md` and the new folder `docs/assets/`. The home page of the docs site and its link preview show the picture.
 
 ## Feasibility
-- The pin forms, the template areas and the role of Renovate in the picture are those of `README.md`. `charts/service-tenant/README.md` lists the namespaces and the limits of a service.
+- The pin forms, the template areas and the role of Renovate in the picture are those of `README.md`. `tf/modules/README.md` and `ansible/README.md` give the two ways to a cluster. `charts/service-tenant/README.md` lists the namespaces and the limits of a service.
 - `devops docs site build --renderer vue --strict` of devops-cli 0.461.0 builds the site with the block. The reusable workflow `pages.yml` builds with devops-cli at `main`.
 
 ## Existing Tool Considered
