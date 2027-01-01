@@ -19,6 +19,7 @@ The README of each base names its consumers.
 | [`otel-ingest`](otel-ingest/README.md) | The NetworkPolicies, the ResourceQuota and the LimitRange of the isolated namespace `otel-ingest`. | dan-petty/homelab#1225. |
 | [`searxng`](searxng/README.md) | SearXNG metasearch engine returning JSON, with a ServiceMonitor and single-type NetworkPolicies. | dan-petty/homelab (namespace `research`). |
 | [`browser`](browser/README.md) | A Playwright server that gives each client its own browser, behind single-type NetworkPolicies. | dan-petty/homelab (namespace `research`). |
+| [`agent-sandbox`](agent-sandbox/README.md) | A namespace for AI agents that run commands: gVisor, one gateway with a site list and the model key, and an admission policy. | None yet. |
 | `gateway-api-crds` | The standard channel of the Gateway API CRDs. | dan-petty/homelab#1837. |
 | [`agentgateway-controller`](agentgateway-controller/README.md) | The `events` permission of the agentgateway controller in its own namespace. | dan-petty/homelab. |
 | [`agentgateway-public`](agentgateway-public/README.md) | The public `Gateway` of agentgateway: proxy parameters, default limits, headers and NetworkPolicies. | dan-petty/homelab#1838. |

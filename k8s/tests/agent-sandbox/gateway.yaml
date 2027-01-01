@@ -1,0 +1,36 @@
+# The settings of a consumer: one listed site, and a model service in the cluster.
+config:
+  adminAddr: 127.0.0.1:15000
+  dns:
+    lookupFamily: V4Only
+binds:
+  - port: 3128
+    tunnelProtocol: connect
+    listeners: []
+  - port: 443
+    mode: internal
+    listeners:
+      - name: listed-sites
+        protocol: TLS
+        tcpRoutes:
+          - name: listed-sites
+            hostnames:
+              - listed.example.com
+            backends:
+              - dynamic: {}
+  - port: 4100
+    listeners:
+      - name: model
+        protocol: HTTP
+        routes:
+          - name: model
+            matches:
+              - path:
+                  exact: /v1/chat/completions
+                method: POST
+            policies:
+              backendAuth:
+                key:
+                  file: /etc/agent-gateway/key/api-key
+            backends:
+              - host: model.model.svc.cluster.local:8080

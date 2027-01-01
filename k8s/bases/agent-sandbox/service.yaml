@@ -1,0 +1,22 @@
+# The address of the gateway. Kubernetes gives it to each later pod of the namespace in the variable
+# AGENT_GATEWAY_SERVICE_HOST, so an agent needs no name lookup to find it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-gateway
+  namespace: agent-sandbox
+  labels:
+    app.kubernetes.io/name: agent-gateway
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: agent-gateway
+  ports:
+    - name: tcp-connect
+      port: 3128
+      targetPort: tcp-connect
+      protocol: TCP
+    - name: http-model
+      port: 4100
+      targetPort: http-model
+      protocol: TCP

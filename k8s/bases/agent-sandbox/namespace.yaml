@@ -1,0 +1,10 @@
+# The namespace of the agents. Each pod in it runs commands that a model writes, except the gateway.
+# The label `agent-sandbox` binds the admission policy to this namespace. The Pod Security level
+# refuses host folders, privileged containers, host namespaces and root.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: agent-sandbox
+  labels:
+    agent-sandbox: enforced
+    pod-security.kubernetes.io/enforce: restricted
