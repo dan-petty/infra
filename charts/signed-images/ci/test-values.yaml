@@ -1,0 +1,7 @@
+# The rules for real images of dan-petty. tests/test-signed-images.sh runs them on a live cluster.
+images:
+  - name: devops-cli
+    image: ghcr.io/dan-petty/devops-cli/*
+    repository: dan-petty/devops-cli
+    workflow: release-image.yml
+    ref: refs/heads/main

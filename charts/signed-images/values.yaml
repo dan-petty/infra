@@ -1,0 +1,13 @@
+# enforce refuses an image without the right proof. warn lets it run and shows a warning, for the
+# first weeks on a cluster. The checker has a switch of its own for an image that no rule names:
+# no-match-policy in helm/policy-controller/values.yaml.
+mode: enforce
+
+# One entry for each image. An image that matches two entries must pass both.
+#
+# - name: the name of the rule.
+#   image: the image without tag or digest. A last part of * stands for each image of that folder.
+#   repository: the GitHub repository whose workflow builds the image.
+#   workflow: the file name of that workflow in .github/workflows/.
+#   ref: the branch or the tags that the workflow runs on, such as refs/heads/main or refs/tags/v*.
+images: []

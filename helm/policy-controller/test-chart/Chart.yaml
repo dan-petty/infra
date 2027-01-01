@@ -1,0 +1,11 @@
+apiVersion: v2
+name: test-chart
+description: >-
+  The test chart of the values template helm/policy-controller/values.yaml. It pins the upstream
+  chart policy-controller at one exact version.
+type: application
+version: 0.1.0
+dependencies:
+  - name: policy-controller
+    version: "*"
+    repository: oci://ghcr.io/sigstore/helm-charts

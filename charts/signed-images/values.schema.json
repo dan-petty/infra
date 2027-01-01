@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "images"],
+  "properties": {
+    "global": {"type": "object"},
+    "mode": {"enum": ["enforce", "warn"]},
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "image", "repository", "workflow", "ref"],
+        "properties": {
+          "name": {"type": "string", "maxLength": 63, "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?$"},
+          "image": {
+            "description": "A registry, one folder or more, and the image name or *.",
+            "type": "string",
+            "pattern": "^[a-z0-9.-]+\\.[a-z0-9-]+(:[0-9]+)?(/[a-z0-9._-]+)+(/\\*)?$"
+          },
+          "repository": {"type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"},
+          "workflow": {"type": "string", "pattern": "^[A-Za-z0-9._-]+\\.ya?ml$"},
+          "ref": {
+            "description": "A branch or a tag by its full name. Only tags can end in *.",
+            "type": "string",
+            "pattern": "^refs/(heads/[A-Za-z0-9._/-]+|tags/[A-Za-z0-9._/-]+\\*?)$"
+          }
+        }
+      }
+    }
+  }
+}

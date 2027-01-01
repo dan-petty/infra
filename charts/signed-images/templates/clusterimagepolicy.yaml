@@ -1,0 +1,35 @@
+{{- /*
+One rule for each image. The checker compares the whole workflow address in the certificate, so each
+pattern starts with ^ and ends with $: without them, a longer repository name would also match. It
+compares the image with its digest, so the glob of one image ends with @*.
+*/ -}}
+{{- range .Values.images }}
+{{- $workflow := printf "https://github.com/%s/.github/workflows/%s@%s" .repository .workflow .ref }}
+---
+apiVersion: policy.sigstore.dev/v1beta1
+kind: ClusterImagePolicy
+metadata:
+  name: {{ .name }}
+spec:
+  mode: {{ $.Values.mode }}
+  images:
+    - glob: {{ ternary .image (printf "%s@*" .image) (hasSuffix "/*" .image) | quote }}
+  authorities:
+    - name: workflow
+      # The proof that actions/attest pushes to the registry, next to the image.
+      signatureFormat: bundle
+      keyless:
+        url: https://fulcio.sigstore.dev
+        identities:
+          - issuer: https://token.actions.githubusercontent.com
+            {{- if hasSuffix "*" .ref }}
+            subjectRegExp: {{ printf "^%s[^/]*$" ($workflow | trimSuffix "*" | regexQuoteMeta) | quote }}
+            {{- else }}
+            subject: {{ $workflow | quote }}
+            {{- end }}
+      ctlog:
+        url: https://rekor.sigstore.dev
+      attestations:
+        - name: provenance
+          predicateType: https://slsa.dev/provenance/v1
+{{- end }}

@@ -1,0 +1,72 @@
+# The values template of the upstream chart policy-controller: the checker of Sigstore that refuses
+# an image without proof of where it was built. The rules are the chart charts/signed-images. It holds
+# only the settings that are true for each cluster. The consumer gives this file to the chart, then
+# its own values (README.md of this folder).
+#
+# The checker reads the public keys of Sigstore from tuf-repo-cdn.sigstore.dev and the proof from the
+# registry of each image, so it needs HTTPS to both.
+webhook:
+  # An image that no rule names is refused in the namespaces with the label
+  # policy.sigstore.dev/include: "true". For a start with warnings only, set warn.
+  configData:
+    no-match-policy: deny
+
+  # No pod starts in those namespaces while the checker is down. So two pods run, and an update or a
+  # node drain stops one at a time.
+  failurePolicy: Fail
+  replicaCount: 2
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+
+  # The Pod Security level restricted. In this chart, podSecurityContext is the context of the
+  # container and securityContext is the context of the pod.
+  podSecurityContext:
+    enabled: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    enabled: true
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+
+# The Job that deletes the leases of the checker after an uninstall.
+leasescleanup:
+  podSecurityContext:
+    enabled: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 65532
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi

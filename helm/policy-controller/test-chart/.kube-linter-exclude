@@ -1,0 +1,7 @@
+# The upstream chart policy-controller has no value for these settings of its PodDisruptionBudget and
+# its cleanup hook Job, and it has no NetworkPolicy. The consumer adds the NetworkPolicies.
+job-ttl-seconds-after-finished
+no-liveness-probe
+no-readiness-probe
+non-isolated-pod
+pdb-unhealthy-pod-eviction-policy

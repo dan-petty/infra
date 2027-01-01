@@ -1,0 +1,8 @@
+# Warnings only, and an image that a workflow builds from release tags.
+mode: warn
+images:
+  - name: devtools
+    image: ghcr.io/dan-petty/devtools
+    repository: dan-petty/devtools
+    workflow: image.yml
+    ref: refs/tags/v*

@@ -59,6 +59,7 @@ The unit tests of the template are in `test-chart/tests/`.
 | [`renovate`](renovate/values.yaml) | `renovate` from `https://renovatebot.github.io/helm-charts` | Self-hosted Renovate CronJob: Pod Security restricted contexts, concurrency policy, requests and limits. | dan-petty/homelab#1103. |
 | [`seaweedfs-operator`](seaweedfs-operator/values.yaml) | `seaweedfs-operator` from `https://seaweedfs.github.io/seaweedfs-operator` | SeaweedFS Operator: CRDs enabled, cert-manager admission webhooks, baseline resources. | dan-petty/homelab#1103. |
 | [`trivy-operator`](trivy-operator/values.yaml) | `trivy-operator` from `https://aquasecurity.github.io/helm-charts/` | Trivy Operator: vulnerability, config-audit, and RBAC scanners, built-in Trivy server, Pod Security restricted contexts, ServiceMonitor. | dan-petty/homelab#1103. |
+| [`policy-controller`](policy-controller/values.yaml) | `policy-controller` from `oci://ghcr.io/sigstore/helm-charts` | The checker of Sigstore that refuses an image without proof of where it was built: an image that no rule names is refused, two checkers that stop one at a time, Pod Security restricted contexts, requests and limits. Its rules are the chart [`signed-images`](../charts/signed-images/README.md). | None yet. |
 
 `otel-collector/values-ingest.yaml` is the public OTLP ingest overlay rendered after
 `otel-collector/values.yaml` in the Argo CD Application `otel-ingest`; `tests/test-otel-ingest-values.sh`
@@ -118,6 +119,9 @@ entry admits only its finding on its object.
 | KSV-0010, KSV-0014, KSV-0017, KSV-0118, KSV-0121 | DaemonSets, Deployments, and Job of `nvidia-device-plugin` and NFD: require host GPU device mounts, hostPID for MPS, and upstream security contexts. | 2027-01-07 |
 | KSV-0041, KSV-0046, KSV-0053 | ClusterRoles `k8up-manager`, `k8up-edit`, `k8up-view`, `k8up-executor`: read backup Secrets, aggregate CRD roles, and execute pre-backup commands in pods. | 2027-01-07 |
 | KSV-0041, KSV-0045, KSV-0050, KSV-0114, KSV-0014, KSV-0017, KSV-0056, KSV-0118 | ClusterRoles, Roles, and workloads of `longhorn`: manage storage Secrets, CRDs, webhooks, engine pods, Services, and privileged iSCSI block attachment. | 2027-01-07 |
+| KSV-0041 | ClusterRole `policy-controller-webhook`: the checker reads the pull secret of a pod to read the proof of its image from the registry. | 2027-01-31 |
+| KSV-0114 | ClusterRole `policy-controller-webhook`: the checker writes its certificate into its own three webhook configurations. | 2027-01-31 |
+| KSV-0118 | Job `leases-cleanup` of `policy-controller`: the chart has no value for the pod context; the container is restricted. | 2027-01-31 |
 
 ## kube-linter judgments
 
@@ -142,6 +146,7 @@ any check that no longer triggers.
 | `pyroscope` | `no-rolling-update-strategy` | Upstream statefulset template omits update strategy. |
 | `actions-runner-controller` | `liveness-port`, `readiness-port`, `no-rolling-update-strategy` | Upstream controller deployment binds probes on `:8081` without a containerPort and exposes no update strategy value. |
 | `seaweedfs-operator` | `no-rolling-update-strategy` | Upstream deployment template exposes no update strategy value. |
+| `policy-controller` | `job-ttl-seconds-after-finished`, `no-liveness-probe`, `no-readiness-probe`, `non-isolated-pod`, `pdb-unhealthy-pod-eviction-policy` | Upstream chart has no value for these settings of its PodDisruptionBudget and its cleanup hook Job, and no NetworkPolicy. |
 | `trivy-operator` | `no-rolling-update-strategy` | Upstream deployment and server statefulset templates expose no update strategy value. |
 | `dcgm-exporter` | `privilege-escalation-container`, `run-as-non-root` | Upstream GPU exporter DaemonSet runs as root with `SYS_ADMIN` for NVML telemetry. |
 | `kured` | `host-pid`, `privilege-escalation-container`, `privileged-container`, `run-as-non-root` | Upstream reboot DaemonSet requires hostPID and privileged mode to invoke `nsenter` on PID 1. |

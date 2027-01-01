@@ -1,0 +1,19 @@
+# The rules of tests/test-signed-images.sh. Each rule trusts only the release workflow of devops-cli.
+# The second and the third point that rule at images which other workflows built, as if someone had
+# pushed them in place of the real image.
+images:
+  - name: devops-cli
+    image: ghcr.io/dan-petty/devops-cli/*
+    repository: dan-petty/devops-cli
+    workflow: release-image.yml
+    ref: refs/heads/main
+  - name: another-workflow
+    image: ghcr.io/dan-petty/devtools
+    repository: dan-petty/devops-cli
+    workflow: release-image.yml
+    ref: refs/heads/main
+  - name: someone-else
+    image: ghcr.io/actions/actions-runner
+    repository: dan-petty/devops-cli
+    workflow: release-image.yml
+    ref: refs/heads/main

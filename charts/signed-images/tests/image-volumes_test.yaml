@@ -1,0 +1,37 @@
+suite: The policy for image volumes
+templates:
+  - templates/image-volumes.yaml
+release:
+  name: signed-images
+tests:
+  - it: refuses image volumes in the namespaces that the checker covers
+    asserts:
+      - hasDocuments:
+          count: 2
+      - equal:
+          path: spec.failurePolicy
+          value: Fail
+        documentIndex: 0
+      - equal:
+          path: spec.policyName
+          value: signed-images-no-image-volumes
+        documentIndex: 1
+      - equal:
+          path: spec.validationActions
+          value:
+            - Deny
+        documentIndex: 1
+      - equal:
+          path: spec.matchResources.namespaceSelector.matchLabels
+          value:
+            policy.sigstore.dev/include: "true"
+        documentIndex: 1
+  - it: only warns in the mode warn
+    set:
+      mode: warn
+    asserts:
+      - equal:
+          path: spec.validationActions
+          value:
+            - Warn
+        documentIndex: 1

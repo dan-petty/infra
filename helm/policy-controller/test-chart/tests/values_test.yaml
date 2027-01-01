@@ -1,0 +1,78 @@
+# The tests of the values template ../../values.yaml. k8s-validate.yml gives the template to
+# the dependency policy-controller with --values (helm/README.md).
+suite: The values template of policy-controller
+release:
+  name: policy-controller
+tests:
+  - it: refuses an image that no rule names
+    template: charts/policy-controller/templates/webhook/configmap-policy-controller.yaml
+    asserts:
+      - equal:
+          path: data["no-match-policy"]
+          value: deny
+  - it: lets no pod start while the checker is down
+    templates:
+      - charts/policy-controller/templates/webhook/webhook_mutating.yaml
+      - charts/policy-controller/templates/webhook/webhook_validating.yaml
+    asserts:
+      - equal:
+          path: webhooks[0].failurePolicy
+          value: Fail
+  - it: covers only the namespaces with the label
+    templates:
+      - charts/policy-controller/templates/webhook/webhook_mutating.yaml
+      - charts/policy-controller/templates/webhook/webhook_validating.yaml
+    asserts:
+      - contains:
+          path: webhooks[0].namespaceSelector.matchExpressions
+          content:
+            key: policy.sigstore.dev/include
+            operator: In
+            values:
+              - "true"
+  - it: runs two checkers and stops one at a time
+    template: charts/policy-controller/templates/webhook/deployment_webhook.yaml
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 2
+      - equal:
+          path: spec.strategy
+          value:
+            type: RollingUpdate
+            rollingUpdate:
+              maxSurge: 1
+              maxUnavailable: 0
+  - it: runs the checker with the Pod Security level restricted
+    template: charts/policy-controller/templates/webhook/deployment_webhook.yaml
+    asserts:
+      - isSubset:
+          path: spec.template.spec.containers[0].securityContext
+          content:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+      - isSubset:
+          path: spec.template.spec.securityContext
+          content:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+  - it: gives the checker requests, limits and probes
+    template: charts/policy-controller/templates/webhook/deployment_webhook.yaml
+    asserts:
+      - exists:
+          path: spec.template.spec.containers[0].resources.requests.cpu
+      - exists:
+          path: spec.template.spec.containers[0].resources.requests.memory
+      - exists:
+          path: spec.template.spec.containers[0].resources.limits.memory
+      - exists:
+          path: spec.template.spec.containers[0].livenessProbe
+      - exists:
+          path: spec.template.spec.containers[0].readinessProbe
