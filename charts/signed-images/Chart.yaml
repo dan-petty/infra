@@ -1,0 +1,7 @@
+apiVersion: v2
+name: signed-images
+description: >-
+  The rules of a cluster that runs only images with proof of where they were built: each rule names
+  one image and the one GitHub Actions workflow that may build it.
+type: application
+version: 0.1.0

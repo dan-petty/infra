@@ -1,0 +1,89 @@
+suite: The rule for each image
+templates:
+  - templates/clusterimagepolicy.yaml
+tests:
+  - it: renders no rule with the default values
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: names the one workflow and the one branch that may build the image
+    values:
+      - ../ci/test-values.yaml
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.mode
+          value: enforce
+      - equal:
+          path: spec.images
+          value:
+            - glob: ghcr.io/dan-petty/devops-cli/*
+      - equal:
+          path: spec.authorities[0].keyless.identities
+          value:
+            - issuer: https://token.actions.githubusercontent.com
+              subject: >-
+                https://github.com/dan-petty/devops-cli/.github/workflows/release-image.yml@refs/heads/main
+  - it: needs the build proof of GitHub from the registry
+    values:
+      - ../ci/test-values.yaml
+    asserts:
+      - equal:
+          path: spec.authorities[0].signatureFormat
+          value: bundle
+      - equal:
+          path: spec.authorities[0].attestations[0].predicateType
+          value: https://slsa.dev/provenance/v1
+  - it: matches release tags from the first to the last character of the workflow address
+    values:
+      - ../ci/warn-values.yaml
+    asserts:
+      - equal:
+          path: spec.mode
+          value: warn
+      - equal:
+          path: spec.authorities[0].keyless.identities[0].subjectRegExp
+          value: ^https://github\.com/dan-petty/devtools/\.github/workflows/image\.yml@refs/tags/v[^/]*$
+      - notExists:
+          path: spec.authorities[0].keyless.identities[0].subject
+  - it: matches one image by its whole name, with each digest
+    values:
+      - ../ci/warn-values.yaml
+    asserts:
+      - equal:
+          path: spec.images
+          value:
+            - glob: ghcr.io/dan-petty/devtools@*
+  - it: refuses an entry with no workflow
+    set:
+      images:
+        - name: app
+          image: ghcr.io/example/app
+          repository: example/app
+          ref: refs/heads/main
+    asserts:
+      - failedTemplate:
+          errorPattern: workflow
+  - it: refuses an entry that trusts each branch
+    set:
+      images:
+        - name: app
+          image: ghcr.io/example/app
+          repository: example/app
+          workflow: release.yml
+          ref: refs/heads/*
+    asserts:
+      - failedTemplate:
+          errorPattern: ref
+  - it: refuses an entry for each image of a registry
+    set:
+      images:
+        - name: app
+          image: ghcr.io/*
+          repository: example/app
+          workflow: release.yml
+          ref: refs/heads/main
+    asserts:
+      - failedTemplate:
+          errorPattern: image

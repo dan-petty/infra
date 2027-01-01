@@ -1,0 +1,34 @@
+{{- /*
+The checker reads the images of containers. Kubernetes can also mount an image as a volume, and the
+checker does not see that one, so this policy refuses it in the same namespaces. The volumes of a pod
+never change, so the policy reads new pods only.
+*/ -}}
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: {{ .Release.Name }}-no-image-volumes
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >-
+        !has(object.spec.volumes) || object.spec.volumes.all(v, !has(v.image))
+      message: The proof of an image volume is not checked, so a pod must not mount one.
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: {{ .Release.Name }}-no-image-volumes
+spec:
+  policyName: {{ .Release.Name }}-no-image-volumes
+  validationActions: [{{ if eq .Values.mode "enforce" }}Deny{{ else }}Warn{{ end }}]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        policy.sigstore.dev/include: "true"

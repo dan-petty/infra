@@ -458,3 +458,31 @@ misconfigurations:
       The agentgateway controller writes the Service of each proxy in the gateway namespaces; the
       owner accepted this judgment on 2026-12-19 for 30 days (dan-petty/infra#586)
     expired_at: 2027-01-18
+  # policy-controller reads the proof of an image from a private registry with the pull secret of the
+  # pod, so its ClusterRole gets Secrets by name in each namespace. No value of the chart removes the
+  # rule.
+  - id: KSV-0041
+    paths:
+      - "*-helm-policy-controller/ClusterRole-policy-controller-webhook.yaml"
+    statement: >-
+      The checker reads the pull secret of a pod to read the proof of its image from the registry; the
+      owner accepted this CRITICAL judgment on 2027-01-01 for 30 days (dan-petty/infra#727)
+    expired_at: 2027-01-31
+  # policy-controller writes its certificate and its list of resources into its own three webhook
+  # configurations, which the rule names.
+  - id: KSV-0114
+    paths:
+      - "*-helm-policy-controller/ClusterRole-policy-controller-webhook.yaml"
+    statement: >-
+      The checker writes its certificate into its own three webhook configurations, and no other; the
+      owner accepted this CRITICAL judgment on 2027-01-01 for 30 days (dan-petty/infra#727)
+    expired_at: 2027-01-31
+  # The chart has a value for the context of the container of this Job, which the template sets to
+  # restricted, and none for the context of its pod.
+  - id: KSV-0118
+    paths:
+      - "*-helm-policy-controller/*/Job-leases-cleanup.yaml"
+    statement: >-
+      The chart has no value for the pod context of the cleanup Job, whose container is restricted; the
+      owner accepted this judgment on 2027-01-01 for 30 days (dan-petty/infra#727)
+    expired_at: 2027-01-31

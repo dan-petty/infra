@@ -29,9 +29,10 @@ limits. The dotted line is a step beside that flow: Renovate proposes the next r
 | GitHub and Cloudflare as code (`tf/modules/`) | `github-repository` and `cloudflare-public-ingress`, each with an example |
 | Observability (`helm/`) | Prometheus, Prometheus Operator CRDs, Grafana, Loki, Tempo, Pyroscope, OpenTelemetry Collector, k8s-monitoring |
 | Delivery (`helm/`) | Argo CD, Argo CD Image Updater, Argo Workflows, Actions Runner Controller with its runner scale set, Renovate, Gitea |
-| Platform (`helm/`) | cert-manager, External Secrets, Traefik, agentgateway, CloudNativePG with its Barman Cloud plugin, Longhorn, SeaweedFS operator, K8up, Kured, Descheduler, Trivy Operator, Mattermost operator |
+| Platform (`helm/`) | cert-manager, External Secrets, Traefik, agentgateway, CloudNativePG with its Barman Cloud plugin, Longhorn, SeaweedFS operator, K8up, Kured, Descheduler, Trivy Operator, Mattermost operator, Sigstore policy-controller |
 | GPU and AI (`helm/`) | NVIDIA device plugin, DCGM exporter, Qdrant, Open WebUI |
 | Service onboarding (`charts/`, `k8s/bases/`) | The chart `service-tenant` and the base `service-repos` ([docs/service-repos.md](docs/service-repos.md)) |
+| Supply chain (`charts/`) | [`signed-images`](charts/signed-images/README.md): a cluster that runs only images with proof of which workflow built them, with a test on real images |
 | Kustomize (`k8s/`) | Bases such as an [agent sandbox](k8s/bases/agent-sandbox/README.md), Valkey, cloudflared, SearXNG and the Gateway API CRDs; components for network policy, admission policy and gVisor |
 | Nodes (`ansible/`) | The roles `common`, `k3s_server`, `k3s_agent`, `nvidia`, `gvisor`, `cpu_tuning` and `data_disk`, and generic playbooks |
 
@@ -216,11 +217,12 @@ local run takes it from a clone of that tag next to infra:
 | Job | Command |
 | --- | --- |
 | Private-data guard | `../github-workflows/scripts/private-data-scan.sh dir .` before the other commands, because it also reads their output, such as `.terraform/` and `ansible/.ansible/`. After them, `../github-workflows/scripts/private-data-scan.sh git --log-opts=origin/main..HEAD` scans the new commits only |
-| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS="$(yq -r '.jobs["k8s-validate"].with["helm-charts"]' .github/workflows/ci.yml)" PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh`, `tests/test-browser-base.sh`, `tests/test-traefik-values.sh`, `tests/test-otel-ingest-values.sh` and `tests/test-agentgateway-bases.sh` |
+| K8s run | `KUSTOMIZE_ROOTS="$(ls -d k8s/tests/*/)" HELM_CHARTS="$(yq -r '.jobs["k8s-validate"].with["helm-charts"]' .github/workflows/ci.yml)" PROMTOOL_RULES=k8s/components/example/rules/example.rules.yaml TRIVY_IGNORE_FILE=helm/.trivyignore.yaml ../github-workflows/scripts/k8s-validate.sh all`, then `tests/test-service-repos.sh`, `tests/test-browser-base.sh`, `tests/test-traefik-values.sh`, `tests/test-otel-ingest-values.sh`, `tests/test-agentgateway-bases.sh` and `tests/test-signed-images-chart.sh` |
 | OpenTofu | `tofu fmt -check -recursive tf/`, `tflint --recursive --config "$PWD/.tflint.hcl"`, in each folder of `tf/examples/`: `trivy config --exit-code 1 --severity HIGH,CRITICAL --ignorefile tf/.trivyignore.yaml --skip-dirs '**/.terraform' --tf-vars <folder>/<name>.tfvars.example <folder>` (with no `--tf-vars` for a folder that has no such file; a bare `trivy config tf/` gets no variable values and reports GCP-0061), then `tofu init -backend=false` and `tofu validate` |
 | Ansible | `ansible-galaxy collection install -r collections/requirements.yml`, `ansible-lint` and `ansible-galaxy collection build` in `ansible/`, and `tests/test-ansible-collection.sh` |
 | Workflows / Lint | `actionlint`, `git ls-files -z '*.sh' \| xargs -0 -r shellcheck`, `zizmor --offline .github/` and `git ls-files -z '*.yaml' '*.yml' \| xargs -0 -r yamllint --strict` |
 | Agent sandbox | `tests/test-agent-sandbox.sh`, which starts a k3s cluster with gVisor in Docker and deletes it |
+| Signed images | `tests/test-signed-images.sh`, which starts a k3s cluster in Docker and deletes it |
 | Repository checks | `tests/test-k8s-bases.sh`, `tests/test-github-repository-module.sh` and `tests/test-cloudflare-public-ingress-module.sh` |
 
 ## Private-data guard

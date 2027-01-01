@@ -40,6 +40,7 @@ jobs:
           - tests/test-service-repos.sh
           - tests/test-browser-base.sh
           - tests/test-otel-ingest-values.sh
+          - tests/test-signed-images-chart.sh
           - version.txt
           - k8s/**
           - charts/**
@@ -52,6 +53,12 @@ jobs:
           - k8s/tests/agent-sandbox/**
           - tests/agent-sandbox/**
           - tests/test-agent-sandbox.sh
+        signed-images:
+          - *tools
+          - charts/signed-images/**
+          - helm/policy-controller/**
+          - tests/signed-images/**
+          - tests/test-signed-images.sh
         tofu:
           - *tools
           - .tflint.hcl
@@ -143,6 +150,7 @@ jobs:
         helm/nvidia-device-plugin/test-chart
         helm/k8up/test-chart
         helm/longhorn/test-chart
+        helm/policy-controller/test-chart
       promtool-rules: |
         k8s/components/example/rules/example.rules.yaml
       trivy-ignorefile: helm/.trivyignore.yaml
@@ -151,6 +159,7 @@ jobs:
         tests/test-browser-base.sh 3
         tests/test-otel-ingest-values.sh 3
         tests/test-agentgateway-bases.sh 3
+        tests/test-signed-images-chart.sh 3
       timeout-minutes: 18
 
   tofu:
@@ -224,6 +233,27 @@ jobs:
         timeout-minutes: 12
         run: tests/test-agent-sandbox.sh
 
+  # The chart signed-images and the checker of its rules, on a k3s cluster that lives in this runner,
+  # with real images and their proof from ghcr.io.
+  signed-images:
+    name: Signed images
+    needs: changes
+    if: >-
+      !cancelled() && fromJSON(needs.changes.outputs.changes).signed-images
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Try images with and without proof on a throwaway cluster
+        timeout-minutes: 12
+        run: tests/test-signed-images.sh
+
   # The one check of this workflow that the ruleset main requires (root tf/github/dan-petty of
   # dan-petty/homelab). It always reports, and it fails when a needed job failed or was cancelled. A
   # skipped job passes. Add each new check job to needs.
@@ -238,6 +268,7 @@ jobs:
       - workflows
       - repository-checks
       - agent-sandbox
+      - signed-images
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
