@@ -1,0 +1,20 @@
+# Tasks
+
+## 1. The picture
+
+Kind: documents. Changes: `docs/assets/` and `README.md`.
+
+- [x] 1.1 Write the text of the picture and draw the pair
+  - Verification: `$ cd docs/assets && sha256sum --check parts.sha256`
+- [x] 1.2 Put the picture, its alt text and its caption into `README.md`
+  - Verification: `$ devops docs site build --renderer vue --strict`
+
+## 2. Archive the change
+
+- [x] 2.1 Archive the change in the last commit of the pull request
+  - Verification: `$ ls openspec/changes/archive | grep -- -711-picture-pair`
+
+## Workflow follow-up
+
+- Pending an agent: after the merge, open the home page of the site in the light and the dark theme. The check passes when each theme shows its own picture.
+- Pending a person: upload `docs/assets/parts-light.png` as the social preview of the repository.
