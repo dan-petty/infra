@@ -10,6 +10,17 @@ use the templates the same way for my own k3s homelab.
 Built by [Daniel Petty](https://danielpetty.com), who takes on consulting work in Kubernetes, CI/CD
 and DevSecOps.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/parts-dark.png">
+  <img src="docs/assets/parts-light.png" width="1200" height="630" alt="Your repository pins the templates of infra at a release tag, and the templates make a cloud or a k3s cluster and fill it">
+</picture>
+
+_Figure 1. How the parts work together. Your repository pins infra at a release tag. The OpenTofu
+modules make a cloud cluster (EKS, AKS or GKE), or the Ansible roles make a k3s cluster on your own
+nodes. The Helm values and the Kustomize bases set up the platform add-ons, such as Grafana and
+Argo CD. The package `service-tenant`, a Helm chart, gives each of your workloads its namespaces and
+limits. The dotted line is a step beside that flow: Renovate proposes the next release._
+
 ## What is in here
 
 | Area | Templates |
@@ -64,7 +75,7 @@ A check in CI refuses real ones ("Private-data guard").
 | `tf/modules/` | OpenTofu modules. |
 | `tf/examples/` | An example for each OpenTofu module. |
 | `renovate/` | Compatibility shims forwarding to the shared Renovate presets in `dan-petty/github-workflows`. |
-| `docs/` | Documents that apply to more than one template. |
+| `docs/` | Documents that apply to more than one template. `docs/assets/parts.mmd` is the text of Figure 1 ([how to draw it again](https://github.com/dan-petty/devops-cli/blob/main/docs/DESIGN.md#make-a-picture)). |
 | `.github/workflows/` | CI (`ci.yml`) and the Copier-managed callers of `dan-petty/github-workflows`: the title check (`pr-title.yml`) and the releases (`release.yml`). |
 
 The README of each folder tells its content and the consumers of each template. Each folder that

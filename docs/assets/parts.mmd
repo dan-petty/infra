@@ -1,0 +1,30 @@
+flowchart LR
+    bot["Renovate"]
+    repo["Your repository"]
+
+    subgraph infra["infra"]
+        modules["OpenTofu modules"]
+        automation["Ansible roles"]
+        config["Helm values"]
+        artifact["Kustomize bases"]
+        package["service-tenant package"]
+    end
+
+    subgraph cluster["Your cluster"]
+        cloud["EKS, AKS or GKE"]
+        nodes["or k3s on your nodes"]
+        platform["Platform add-ons"]
+        container["Your workloads"]
+    end
+
+    bot -.->|proposes a release| repo
+    repo -->|pins| modules
+    repo --> automation
+    repo --> config
+    repo --> artifact
+    repo --> package
+    modules --> cloud
+    automation --> nodes
+    config --> platform
+    artifact --> platform
+    package --> container
